@@ -3,25 +3,27 @@ import {G,cl,lerp,wd,rnd,hyp,pick,neueId,dist,look} from './state.js';
 import {CARS,ZIVIL,PARK} from './models.js';
 import {W,N,P,HB,knoten,mitte,boden,hoehe,stoss,frei,RAND} from './world.js';
 import {neuesAuto,vF,uebernimm,schaden,KIND} from './physik.js';
-import {KN,KA,WEG,TORE,VORORTE,vorort,ortBei,zelle,vmx,vmz,andere,spurP,naechsteKante,knotenBei,draussen} from './land.js';
+import {KN,KA,WEITER,zst,zEnde,kosten,vonKnoten,TORE,VORORTE,vorort,ortBei,zelle,vmx,vmz,andere,spurP,naechsteKante,knotenBei,draussen} from './land.js';
 const R=[[0,1],[1,0],[0,-1],[-1,0]];
 // ---------- Umland: Fahren auf dem freien Straßennetz ----------
 // ai.g = {k: Kante, r: Richtung} heißt: das Auto ist draußen unterwegs, seine Punkte bis zum Ende dieser Kante stehen schon in ai.pfad
 export const stadtWeg=(x,z,t)=>Math.abs(x-KN[TORE[t]].x)+Math.abs(z-KN[TORE[t]].z);
 function kante(ai,k,r,ab=0,bis=0){const n=k.p.length,m=k.l/(n-1),st=Math.max(1,Math.round((k.typ=='bahn'?22:11)/m)),a=Math.round(ab/m),b=n-1-Math.round(bis/m);ai.spur??=Math.random()<.35?1:0;for(let i=a;;i+=st){const e=Math.min(i,b),q=spurP(k,r>0?e:n-1-e,r,ai.spur);ai.pfad.push({x:q.x,z:q.z,v:k.v,weit:1,dx:q.dx,dz:q.dz});if(e>=b)break}ai.g={k:k.id,r}}
-const zielKosten=(kn,ziel)=>{if(draussen(ziel.x,ziel.z))return WEG[kn][knotenBei(ziel.x,ziel.z)];let b=1e9;for(const t in TORE)b=Math.min(b,WEG[kn][TORE[t]]+stadtWeg(ziel.x,ziel.z,t)/12*10);return b};
+// Kosten bis zum Ziel: f(Knoten) liefert die Wegkosten zu einem Knoten
+const zielK=(f,ziel)=>{if(draussen(ziel.x,ziel.z)){const s=ziel.kante??(ziel.kante=naechsteKante(ziel.x,ziel.z)),k=KA[s.k],q=s.i/(k.p.length-1),c=k.l/k.v*10;return Math.min(f(k.a)+c*q,k.ein?1e9:f(k.b)+c*(1-q))}let b=1e9;for(const t in TORE)b=Math.min(b,f(TORE[t])+stadtWeg(ziel.x,ziel.z,t)/12*10);return b};
+const zielKosten=(kn,ziel)=>zielK(n=>vonKnoten(kn,n),ziel);
 function bogen(ai,A,B,v=7){const c=A.dx*B.dx+A.dz*B.dz;if(c>.94)return;const t=Math.max(2,(B.x-A.x)*A.dx+(B.z-A.z)*A.dz),C={x:A.x+A.dx*t,z:A.z+A.dz*t};for(const u of[.2,.4,.6,.8])ai.pfad.push({x:(1-u)*(1-u)*A.x+2*u*(1-u)*C.x+u*u*B.x,z:(1-u)*(1-u)*A.z+2*u*(1-u)*C.z+u*u*B.z,kurve:1,v})}
 function routeDr(ai,ziel){const k=KA[ai.g.k],r=ai.g.r,e=r>0?k.b:k.a,K=KN[e];
   if(K.tor!=null){ai.g=null;ai.i=0;ai.j=K.tor;ai.d=[1,0];return}                         // zurück ins Stadtraster
-  let O=K.e.filter(q=>q!=k.id&&(ziel||!KA[q].privat));if(!O.length)O=[k.id];let n;
-  if(ziel)n=O.reduce((a,q)=>{const c=KA[q].l/KA[q].v*10+zielKosten(andere(q,e),ziel);return c<a[0]?[c,q]:a},[1e9,O[0]])[1];
-  else{const g=O.filter(q=>KA[q].typ==k.typ);n=pick(g.length&&Math.random()<(k.typ=='bahn'?.72:.6)?g:O)}
-  const N=KA[n],nr=N.a==e?1:-1,A=ai.pfad[ai.pfad.length-1],Q=spurP(N,nr>0?0:N.p.length-1,nr),gerade=N.typ==k.typ&&k.typ=='bahn'&&!!A&&A.dx*Q.dx+A.dz*Q.dz>.93,ab=gerade?6:14;const i0=Math.round(ab/(N.l/(N.p.length-1)));if(!gerade&&A){const B=spurP(N,nr>0?i0:N.p.length-1-i0,nr,ai.spur);bogen(ai,A,B,k.typ=='bahn'||N.typ=='bahn'?9:6.5)}
-  kante(ai,N,nr,ab,KN[andere(n,e)].e.length>2||N.typ!='bahn'?12:0)}
+  const s0=zst(k.id,r);let O=WEITER[s0].filter(q=>ziel||!KA[q>>1].privat);if(!O.length)O=WEITER[s0].length?WEITER[s0]:[s0^1];let n;
+  if(ziel){ziel={x:ziel.x,z:ziel.z};n=O.reduce((a,q)=>{const Q=KA[q>>1],c=Q.l/Q.v*10+zielK(z=>kosten(q,z),ziel);return c<a[0]?[c,q]:a},[1e9,O[0]])[1]}
+  else{const g=O.filter(q=>KA[q>>1].typ==k.typ);n=pick(g.length&&Math.random()<(k.typ=='bahn'?.7:.6)?g:O)}
+  const N=KA[n>>1],nr=n&1?-1:1,glatt=!!KN[e].glatt,A=ai.pfad[ai.pfad.length-1],Q=spurP(N,nr>0?0:N.p.length-1,nr),gerade=N.typ==k.typ&&k.typ=='bahn'&&!!A&&A.dx*Q.dx+A.dz*Q.dz>.93,ab=gerade?6:glatt?3:14;const i0=Math.round(ab/(N.l/(N.p.length-1)));if(!gerade&&!glatt&&A){const B=spurP(N,nr>0?i0:N.p.length-1-i0,nr,ai.spur);bogen(ai,A,B,k.typ=='bahn'||N.typ=='bahn'?9:6.5)}
+  kante(ai,N,nr,ab,KN[zEnde(n)].glatt?0:12)}
 // Von irgendwo auf das Umland-Netz einsteigen
-export function einfaedeln(c){const s=naechsteKante(c.x,c.z),k=KA[s.k],q=spurP(k,s.i,1),r=Math.sin(c.h)*q.dx+Math.cos(c.h)*q.dz>=0?1:-1,n=k.p.length,m=k.l/(n-1),ai={pfad:[],g:null,spur:0};kante(ai,k,r,Math.min(k.l-1,(r>0?s.i:n-1-s.i)*m+8),12);return ai}
+export function einfaedeln(c){const s=naechsteKante(c.x,c.z),k=KA[s.k],q=spurP(k,s.i,1),r=k.ein||Math.sin(c.h)*q.dx+Math.cos(c.h)*q.dz>=0?1:-1,n=k.p.length,m=k.l/(n-1),ai={pfad:[],g:null,spur:0};kante(ai,k,r,Math.min(k.l-1,(r>0?s.i:n-1-s.i)*m+8),12);return ai}
 // Zufällige Stelle auf einer Straße im Ring r0..r1 um (x,z); ok(p) kann ablehnen
-export function strassenStelle(x,z,r0,r1,ok){const L=[];for(const k of KA)if(!k.privat)for(let i=1;i<k.p.length-1;i++){const p=k.p[i],d=hyp(p[0]-x,p[1]-z);if(d>r0&&d<r1)L.push([k,i])}for(let v=0;v<14&&L.length;v++){const[k,i]=pick(L),r=Math.random()<.5?1:-1,q=spurP(k,i,r,0);if(ok&&!ok(q))continue;const m=k.l/(k.p.length-1),ai={pfad:[],g:null,v:rnd(9.5,13.5),blk:0};kante(ai,k,r,Math.min(k.l-1,(r>0?i:k.p.length-1-i)*m+8),12);const s=spurP(k,i,r,ai.spur);return{x:s.x,z:s.z,h:Math.atan2(s.dx,s.dz),v:k.v,k,i,r,ai}}return null}
+export function strassenStelle(x,z,r0,r1,ok){const L=[];for(const k of KA)if(!k.privat&&!k.h&&k.typ!='rampe')for(let i=1;i<k.p.length-1;i++){const p=k.p[i],d=hyp(p[0]-x,p[1]-z);if(d>r0&&d<r1)L.push([k,i])}for(let v=0;v<14&&L.length;v++){const[k,i]=pick(L),r=Math.random()<.5?1:-1,q=spurP(k,i,r,0);if(ok&&!ok(q))continue;const m=k.l/(k.p.length-1),ai={pfad:[],g:null,v:rnd(9.5,13.5),blk:0};kante(ai,k,r,Math.min(k.l-1,(r>0?i:k.p.length-1-i)*m+8),12);const s=spurP(k,i,r,ai.spur);return{x:s.x,z:s.z,h:Math.atan2(s.dx,s.dz),v:k.v,k,i,r,ai}}return null}
 export const drin=(i,j)=>i>=0&&j>=0&&i<=N&&j<=N;
 // Ampel: 0 rot, 1 gelb, 2 grün. ns = 1 für Verkehr entlang Z
 export function ampel(i,j,ns){const p=(G.uhr+((i+j)&1)*9+(ns?0:9))%18;return p<7.2?2:p<8.4?1:0}

@@ -5,7 +5,7 @@ import {N,P,RAND,HB,knoten,mitte,boden,frei} from './world.js';
 import {neuesAuto} from './physik.js';
 import {neuerPed} from './ki.js';
 import {MAT as M} from './engine.js';
-import {KN,KA,BREIT,strasse,draussen,vorort,andere} from './land.js';
+import {KN,KA,WEITER,zst,BREIT,strasse,draussen,vorort,andere} from './land.js';
 PROPS.nagelband=b=>{b.box(0,.03,0,4.6,.04,.5,'#1b1d21');for(let i=0;i<19;i++)for(const s of[-.13,.13])b.cyl(-2.2+i*.245,.1,s,.035,.004,.13,'#c9ced2',M.METALL,5)};
 export const LAGE={vorn:null,druck:0};export const SPERREN=[];G.nagel=[];
 let druckT=0,rolT=0,sperrT=0,funkT=0,funkL='';
@@ -15,13 +15,13 @@ export const ort=(x,z)=>{if(draussen(x,z)){const v=vorort(x,z);if(v)return'in '+
 // ---------- Wo ist der Verdächtige in ab Metern? Punkt auf der Straße mit Fahrtrichtung ----------
 export function voraus(ab){const m=G.me,c=m.car;if(!c)return null;const v=hyp(c.vx,c.vz);if(v<5)return null;const dx=c.vx/v,dz=c.vz/v;
   if(draussen(m.x,m.z)){const s=strasse(m.x,m.z);if(!s||s.d>BREIT[KA[s.k].typ]+6)return null;let k=KA[s.k],i=s.i,p=k.p,a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],r=(b[0]-a[0])*dx+(b[1]-a[1])*dz>=0?1:-1,rest=ab,g=0;
-    while(g++<400){const n=i+r;if(n<0||n>=p.length){const e=r>0?k.b:k.a,O=KN[e].e.filter(q=>q!=k.id);if(!O.length||KN[e].tor!=null)return null;const q=O.find(q=>KA[q].typ==k.typ)??O[0];k=KA[q];r=k.a==e?1:-1;p=k.p;i=r>0?0:p.length-1;continue}rest-=hyp(p[n][0]-p[i][0],p[n][1]-p[i][1]);const X=p[n][0]-p[i][0],Z=p[n][1]-p[i][1],l=hyp(X,Z)||1;i=n;if(rest<=0)return{x:p[i][0],z:p[i][1],dx:X/l,dz:Z/l,typ:k.typ}}return null}
+    while(g++<400){const n=i+r;if(n<0||n>=p.length){const e=r>0?k.b:k.a,O=WEITER[zst(k.id,r)];if(!O.length||KN[e].tor!=null)return null;const q=O.find(q=>KA[q>>1].typ==k.typ)??O[0];k=KA[q>>1];r=q&1?-1:1;p=k.p;i=r>0?0:p.length-1;continue}rest-=hyp(p[n][0]-p[i][0],p[n][1]-p[i][1]);const X=p[n][0]-p[i][0],Z=p[n][1]-p[i][1],l=hyp(X,Z)||1;i=n;if(rest<=0)return k.h||k.typ=='rampe'?null:{x:p[i][0],z:p[i][1],dx:X/l,dz:Z/l,typ:k.typ}}return null}
   const lx=Math.abs(dx)>Math.abs(dz),q=lx?m.z:m.x,n=cl(Math.round((q+RAND)/P),0,N);if(Math.abs(knoten(n)-q)>9)return null;const s=Math.sign(lx?dx:dz),w=(lx?m.x:m.z)+s*ab,j=Math.floor((w+RAND)/P);if(j<0||j>=N)return null;const t=mitte(j);return lx?{x:t,z:knoten(n),dx:s,dz:0,typ:'stadt'}:{x:knoten(n),z:t,dx:0,dz:s,typ:'stadt'}}
 // ---------- Sperre ----------
 function baueSperre(q,s){const S=[],rx=-q.dz,rz=q.dx,bahn=q.typ=='bahn',land=q.typ=='land',w=Math.atan2(q.dx,q.dz),pos=(quer,vor)=>({x:q.x+rx*quer+q.dx*vor,z:q.z+rz*quer+q.dz*vor}),sw=s>=4;
   // Lücke auf einer zufälligen Seite, dort liegt das Nagelband
   const seite=Math.random()<.5?1:-1,W=bahn?[4.9,9.7]:land?[-2.6,2.5]:seite>0?[-4.3,.7]:[4.3,-.7],nag=bahn?[[4.9,-24],[9.7,-24]]:land?[[2.5,-20]]:[[seite*4.8,-3]];
-  for(const c of[...G.cars.values()])if(c.own&&c!=G.me.car&&!c.ai?.pol&&hyp(c.x-q.x,c.z-q.z)<30)G.cars.delete(c.id);
+  for(const c of[...G.cars.values()])if(c.own&&c!=G.me.car&&!c.ai?.pol&&hyp(c.x-q.x,c.z-q.z)<30&&c.y<2)G.cars.delete(c.id);
   const sp={...q,t:G.t,autos:[],nagel:[],rx,rz};
   W.forEach((o,i)=>{const p=pos(o,i*(land?2.6:.9)),k=i&&sw?(CARS.polizeibus&&s==4?'polizeibus':'swat'):i&&s>=3?'polizeisuv':'polizei',c=neuesAuto({kind:k,x:p.x,z:p.z,h:w+Math.PI/2*(i?-1:1)+rnd(-.16,.16),drv:{t:'cop',seed:Math.random()*99|0},ai:{pol:1,crew:0,halt:G.t,sperre:sp,pfad:null,st:0,g:null}});c.siren=1;c.lights=1;c.hb=1;c.doorL=c.doorR=.9;sp.autos.push(c.id);
     for(let n=0;n<2;n++){const e=pos(o+(n?1.3:-1.3),3.4+rnd(0,.8)+i);const g=sw&&i;neuerPed({typ:g?'swat':'cop',x:e.x,z:e.z,h:w+Math.PI,hp:g?130:75,waffe:g||s>=3&&n?'gewehr':'pistole',extra:{auto:c.id,st:'cop',halte:e,sT:rnd(.3,1)}})}});

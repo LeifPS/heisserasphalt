@@ -6,7 +6,7 @@ import {MB} from './engine.js';
 import {WAFFEN,WFOLGE,WMODELL,CARS} from './models.js';
 import {W,N,P,knoten,karte} from './world.js';
 import {karteGross} from './umland.js';
-import {KN,KA,WEG,ERST,TORE,andere,naechsteKante,draussen} from './land.js';
+import {KN,KA,WEITER,zst,zEnde,kosten,naechster,vonKnoten,TORE,naechsteKante,draussen} from './land.js';
 import {JOBS,LADEN} from './jobs.js';
 import {vF} from './physik.js';
 import {GESCH} from './inhalt.js';import {SPEC,KOEPFE} from './models.js';
@@ -48,10 +48,14 @@ export function macheHud(){const K=karte(1536),GK=karteGross(),AN={x:GK.ox,z:GK.
       const a=G.ang,h=$('hin');h.hidden=!a||!!G.menu;if(a){if(h.children[1].textContent!=a.t)h.children[1].textContent=a.t;h.className=a.rot?'r':'';h.children[2].style.width=a.halt&&G.haltT?cl(G.haltT/a.halt,0,1)*100+'%':'0'}
       namen();mT-=dt;if(mT<0){mT=.045;miniMal();if(G.menu=='karte')H.karteMal()}}};
   // Weg über das Umland: beste Kombination aus Einstieg, Straßennetz und Ausstieg
-  function enden(p){if(!draussen(p.x,p.z))return Object.keys(TORE).map(t=>{const T=KN[TORE[t]];return[T.id,(Math.abs(p.x-T.x)+Math.abs(p.z-T.z))/12*10,stadtPfad(p,T)]});const s=naechsteKante(p.x,p.z),k=KA[s.k],f=s.i/(k.p.length-1),c=k.l/k.v*10;return[[k.a,c*f,k.p.slice(0,s.i+1).reverse(),s],[k.b,c*(1-f),k.p.slice(s.i),s]]}
-  function weg(){const z=G.ziel||G.marke,m=G.me;if(!z)return null;if(!draussen(m.x,m.z)&&!draussen(z.x,z.z))return stadtPfad(m,z);
-    const A=enden(m),B=enden(z),sa=A[0][3],sb=B[0][3];if(sa&&sb&&sa.k==sb.k){const p=KA[sa.k].p,L=sa.i<=sb.i?p.slice(sa.i,sb.i+1):p.slice(sb.i,sa.i+1).reverse();return[[m.x,m.z],...L,[z.x,z.z]]}
-    let best=1e9,R=null;for(const a of A)for(const b of B){const c=a[1]+b[1]+WEG[a[0]][b[0]];if(c<best){best=c;R=[a,b]}}const[a,b]=R,L=[[m.x,m.z],...a[2]];let n=a[0],i=0;while(n!=b[0]&&i++<60){const k=KA[ERST[n][b[0]]];L.push(...(k.a==n?k.p:[...k.p].reverse()));n=andere(k.id,n)}L.push(...[...b[2]].reverse(),[z.x,z.z]);return L}
+  // Start: Kante in beide Richtungen (Autobahn nur in Fahrtrichtung) oder Stadttore. Ziel: Kante oder Stadttore
+  const strecke=(k,i,j)=>i<=j?KA[k].p.slice(i,j+1):KA[k].p.slice(j,i+1).reverse();
+  function weg(){const z=G.ziel||G.marke,m=G.me;if(!z)return null;if(!draussen(m.x,m.z)&&!draussen(z.x,z.z))return stadtPfad(m,z);const A=[],B=[];
+    if(draussen(m.x,m.z)){const s=naechsteKante(m.x,m.z),k=KA[s.k],n=k.p.length-1,p=k.p[Math.max(0,s.i-1)],q=k.p[Math.min(n,s.i+1)],c=m.car,h=c?Math.sin(c.h)*(q[0]-p[0])+Math.cos(c.h)*(q[1]-p[1]):0;for(const r of[1,-1]){if(k.ein&&r<0||c&&k.typ=='bahn'&&h*r<0)continue;A.push({s:zst(k.id,r),c:k.l/k.v*10*(r>0?1-s.i/n:s.i/n),p:strecke(k.id,s.i,r>0?n:0),k:s})}}
+    else for(const t in TORE)for(const e of KN[TORE[t]].e){const k=KA[e],r=k.a==TORE[t]?1:-1,T=KN[TORE[t]];A.push({s:zst(e,r),c:(Math.abs(m.x-T.x)+Math.abs(m.z-T.z))/1.2+k.l/k.v*10,p:[...stadtPfad(m,T),...strecke(e,r>0?0:k.p.length-1,r>0?k.p.length-1:0)]})}
+    if(draussen(z.x,z.z)){const s=naechsteKante(z.x,z.z),k=KA[s.k],n=k.p.length-1,c=k.l/k.v*10;for(const a of A)if(a.s>>1==s.k){const vor=a.s&1?-1:1,von=a.k?a.k.i:vor>0?0:n;if((s.i-von)*vor>=0)return[...(a.k?[[m.x,m.z]]:a.p.slice(0,-(n+1))),...strecke(s.k,von,s.i),[z.x,z.z]]}B.push({n:k.a,c:c*s.i/n,p:strecke(s.k,0,s.i)});if(!k.ein)B.push({n:k.b,c:c*(1-s.i/n),p:strecke(s.k,n,s.i)})}
+    else for(const t in TORE){const T=KN[TORE[t]];B.push({n:T.id,c:(Math.abs(z.x-T.x)+Math.abs(z.z-T.z))/1.2,p:stadtPfad(T,z)})}
+    let best=1e9,R=null;for(const a of A)for(const b of B){const c=a.c+b.c+kosten(a.s,b.n);if(c<best){best=c;R=[a,b]}}if(!R)return null;const[a,b]=R,L=[[m.x,m.z],...a.p];let s=a.s,i=0;while(zEnde(s)!=b.n&&i++<90){s=naechster(s,b.n);if(s<0)break;const k=KA[s>>1];L.push(...(s&1?[...k.p].reverse():k.p))}L.push(...b.p,[z.x,z.z]);return L}
   function stadtPfad(m,z){const L=[[m.x,m.z]],q=v=>cl(Math.round((v+N*P/2)/P),0,N);let i=q(m.x),j=q(m.z);const a=q(z.x),b=q(z.z);if(hyp(m.x-z.x,m.z-z.z)>50){for(let k=0;k<20;k++){L.push([knoten(i),knoten(j)]);if(i==a&&j==b)break;if(Math.abs(a-i)>Math.abs(b-j))i+=Math.sign(a-i);else j+=Math.sign(b-j)}}L.push([z.x,z.z]);return L}
   function zeichen(g,s,rot){const m=G.me,L=weg();if(G.sterne&&!G.gesehen&&G.unge>1.2&&G.letzte){g.fillStyle='rgba(255,81,54,.22)';g.strokeStyle='#ff5136';g.lineWidth=2.5*s;g.beginPath();g.arc(G.letzte.x,G.letzte.z,SUCHKREIS[G.sterne],0,7);g.fill();g.stroke()}if(L){g.strokeStyle='#ff4fc3';g.lineWidth=5*s;g.lineJoin='round';g.globalAlpha=.85;g.beginPath();L.forEach(p=>g.lineTo(...p));g.stroke();g.globalAlpha=1}
     const pu=(x,z,c,t,r=9)=>{if(rot!=null&&G.miniR){const d=hyp(x-m.x,z-m.z);if(d>G.miniR){x=m.x+(x-m.x)/d*G.miniR;z=m.z+(z-m.z)/d*G.miniR}}g.save();g.translate(x,z);g.rotate(-rot);g.scale(s,s);g.fillStyle='#0b2a30';g.beginPath();g.arc(0,0,r+2.5,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,7);g.fill();if(t){g.fillStyle='#10262b';g.font='900 13px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,1)}g.restore()};

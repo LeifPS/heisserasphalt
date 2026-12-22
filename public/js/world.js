@@ -1,7 +1,7 @@
 // Die Stadt: Raster aus 6x6 Blöcken. Alles ist fest (gleicher Zufalls-Startwert), damit alle Mitspieler dieselbe Stadt sehen.
 import {MB,MAT as M,M4} from './engine.js';
 import {decal,BAEUME} from './models.js';
-import {kueste,seeTiefe,vorort,vBoden,aufStrasse,aufPlatz} from './land.js';
+import {kueste,seeTiefe,vorort,vBoden,aufStrasse,fahrbahn,aufPlatz} from './land.js';
 export const N=8,NORD=200,P=72,RW=14,HB=(P-RW)/2,RAND=N*P/2;          // Blöcke, Abstand, Straßenbreite, halber Block
 export const PLAN=['RRVPRROR','RVTDSYR3','LDD4XSPR','SKZDDHWS','UFEDCDS5','11NBADTI','1PSQLSI2','RJGIIIII'];
 export const RA=RAND+RW/2;                                     // Kante der äußeren Ringstraße
@@ -19,8 +19,9 @@ const CS=18,key=(a,b)=>a*1000+b;
 export function kol(x0,z0,x1,z1,y0,y1){const c={x0:Math.min(x0,x1),z0:Math.min(z0,z1),x1:Math.max(x0,x1),z1:Math.max(z0,z1),y0,y1,q:0};W.col.push(c);for(let i=Math.floor((c.x0-1.5)/CS);i<=Math.floor((c.x1+1.5)/CS);i++)for(let j=Math.floor((c.z0-1.5)/CS);j<=Math.floor((c.z1+1.5)/CS);j++){const k=key(i,j);(W.zelle.get(k)||W.zelle.set(k,[]).get(k)).push(c)}return c}
 const LEER=[];export const nah=(x,z)=>W.zelle.get(key(Math.floor(x/CS),Math.floor(z/CS)))||LEER;
 // Bodenhöhe ohne Aufbauten
-export function boden(x,z){if(!imNetz(x,z)){if(x<-RA){const v=vorort(x,z);if(v)return vBoden(v,x,z);if(aufStrasse(x,z))return .2;const s=seeTiefe(x,z);if(s>0)return Math.max(-.75,.15-s*.07)}const o=aussen(x,z);return o<42?.15:.15-(o-42)*.05}const u=((x+RAND)%P+P)%P-P/2,v=((z+RAND)%P+P)%P-P/2,a=Math.abs(u),b=Math.abs(v);return a<HB&&b<HB&&a+b<2*HB-2.4?.15:0}
-export function hoehe(x,z,y){let h=boden(x,z);for(const c of nah(x,z))if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1&&c.y1<=y+.45&&c.y1>h)h=c.y1;return h}
+// y = eigene Höhe: entscheidet, ob man auf einer Brücke oder darunter ist
+export function boden(x,z,y=.2){if(!imNetz(x,z)){if(x<-RA){const v=vorort(x,z);if(v)return vBoden(v,x,z);const f=fahrbahn(x,z,y);if(f)return f;const s=seeTiefe(x,z);if(s>0)return Math.max(-.75,.15-s*.07)}const o=aussen(x,z);return o<42?.15:.15-(o-42)*.05}const u=((x+RAND)%P+P)%P-P/2,v=((z+RAND)%P+P)%P-P/2,a=Math.abs(u),b=Math.abs(v);return a<HB&&b<HB&&a+b<2*HB-2.4?.15:0}
+export function hoehe(x,z,y){let h=boden(x,z,y);for(const c of nah(x,z))if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1&&c.y1<=y+.45&&c.y1>h)h=c.y1;return h}
 // Kreis gegen Wände: ruft cb(nx,nz,tiefe) je Treffer
 export function stoss(x,z,r,y,cb){for(const c of nah(x,z)){if(y>=c.y1-.3||y+1.6<c.y0)continue;const qx=Math.max(c.x0,Math.min(x,c.x1)),qz=Math.max(c.z0,Math.min(z,c.z1));let dx=x-qx,dz=z-qz,d=dx*dx+dz*dz;if(d>=r*r)continue;if(d>1e-6){d=Math.sqrt(d);cb(dx/d,dz/d,r-d)}else{const l=x-c.x0,ri=c.x1-x,o=z-c.z0,u=c.z1-z,m=Math.min(l,ri,o,u);m==l?cb(-1,0,l+r):m==ri?cb(1,0,ri+r):m==o?cb(0,-1,o+r):cb(0,1,u+r)}}}
 // Strahl gegen Gebäude und Boden, liefert Entfernung (max wenn frei)
