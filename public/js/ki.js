@@ -38,7 +38,7 @@ export function pedSchritt(p,dt){
     if(hyp(p.zx-p.x,p.zz-p.z)<1.2){if(Math.random()<.4){const[bi,bj]=p.b,dx=p.c==0||p.c==3?-1:1,dz=p.c<2?-1:1;const o=Math.random()<.5;const nb=o?[bi+dx,bj]:[bi,bj+dz];if(nb[0]>=0&&nb[1]>=0&&nb[0]<N&&nb[1]<N){p.b=nb;p.c=o?[1,0,3,2][p.c]:[3,2,1,0][p.c]}else p.c=(p.c+p.dr)%4}else p.c=(p.c+p.dr)%4;if(Math.random()<.15)p.warte=G.t+rnd(1,5);zielGeh(p)}}
   else if(p.st=='flucht'){const q=p.vor||m,a=Math.atan2(p.x-q.x,p.z-q.z)+Math.sin(p.seed)*.5;geheZu(p,p.x+Math.sin(a)*10,p.z+Math.cos(a)*10,5.2+p.seed%10*.08,dt);if(G.t>p.bis){p.st='geh';p.zx=null}}
   else if(p.st=='hoch'){p.v=0;p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*6;if(G.t>p.bis){flucht(p,m,9)}}
-  else if(p.st=='kampf'){const d=dist(p,m);if(m.tot||d>22||m.car){p.st='geh';p.zx=null}else if(d>1.25)geheZu(p,m.x,m.z,4.4,dt);else{p.v=lerp(p.v,0,dt*9);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*8;p.sl=(p.sl??1)+dt*2.6;if(p.sl>=2.3){p.sl=0;p.links=!p.links}if(p.sl>.45&&p.sl<.45+dt*2.7)G.ichSchaden(7,'Prügelei')}}}
+  else if(p.st=='kampf'){const d=dist(p,m);if(m.tot||d>22||m.car||Math.abs(m.y-p.y)>1.8){p.st='geh';p.zx=null}else if(d>1.25)geheZu(p,m.x,m.z,4.4,dt);else{p.v=lerp(p.v,0,dt*9);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*8;p.sl=(p.sl??1)+dt*2.6;if(p.sl>=2.3){p.sl=0;p.links=!p.links}if(p.sl>.45&&p.sl<.45+dt*2.7)G.ichSchaden(7,'Prügelei')}}}
 export function flucht(p,vor,s=8){if(p.tot||p.typ!='zivil')return;p.st='flucht';p.vor={x:vor.x,z:vor.z};p.bis=G.t+s+rnd(3)}
 export function panik(x,z,r,s=8){for(const p of G.peds.values())if(p.own&&p.st!='kampf'&&hyp(p.x-x,p.z-z)<r)flucht(p,{x,z},s);for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&hyp(c.x-x,c.z-z)<r*.8)c.ai.panik=G.t+s+3}
 // Schaden an Personen; von 'ich' löst Fahndung aus

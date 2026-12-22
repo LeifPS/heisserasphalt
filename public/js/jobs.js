@@ -1,7 +1,7 @@
 // Aufträge, Waffenladen, Garage und alles, was man mit E benutzt
 import {G,cl,rnd,hyp,pick,dist,look} from './state.js';
 import {CARS,WAFFEN,WFOLGE} from './models.js';
-import {W,N,P,RAND,RA,mitte,knoten,boden} from './world.js';
+import {W,N,P,RAND,RA,mitte,knoten,boden,hoehe} from './world.js';
 import {neuesAuto,uebernimm} from './physik.js';
 import {neuerPed} from './ki.js';
 import {autoNah,einsteigen} from './spieler.js';
@@ -28,7 +28,9 @@ export function jobWeg(still){const j=G.job;if(!j)return;if(j.boss){j.boss.fest=
 G.jobWeg=jobWeg;
 function fertig(lohn,txt){const j=G.job;G.me.stat.jobs++;G.job=null;G.ziel=null;G.hud.job(null);G.geld(lohn);G.hud.meldung('Auftrag erledigt',`${txt?txt+'  ':''}+${lohn} $`,4);G.ton?.jubel()}
 function verpatzt(t){G.hud.meldung('Auftrag verpatzt',t,3.5);jobWeg(true);G.ton?.ende('fest')}
-export function jobSchritt(dt){const j=G.job,m=G.me;if(!j)return;const z=G.ziel,d=z?hyp(z.x-m.x,z.z-m.z):1e9,v=m.car?hyp(m.car.vx,m.car.vz):m.v;if(j.t){j.t-=dt;if(j.t<=0){verpatzt('Die Zeit ist um.');return}}
+// Hubschrauber in der Luft: Ziele und Angebote am Boden gelten erst nach der Landung
+const oben=()=>{const c=G.me.car;return!!c&&!!CARS[c.kind].flug&&c.y>hoehe(c.x,c.z,c.y+.4)+2.5};
+export function jobSchritt(dt){const j=G.job,m=G.me;if(!j)return;const z=G.ziel,d=z&&!oben()?hyp(z.x-m.x,z.z-m.z):1e9,v=m.car?hyp(m.car.vx,m.car.vz):m.v;if(j.t){j.t-=dt;if(j.t<=0){verpatzt('Die Zeit ist um.');return}}
   if(j.k=='kurier'){if(d<z.r&&v<7){j.n++;G.ton?.kasse();if(j.n>=3)return fertig(j.lohn+Math.round(j.t)*3,`Zeitbonus ${Math.round(j.t)} s`);ziel(j.pkt[j.n]);G.hud.meldung('Paket abgeliefert',`Noch ${3-j.n}`,1.6)}}
   else if(j.k=='taxi'){if(!j.phase){if(j.ped.tot||!G.peds.has(j.ped.id)){verpatzt('Dein Fahrgast ist weg.');return}if(m.car&&d<8&&v<1.2){G.peds.delete(j.ped.id);j.seed=j.ped.seed;j.ped=null;j.phase=1;const p=punkt(130,330,m);j.weg=Math.abs(p.x-m.x)+Math.abs(p.z-m.z);ziel(p,6);j.t=18+j.weg/9;j.hp=m.car.hp;j.wagen=m.car;G.ton?.tuer(m.x,m.z)}}
     else{if(m.car!=j.wagen){verpatzt('Der Fahrgast ist geflüchtet.');return}if(d<7&&v<1.4){const g=Math.round(30+j.weg*.42+Math.max(0,j.t)*1.6-Math.max(0,j.hp-m.car.hp)*1.2);j.n++;G.geld(Math.max(20,g));G.hud.meldung('Angekommen',`Fahrpreis und Trinkgeld: ${Math.max(20,g)} $`,2.6);m.stat.jobs++;j.t=0;fahrgast(j)}}}
@@ -42,7 +44,7 @@ function verkaufe(c){const m=G.me;c.drv=null;m.car=null;G.cars.delete(c.id);cons
 // ---------- Benutzen ----------
 const abst=o=>o?hyp(o.x-G.me.x,o.z-G.me.z):1e9;
 export function angebot(){const m=G.me,O=W.orte;if(m.tot||m.steigt)return null;
-  if(m.car){const v=hyp(m.car.vx,m.car.vz);const x=extraAngebot();if(x)return x;if(abst(O.garage)<4.6&&v<2.5&&!m.car.auftrag&&m.car.kind!='panzer'){const g=Math.round(CARS[m.car.kind].w*.45*(.3+.7*m.car.hp/m.car.max));return{t:`${CARS[m.car.kind].n} für ${g} $ verkaufen`,f:()=>{if(G.sterne){G.hud.meldung('Kein Deal','Häng erst die Polizei ab.');return}verkaufe(m.car);G.geld(g)}}}for(const k in JOBS)if(k!='dieb'&&k!='kopf'&&abst(O[JOBS[k].o])<6&&v<3&&!G.job)return{t:`${JOBS[k].n} starten`,f:()=>jobStart(k),j:1};return null}
+  if(oben())return null;if(m.car){const v=hyp(m.car.vx,m.car.vz);const x=extraAngebot();if(x)return x;if(abst(O.garage)<4.6&&v<2.5&&!m.car.auftrag&&m.car.kind!='panzer'){const g=Math.round(CARS[m.car.kind].w*.45*(.3+.7*m.car.hp/m.car.max));return{t:`${CARS[m.car.kind].n} für ${g} $ verkaufen`,f:()=>{if(G.sterne){G.hud.meldung('Kein Deal','Häng erst die Polizei ab.');return}verkaufe(m.car);G.geld(g)}}}for(const k in JOBS)if(k!='dieb'&&k!='kopf'&&abst(O[JOBS[k].o])<6&&v<3&&!G.job)return{t:`${JOBS[k].n} starten`,f:()=>jobStart(k),j:1};return null}
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-m.x,v.z-m.z)<(v.tisch?1.45:1.35))return{t:`${WAFFEN[v.w].n} klauen`,rot:1,halt:.9,f:()=>klau(v)};
   if(abst(O.laden)<1.7&&!(G.verk?.tot)&&!(G.alarm>G.t))return{t:'Mit Krause handeln',f:()=>G.hud.laden()};
   {const x=extraAngebot();if(x)return x}

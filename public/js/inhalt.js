@@ -6,7 +6,7 @@ import {modell,FARBE} from './draw.js';
 import {W,hoehe,boden,stoss,frei,grenze,PLAN,N,P,mitte,imNetz,wiese,nah,RA} from './world.js';
 import {neuesAuto,schaden,vF,rauch} from './physik.js';
 import {neuerPed,geheZu} from './ki.js';
-import {copSchuss,fahndungWeg} from './polizei.js';
+import {copSchuss,fahndungWeg,d3} from './polizei.js';
 // ---------- Fliegen ----------
 export function fliege(c,dt){const an=c.drv?.t=='me'&&c.hp>0,b=hoehe(c.x,c.z,c.y+.2),amBoden=c.y<=b+.06;const T=G.T,auf=an&&!G.pause&&!G.menu?(T.has('Space')?1:0)-(T.has('ShiftLeft')||T.has('ShiftRight')?1:0):0;c.rpm=cl((c.rpm||0)+(an?dt*.55:-dt*.3),0,1);c.spin+=dt*30*c.rpm;c.vy=c.vy||0;
   if(!an){c.vy-=(c.rpm>.5?3:13)*dt}else c.vy=lerp(c.vy,c.rpm<.9?-1:auf*10,Math.min(1,dt*2.4));
@@ -18,7 +18,7 @@ let lT=0;export function leuteSchritt(dt){const m=G.me;lT-=dt;if(lT<0){lT=.5;W.l
   for(const p of G.peds.values()){if(p.tot||p.liegt||!p.own)continue;if(p.st=='tanz'){p.gang+=dt*7;p.v=.9;p.h+=Math.sin(G.t*1.3+p.seed)*dt*1.4;p.pose=Math.sin(G.t*.7+p.seed)>.3?'hand':0}else if(p.typ=='gang')gang(p,dt)}}
 export function gangWut(x,z,r=45){for(const p of G.peds.values())if(p.typ=='gang'&&hyp(p.x-x,p.z-z)<r)p.boese=G.t+28}
 function gang(p,dt){const m=G.me,d=dist(p,m);if(d<13&&!m.tot&&(G.zielt||G.t-(G.schussT||-99)<.5)&&!(p.boese>G.t)&&frei(p.x,1.6,p.z,m.x,m.y+1.2,m.z)){gangWut(p.x,p.z);G.hud?.meldung('KS 99','Die Gang geht auf dich los.',2)}
-  if(p.boese>G.t&&!m.tot&&d<62){const si=frei(p.x,p.y+1.5,p.z,m.x,m.y+1.2,m.z),id=7+p.seed%5;if(!si||d>id){p.pose=0;geheZu(p,m.x,m.z,5,dt)}else{p.v=lerp(p.v,0,dt*8);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*8)}if(si&&d<34){p.pose='ziel';p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*7);p.sT=(p.sT??rnd(.5,1.2))-dt;if(p.sT<0){const mp=p.waffe=='mp';p.sal=mp?(p.sal>0?p.sal-1:3):0;p.sT=p.sal?.11:rnd(.8,1.5);copSchuss(p,.46,mp?3.5:6,p.waffe,'Gang')}}}
+  if(p.boese>G.t&&!m.tot&&d<62){const si=frei(p.x,p.y+1.5,p.z,m.x,m.y+1.2,m.z),id=7+p.seed%5;if(!si||d>id){p.pose=0;geheZu(p,m.x,m.z,5,dt)}else{p.v=lerp(p.v,0,dt*8);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*8)}if(si&&d3(p,m)<34){p.pose='ziel';p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*7);p.sT=(p.sT??rnd(.5,1.2))-dt;if(p.sT<0){const mp=p.waffe=='mp';p.sal=mp?(p.sal>0?p.sal-1:3):0;p.sT=p.sal?.11:rnd(.8,1.5);copSchuss(p,.46,mp?3.5:6,p.waffe,'Gang')}}}
   else{p.pose=0;if(hyp(p.px-p.x,p.pz-p.z)>1)geheZu(p,p.px,p.pz,1.6,dt);else{p.v=lerp(p.v,0,dt*5);p.h+=wd(p.h,p.ph)*dt*2}}}
 // ---------- Banküberfall ----------
 export function tresorAngebot(){const o=W.orte.tresor,m=G.me;if(m.car||hyp(o.x-m.x,o.z-m.z)>2)return null;if(G.t<(G.tresorT||0))return{t:'Der Tresor ist noch leer',f:()=>{}};return{t:'Tresor ausräumen',rot:1,halt:6,start:()=>{if(G.t-(G.bankA||-99)>20){G.bankA=G.t;G.ton?.alarm();G.verbrechen(70,'Banküberfall',3,{laut:1});for(const p of G.peds.values())if(dist(p,m)<30&&p.typ=='zivil'&&p.own){p.st='hoch';p.bis=G.t+9}}},f:()=>{const g=2400+Math.round(rnd(1900)/10)*10;G.tresorT=G.t+420;G.geld(g);G.verbrechen(150,'Tresor geknackt',4,{laut:1});G.hud.meldung('Tresor geknackt',`${g} $ in der Tasche. Jetzt nichts wie weg!`,4);G.me.stat.bank=(G.me.stat.bank||0)+1}}}
