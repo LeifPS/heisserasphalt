@@ -11,7 +11,7 @@ export function macheTon(){const A=new (window.AudioContext||window.webkitAudioC
   const sl=(t,f,q)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;s.loop=true;b.type=t;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b);b.connect(g);g.connect(aus);s.start();return{b,g}},reifen=sl('bandpass',1500,3),wind=sl('lowpass',500,.3),rotor=sl('lowpass',180,1),meer=sl('lowpass',380,.4);
   const so=A.createOscillator(),sg=A.createGain(),sp=A.createStereoPanner();so.type='triangle';so.frequency.value=440;sg.gain.value=0;so.connect(sg);sg.connect(sp);sp.connect(aus);so.start();let gang=0;
   const S={ctx:A,aus,an:true,laut(v){aus.gain.value=v},
-    schuss(w,x,z){const[v,p]=laut(x,z,190),b={pistole:[.5,2600,.16],revolver:[.75,1700,.3],mp:[.36,3000,.1],flinte:[.9,1300,.38],gewehr:[.5,2300,.16],praezision:[1,1500,.6],werfer:[.8,700,.7]}[w]||[.4,2000,.15];krachn(b[0]*v,p,b[1],.6,b[2],'lowpass',300);tonn(b[0]*v*.7,p,170,45,b[2]*.7,'triangle')},
+    schuss(w,x,z){const[v,p]=laut(x,z,190),b={pistole:[.5,2600,.16],revolver:[.75,1700,.3],mp:[.36,3000,.1],flinte:[.9,1300,.38],gewehr:[.5,2300,.16],praezision:[1,1500,.6],werfer:[.8,700,.7],mg:[.55,1900,.11]}[w]||[.4,2000,.15];krachn(b[0]*v,p,b[1],.6,b[2],'lowpass',300);tonn(b[0]*v*.7,p,170,45,b[2]*.7,'triangle')},
     boom(x,z,k=1){const[v,p]=laut(x,z,330);krachn(1.3*v*k,p,900,.5,1.7,'lowpass',60);tonn(1.1*v*k,p,95,26,1.1)},
     krach(x,z,k){const[v,p]=laut(x,z,80);krachn(.7*v*k,p,1900,.7,.32,'lowpass',250);krachn(.25*v*k,p,4200,2,.18,'bandpass')},
     hupe(x,z){const[v,p]=laut(x,z,75);tonn(.10*v,p,415,0,.42,'square');tonn(.10*v,p,523,0,.42,'square')},uff(x,z){const[v,p]=laut(x,z,35);tonn(.22*v,p,210,95,.22,'triangle');krachn(.25*v,p,500,1,.15)},
