@@ -8,6 +8,7 @@ import {neuesAuto,autosSchritt,boom,vF} from './physik.js';
 import {kiFahrer,pedSchritt,nachschub,ampel} from './ki.js';
 import {polizeiSchritt} from './polizei.js';
 import {neuerSpieler,spielerSchritt,kamera,projSchritt,aussteigen,nachladen,wechsel,mausHoch,T,M,welt} from './spieler.js';
+import {coupSchritt} from './coup.js';
 import {angebot,jobSchritt,jobWeg,ladenSchritt,JOBS} from './jobs.js';
 import {macheHud} from './hud.js';
 import {macheTon} from './ton.js';
@@ -89,7 +90,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   // Beute, Markierungen, Leuchtspuren
   for(const p of G.pick){const y=p.y+.55+Math.sin(G.t*3+p.x)*.08;if(p.w)waffeAt(p.w,p.x,y,p.z,G.t*2,1.5);else{M4.trs(m1,p.x,y,p.z,G.t*2.4,.5,0,2.3);E.add(schein,m1)}E.part(p.x,y,p.z,.7,.5,.9,.4,.22,1)}
   const mark=(x,z,r,f,h=1.5)=>{const d=hyp(x-ex,z-ez);if(d>190)return;const y=boden(x,z),q=1+Math.sin(G.t*3)*.04;for(let i=0;i<4;i++)E.part(x,y+.4+i*.5,z,r*1.1,...f,.10,1);M4.trs(m1,x,y+.03,z,G.t*.4,0,0,r*q,.16,r*q);E.add(ring,m1,...f);M4.trs(m1,x,y+h+1+Math.sin(G.t*2.4)*.15,z,G.t*1.6,.785,.6,.34);E.add(wuerfel,m1,...f)};
-  const F=h=>FARBE[h]||(FARBE[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));if(!G.job)for(const k in JOBS){const o=W.orte[JOBS[k].o];mark(o.x,o.z,1.5,F(JOBS[k].f))}for(const k in GESCH)if(!(m.stat.besitz||[]).includes(k)&&W.orte[k])mark(W.orte[k].x,W.orte[k].z,.8,[.45,.85,.35],.8);if(m.car)mark(W.orte.lack.x,W.orte.lack.z,3,[.5,.9,.35]);if(G.ziel)mark(G.ziel.x,G.ziel.z,G.ziel.r*.6,[1,.3,.75],2.4);if(m.car)mark(W.orte.garage.x,W.orte.garage.z,3.6,[.7,.8,.85]);
+  const F=h=>FARBE[h]||(FARBE[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));if(!G.job)mark(W.orte.plan.x,W.orte.plan.z,1.3,[1,.5,.2]);if(!G.job)for(const k in JOBS){const o=W.orte[JOBS[k].o];mark(o.x,o.z,1.5,F(JOBS[k].f))}for(const k in GESCH)if(!(m.stat.besitz||[]).includes(k)&&W.orte[k])mark(W.orte[k].x,W.orte[k].z,.8,[.45,.85,.35],.8);if(m.car)mark(W.orte.lack.x,W.orte.lack.z,3,[.5,.9,.35]);if(G.ziel)mark(G.ziel.x,G.ziel.z,G.ziel.r*.6,[1,.3,.75],2.4);if(m.car)mark(W.orte.garage.x,W.orte.garage.z,3.6,[.7,.8,.85]);
   for(let i=G.spuren.length-1;i>=0;i--){const s=G.spuren[i],k=(G.t-s.t)/.075;if(k>1){G.spuren.splice(i,1);continue}const P=q=>s.a.map((v,j)=>v+(s.b[j]-v)*cl(q,0,1));balken(P(k-.1),P(k+.35),.022,1.6,1.25,.6)}
   for(const p of G.proj){balken([p.x-p.dx*.5,p.y-p.dy*.5,p.z-p.dz*.5],[p.x+p.dx*.3,p.y+p.dy*.3,p.z+p.dz*.3],.13,1,.6,.2);E.light(p.x,p.y,p.z,12,3,1.8,.6)}
   for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.a0??=f.l;f.l-=dt;if(f.l<=0){G.fx[i]=G.fx[G.fx.length-1];G.fx.pop();continue}f.vy-=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.dr){const q=Math.exp(-f.dr*dt);f.vx*=q;f.vy*=q;f.vz*=q}if(f.gr)f.s=Math.max(.02,f.s+f.gr*dt);if(f.g>5&&f.y<.05){f.y=.05;f.vy*=-.35}const a=f.a*Math.min(1,f.l/f.a0*1.6);const li=f.k==0&&f.c[0]<1.2?.35+.65*(1-n*.75):1;E.part(f.x,f.y,f.z,f.s,f.c[0]*li,f.c[1]*li,f.c[2]*li,a,f.k,f.r||0)}
@@ -102,7 +103,7 @@ export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);
   const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0){if(!c.ai.warte)kiFahrer(c,dt)}else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
   polizeiSchritt(dt);for(let i=0;i<n;i++){spielerSchritt(h);autosSchritt(h);projSchritt(h)}
   for(const p of G.peds.values()){pedSchritt(p,dt);if(!p.own||p.tot||p.liegt>G.t)continue;for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>5||Math.abs(c.z-p.z)>5||c.kind=='heli'||Math.abs((c.y||0)-(p.y||0))>1.6)continue;const v=hyp(c.vx,c.vz);if(v<4.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx*S+dz*K)<c.L/2+.4&&Math.abs(dx*K-dz*S)<c.W/2+.32){if(G.t-(p.ueT||0)<.6)continue;p.ueT=G.t;G.ton?.schlag(p.x,p.z);G.pedSchaden(p,v*v*.42,c==G.me.car?'ich':null,c.vx*.75+rnd(-1,1),c.vz*.75+rnd(-1,1));if(c==G.me.car){c.vx*=.96;c.vz*=.96}}}}
-  jobSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
+  jobSchritt(dt);coupSchritt();ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
 let owT=0,sp=0,fm=16,fz=0,orb=0;

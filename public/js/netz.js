@@ -35,6 +35,7 @@ function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(document.hidden&&(m
   else if(m.k=='spot'){G.taken.set(m.s,G.t);const c=G.cars.get('k'+m.s);if(c?.own&&!c.frei&&m.von<G.pid&&!m.alt){if(me.car==c)G.rausgeworfen();if(me.steigt?.c==c){me.steigt=null;me.sitz=0}c.gesperrt=0;c.frei=true}if(c?.frei){c.frei=false;c.own=false;c.owner=m.von;c.nT=G.t+1;c.n={x:c.x,z:c.z,h:c.h,vx:0,vz:0,w:0,st:0,y:0}}}
   else if(m.k=='tot'){if(s){s.tot=G.t;if(m.by==G.pid&&m.by){G.geld(120);G.hud?.meldung(`${s.name} ausgeschaltet`,'+120 $',2.5);G.verbrechen(40,'Mord',2)}else G.hud?.meldung(s.name,`wurde ausgeschaltet (${String(m.von2||'')||'Straßenkampf'})`,1.8)}}
   else if(m.k=='look'){if(s&&m.l&&typeof m.l=='object'){const k={};for(const f of['haut','oben','unten'])k[f]=/^#[0-9a-f]{6}$/i.test(m.l[f])?m.l[f]:'#888888';k.kopf=Math.min(11,Math.max(0,m.l.kopf|0));k.rumpf=Math.min(6,Math.max(0,m.l.rumpf|0));s.k=k}}
+  else if(m.k=='coup')G.coupEv?.(m);
   else if(m.k=='hupe'){if(s)G.ton?.hupe(s.x,s.z)}
 }
 let sT=0,tick=0,schl=0,spT=0;

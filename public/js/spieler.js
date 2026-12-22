@@ -79,3 +79,4 @@ export function kamera(dt){const m=G.me,c=G.cam;const em=(G.zielt?.45:1)*(G.ziel
   if(k&&c.mode!=2||!k){c.x=eye[0];c.y=eye[1];c.z=eye[2]}
   if(G.wackel>.01){const w=G.wackel*.16;for(let i=0;i<3;i++){const r=rnd(-w,w);eye[i]+=r;at[i]+=r*1.12}G.wackel*=Math.exp(-dt*6)}
   c.fov=lerp(c.fov,fov,Math.min(1,dt*9));return{eye,at,fov:c.fov,near}}
+G.aussteigen=aussteigen;
