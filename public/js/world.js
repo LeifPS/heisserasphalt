@@ -1,7 +1,7 @@
 // Die Stadt: Raster aus 6x6 Blöcken. Alles ist fest (gleicher Zufalls-Startwert), damit alle Mitspieler dieselbe Stadt sehen.
 import {MB,MAT as M,M4} from './engine.js';
 import {decal,BAEUME} from './models.js';
-import {kueste,seeTiefe,vorort,vBoden,aufStrasse,fahrbahn,aufPlatz} from './land.js';
+import {kueste,seeTiefe,vorort,vBoden,aufStrasse,fahrbahn,aufPlatz,bergH,inBerg,gleisD} from './land.js';
 export const N=8,NORD=200,P=72,RW=14,HB=(P-RW)/2,RAND=N*P/2;          // Blöcke, Abstand, Straßenbreite, halber Block
 export const PLAN=['RRVPRROR','RVTDSYR3','LDD4XSPR','SKZDDHWS','UFEDCDS5','11NBADTI','1PSQLSI2','RJGIIIII'];
 export const RA=RAND+RW/2;                                     // Kante der äußeren Ringstraße
@@ -11,7 +11,7 @@ export const imNetz=(x,z)=>Math.abs(x)<RA&&Math.abs(z)<RA;
 export const flugfeld=(x,z)=>z<-RA-4&&z>-RA-186&&Math.abs(x)<262;
 export const wiese=(x,z)=>!imNetz(x,z)&&!flugfeld(x,z)&&!(x>RA&&x<RA+40&&Math.abs(z-30)<130)&&!(x<-RA&&(vorort(x,z)||aufStrasse(x,z)||aufPlatz(x,z)));
 // Schiebt o zurück, wenn es mehr als b Meter vor der Küste ist; Bit 1 = X, Bit 2 = Z
-export const grenze=(o,b=62)=>{let a=aussen(o.x,o.z)-b;if(a<=0)return 0;const e=2,gx=aussen(o.x+e,o.z)-aussen(o.x-e,o.z),gz=aussen(o.x,o.z+e)-aussen(o.x,o.z-e),l=Math.hypot(gx,gz)||1;a=Math.min(a,40);o.x-=gx/l*a;o.z-=gz/l*a;return(Math.abs(gx)>l*.38?1:0)|(Math.abs(gz)>l*.38?2:0)};
+export const grenze=(o,b=62)=>{let a=aussen(o.x,o.z)-b;if(a<=0||o.y>1.1&&o.x<-RA&&fahrbahn(o.x,o.z,o.y)>1)return 0;const e=2,gx=aussen(o.x+e,o.z)-aussen(o.x-e,o.z),gz=aussen(o.x,o.z+e)-aussen(o.x,o.z-e),l=Math.hypot(gx,gz)||1;a=Math.min(a,40);o.x-=gx/l*a;o.z-=gz/l*a;return(Math.abs(gx)>l*.38?1:0)|(Math.abs(gz)>l*.38?2:0)};
 export const knoten=i=>(i-N/2)*P, mitte=i=>(i-N/2+.5)*P;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export const W={col:[],zelle:new Map(),props:[],park:[],baum:[],orte:{},neben:{},alle:{},vitrinen:[],lichter:[],schilder:[],karte:[],deko:[],leute:[]};
@@ -20,13 +20,13 @@ export function kol(x0,z0,x1,z1,y0,y1){const c={x0:Math.min(x0,x1),z0:Math.min(z
 const LEER=[];export const nah=(x,z)=>W.zelle.get(key(Math.floor(x/CS),Math.floor(z/CS)))||LEER;
 // Bodenhöhe ohne Aufbauten
 // y = eigene Höhe: entscheidet, ob man auf einer Brücke oder darunter ist
-export function boden(x,z,y=.2){if(!imNetz(x,z)){if(x<-RA){const v=vorort(x,z);if(v)return vBoden(v,x,z);const f=fahrbahn(x,z,y);if(f)return f;const s=seeTiefe(x,z);if(s>0)return Math.max(-.75,.15-s*.07)}const o=aussen(x,z);return o<42?.15:.15-(o-42)*.05}const u=((x+RAND)%P+P)%P-P/2,v=((z+RAND)%P+P)%P-P/2,a=Math.abs(u),b=Math.abs(v);return a<HB&&b<HB&&a+b<2*HB-2.4?.15:0}
+export function boden(x,z,y=.2){if(!imNetz(x,z)){if(x<-RA){const v=vorort(x,z);if(v)return vBoden(v,x,z);const f=fahrbahn(x,z,y);if(f)return f;const s=seeTiefe(x,z);if(s>0)return Math.max(-.75,.15-s*.07)}const o=aussen(x,z);return o<42?.15+bergH(x,z):.15-(o-42)*.05}const u=((x+RAND)%P+P)%P-P/2,v=((z+RAND)%P+P)%P-P/2,a=Math.abs(u),b=Math.abs(v);return a<HB&&b<HB&&a+b<2*HB-2.4?.15:0}
 export function hoehe(x,z,y){let h=boden(x,z,y);for(const c of nah(x,z))if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1&&c.y1<=y+.45&&c.y1>h)h=c.y1;return h}
 // Kreis gegen Wände: ruft cb(nx,nz,tiefe) je Treffer
 export function stoss(x,z,r,y,cb){for(const c of nah(x,z)){if(y>=c.y1-.3||y+1.6<c.y0)continue;const qx=Math.max(c.x0,Math.min(x,c.x1)),qz=Math.max(c.z0,Math.min(z,c.z1));let dx=x-qx,dz=z-qz,d=dx*dx+dz*dz;if(d>=r*r)continue;if(d>1e-6){d=Math.sqrt(d);cb(dx/d,dz/d,r-d)}else{const l=x-c.x0,ri=c.x1-x,o=z-c.z0,u=c.z1-z,m=Math.min(l,ri,o,u);m==l?cb(-1,0,l+r):m==ri?cb(1,0,ri+r):m==o?cb(0,-1,o+r):cb(0,1,u+r)}}}
 // Strahl gegen Gebäude und Boden, liefert Entfernung (max wenn frei)
 let QN=0;export function strahl(ox,oy,oz,dx,dy,dz,max){let best=max;const ix=1/(dx||1e-9),iy=1/(dy||1e-9),iz=1/(dz||1e-9);QN++;
-  if(dy<0){const t=(oy-.02)/-dy;if(t<best)best=t}
+  if(dy<0){const t=(oy-.02)/-dy;if(t<best)best=t}if(ox<-RA&&(inBerg(ox,oz)||inBerg(ox+dx*max,oz+dz*max)))for(let t=0,a=0;t<best;a=t,t+=4){const X=ox+dx*t,Z=oz+dz*t,h=bergH(X,Z);if(h>.1&&oy+dy*t<h+.12){let u=a,o=t;for(let i=0;i<6;i++){const m=(u+o)/2;oy+dy*m<bergH(ox+dx*m,oz+dz*m)+.12?o=m:u=m}best=o;break}}
   const st=Math.ceil(max/9);for(let s=0;s<=st;s++){const t=s*9;if(t>best+18)break;const L=nah(ox+dx*t,oz+dz*t);for(const c of L){if(c.q==QN)continue;c.q=QN;let a=(c.x0-ox)*ix,b=(c.x1-ox)*ix,n=Math.min(a,b),f=Math.max(a,b);a=(c.y0-oy)*iy;b=(c.y1-oy)*iy;n=Math.max(n,Math.min(a,b));f=Math.min(f,Math.max(a,b));a=(c.z0-oz)*iz;b=(c.z1-oz)*iz;n=Math.max(n,Math.min(a,b));f=Math.min(f,Math.max(a,b));if(n<=f&&f>0&&n<best)best=Math.max(0,n)}}return best}
 export const frei=(ax,ay,az,bx,by,bz)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,l=Math.hypot(dx,dy,dz)||1;return strahl(ax,ay,az,dx/l,dy/l,dz/l,l)>=l-.3};
 
@@ -141,13 +141,13 @@ export function bauStadt(E){
   fl(-A-42,A+4,A+42,A+42,.15,'#6f9a4a',M.GRAS);fl(-A-42,ZN-42,A+42,ZN,.15,'#6f9a4a',M.GRAS);fl(-A-4,ZN,A+4,-A-4,.15,'#6f9a4a',M.GRAS);
   band(42,.15,76,-1.55,'#dcc896',M.GRAS);E.mesh(u,{stat:1,noShadow:1});E.land=[A,A+NORD];
   const w=new MB(),Q=7000;w.poly([[-Q,-.75,-Q],[Q,-.75,-Q],[Q,-.75,Q],[-Q,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1});
-  const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,mx=-1700+Math.sin(a)*d*3000,mz=Math.cos(a)*d*2250;be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
+  const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,mx=-1650+Math.sin(a)*d*3150,mz=-430+Math.cos(a)*d*3400;be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
   // Blöcke
   const block=W.block=(t,bx,bz,seed)=>{const mb=new MB(),n0=W.park.length,alt={...W.orte},r=rng(seed),h=HB,c=1.2;const O=(a,y)=>[[-a+c,y,-a],[a-c,y,-a],[a,y,-a+c],[a,y,a-c],[a-c,y,a],[-a+c,y,a],[-a,y,a-c],[-a,y,-a+c]];
     const ring=(A,B,c,m)=>{for(let n=0;n<8;n++)mb.poly([A[n],A[(n+1)%8],B[(n+1)%8],B[n]],c,m)},q0=y=>[[-25,y,-25],[25,y,-25],[25,y,-25],[25,y,25],[25,y,25],[-25,y,25],[-25,y,25],[-25,y,-25]];ring(O(h,G0),O(h-.35,G0),'#bdbab1',0);ring(O(h-.35,G0),q0(G0),'#918e87',M.ASPHALT);if('DHWC'.includes(t))mb.poly([[-25,G0,-25],[25,G0,-25],[25,G0,25],[-25,G0,25]],'#8f8c85',M.ASPHALT);const a=O(h,0),q=O(h,G0);for(let n=0;n<8;n++)mb.poly([a[n],a[(n+1)%8],q[(n+1)%8],q[n]],'#bdbab1');if('RVS'.includes(t))mb.poly([[-25,G0+.008,-25],[25,G0+.008,-25],[25,G0+.008,25],[-25,G0+.008,25]],t=='S'?'#9a958a':'#6f9f4c',t=='S'?M.ASPHALT:M.GRAS);
     const k=new Bau(mb,bx,bz,r);BLOCK[t](k);
     // Gehweg-Ausstattung
-    for(let s=0;s<4;s++)k.at(0,0,s,()=>{for(const x of[-18,6])k.prop('laterne',x,28,-Math.PI/2);const v=r();if('SDKWZXENC4HMea'.includes(t)){k.prop('muell',-9,27.4);if(v<.5)k.prop('hydrant',12,28);if(v>.7)k.prop('briefkasten',-4,27.6,Math.PI);if(v<.25)k.prop('telefon',21,27,0);else if(v<.4)k.prop('automat',16,26.2,0);if(v>.8)k.prop('haltestelle',-1,27.2,0)}else if(v<.5)k.prop('hydrant',-24,28);
+    for(let s=0;s<4;s++)k.at(0,0,s,()=>{for(const x of[-18,6])k.prop('laterne',x,28,-Math.PI/2);const v=r();if('SDKWZXENC4HMea'.includes(t)){k.prop('muell',-9,27.4);if(v<.5)k.prop('hydrant',12,28);if(v>.7)k.prop('briefkasten',-4,27.6,Math.PI);if(v<.25)k.prop('telefon',21,27,0);else if(v<.4)k.prop('automat',16,26.2,0);}else if(v<.5)k.prop('hydrant',-24,28);
       if(!'IGLUW13QYJ25gbcoM'.includes(t))for(const x of[-12,0,16])if(r()<.55)k.baum(x+.01,27.6,'RV'.includes(t)?0:2);
       for(const x of[-17,-10.5,-4,2.5,9,15.5])if(r()<('DZC'.includes(t)?.18:'gcbo'.includes(t)?.08:.36)){const[a,b]=k.w(x,HB+1.15);W.park.push({x:a,z:b,h:k.t[2]*Math.PI/2-Math.PI/2})}});
     const m=mb.data();m.vb&&(()=>{const f=new Float32Array(m.vb);for(let n=0;n<f.length;n+=7){f[n]+=bx;f[n+2]+=bz}})();E.mesh(m,{stat:1});for(let q=n0;q<W.park.length;q++)W.park[q].zo=t;if(bx<-RA){for(const n in W.orte)if(W.orte[n]!=alt[n])(W.neben[n]=W.neben[n]||[]).push(W.orte[n]);W.orte=alt}};
@@ -164,7 +164,7 @@ export function bauStadt(E){
   for(const f of EXTRA)f(E,rr);
   // Bäume je Art als Varianten bündeln
   W.baumM=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return E.mesh(b)}));
-  for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135||a<-A&&aufStrasse(a,b,4))continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
+  for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135||a<-A&&gleisD(a,b)<11||a<-A&&aufStrasse(a,b,4))continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
   // feste Bäume in statische Pakete je Viertel legen
   const T=new Map();for(const t of W.baum){const k=Math.floor(t[0]/120)+','+Math.floor(t[1]/120);(T.get(k)||T.set(k,[]).get(k)).push(t)}
   const src=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return b.data()}));
