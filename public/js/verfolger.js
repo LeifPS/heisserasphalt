@@ -89,6 +89,8 @@ function steuer(c,x,z,v,dt,ohne){const ai=c.ai,f=vF(c),D=hyp(x-c.x,z-c.z),za=Mat
 function abstand(c,ich){const S=Math.sin(c.h),K=Math.cos(c.h),f=vF(c);if(f<4||c.kind=='panzer')return;let b=0,v=99;for(const o of G.cars.values()){if(o==c||o==ich||CARS[o.kind].flug||Math.abs((o.y||0)-c.y)>3)continue;const dx=o.x-c.x,dz=o.z-c.z;if(Math.abs(dx)>50||Math.abs(dz)>50)continue;const q=dx*S+dz*K,r=dx*K-dz*S,of=o.vx*S+o.vz*K,pol=o.ai?.pol,l=(c.L+o.L)/2;
     if(q>l*.6&&q<l+4+f*.8&&Math.abs(r)<2.4&&of<f+1)b+=(r>0?-1:1)*(1-q/(l+5+f*.8));else if(pol&&Math.abs(q)<=l*.6+1&&Math.abs(r)<3.1)b+=(r>0?-1:1)*.35;
     if(q>l*.6&&Math.abs(r)<(pol?2:1.9)&&of<f){const luft=q-l-1.2;v=Math.min(v,Math.max(0,of)+Math.sqrt(2*11*Math.max(0,luft)))}}
+  // Kreuzen sich zwei Streifenwagen, wartet der hintere
+  for(const o of G.cars.values()){if(o==c||!o.ai?.pol||o.ai.halt||(o.ai.rang??9)>(c.ai.rang??9))continue;const X=o.x-c.x,Z=o.z-c.z,U=o.vx-c.vx,V=o.vz-c.vz,n=U*U+V*V;if(n<4||Math.abs(X)>40||Math.abs(Z)>40||X*S+Z*K<0)continue;const t=-(X*U+Z*V)/n;if(t>0&&t<1.3&&hyp(X+U*t,Z+V*t)<3.1)v=Math.min(v,f*.55)}
   if(b)c.st=cl(c.st+cl(b,-1,1)*.45,-1,1);if(v<f)c.th=Math.min(c.th,cl((v-f)*.45,-1,0))}
 // ---------- Ausbremsen und Querstellen ----------
 function blockiere(c,V,dt){const ai=c.ai,M=ichLage(),m=G.me,f=vF(c),hd=Math.atan2(V.dx,V.dz),H=Math.cos(wd(c.h,hd)),eta=V.q/Math.max(3,M.v),pz=c.kind=='panzer';
@@ -168,7 +170,7 @@ function suche(p,zx,zz){const i0=Math.round((p.x+zx)/2/FR)-(FN>>1),j0=Math.round
 const gang=(p,x,z)=>{const d=hyp(x-p.x,z-p.z)||1;return blick(p.x,p.z,p.y,(x-p.x)/d,(z-p.z)/d,d,.36)>=d-.5&&!autoImWeg(p,(x-p.x)/d,(z-p.z)/d,d)};
 // stehende Autos auf dem Fußweg
 function autoImWeg(p,dx,dz,d){for(const c of G.cars.values()){const X=c.x-p.x,Z=c.z-p.z;if(Math.abs(X)>d+4||Math.abs(Z)>d+4||hyp(c.vx,c.vz)>1.5||CARS[c.kind].flug||Math.abs(c.y-p.y)>2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),l=-(X*K-Z*S),q=-(X*S+Z*K),el=dx*K-dz*S,eq=dx*S+dz*K,W=c.W/2+.31,L=c.L/2+.31;if(l*el+q*eq>=0)continue;const u=1/(el||1e-9),v=1/(eq||1e-9),a=(-W-l)*u,b=(W-l)*u,e=(-L-q)*v,f=(L-q)*v,n=Math.max(Math.min(a,b),Math.min(e,f)),m=Math.min(Math.max(a,b),Math.max(e,f));if(n<=m&&m>0&&n<d-.8)return true}return false}
-export function laufe(p,x,z,v,dt){let zx=x,zz=z;const D=hyp(x-p.x,z-p.z);if(D>27){const k=27/D;zx=p.x+(x-p.x)*k;zz=p.z+(z-p.z)*k}
-  if(G.t>(p.weT||0)){p.weT=G.t+.3+rnd(.1);if(p.stau>.2||p.aus)p.wegT=0;if(gang(p,zx,zz)&&!(p.stau>.2))p.weg=null;else if((!p.weg||G.t>(p.wegT||0)||hyp(p.wx-zx,p.wz-zz)>4)&&G.t>weT){weT=G.t+.03;p.weg=suche(p,zx,zz);p.wegT=G.t+1.8;p.wx=zx;p.wz=zz}
+export function laufe(p,x,z,v,dt){p.aus=0;let zx=x,zz=z;const D=hyp(x-p.x,z-p.z);if(D>27){const k=27/D;zx=p.x+(x-p.x)*k;zz=p.z+(z-p.z)*k}
+  if(G.t>(p.weT||0)){p.weT=G.t+.3+rnd(.1);const eng=p.stau>.25;if(eng)p.wegT=0;if(gang(p,zx,zz)&&!eng)p.weg=null;else if((!p.weg||G.t>(p.wegT||0)||hyp(p.wx-zx,p.wz-zz)>4)&&G.t>weT){weT=G.t+.03;p.weg=suche(p,zx,zz);p.wegT=G.t+1.8;p.wx=zx;p.wz=zz}
     if(p.weg){let n=0;while(p.weg.length>1&&n++<10&&gang(p,p.weg[1].x,p.weg[1].z))p.weg.shift()}}
   const w=p.weg;if(w){while(w.length>1&&hyp(w[0].x-p.x,w[0].z-p.z)<.7)w.shift();if(w.length){if(w.length==1&&hyp(w[0].x-p.x,w[0].z-p.z)<.7){p.v*=1-Math.min(1,dt*8);geheZu(p,zx,zz,0,dt);return}geheZu(p,w[0].x,w[0].z,v,dt);return}}geheZu(p,zx,zz,v,dt)}
