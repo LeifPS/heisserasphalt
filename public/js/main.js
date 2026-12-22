@@ -20,6 +20,7 @@ import {bahnSchritt,bahnZeichne} from './bahn.js';
 import {fortSchritt} from './gebiet.js';
 import './umland.js';
 import {busSchritt,busZeichne} from './bus.js';
+import './story.js';
 import {SPERREN} from './taktik.js';
 import {kennzeichen} from './fahndung.js';
 import {macheRadio,SENDER} from './radio.js';
@@ -83,6 +84,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);if(k.kz==null)kennzeichen(k);const eig=k==m.car,X=drawCar(k,eig?0:d);const mo=modell(k.kind);
     if(k.drv&&k.kind!='panzer'&&d<60){const t=k.drv.t;let kk,kopf=false;if(t=='me'){kk=G.meinLook();kopf=c.mode==2}else if(t=='rp'||!k.own&&k.drv.t=='me'){const s=[...G.spieler.values()].find(s=>s.car==k.id);kk=s?s.k:look(k.drv.seed)}else kk=look(k.drv.seed,t=='cop'?k.kind=='swat'?'swat':'cop':'zivil');if(!(kopf&&eig))drawPed({x:mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:kk,pose:'sitz',keinKopf:kopf},X);if(k.ai?.pol&&!k.ai.halt&&k.kind!='heli')drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(k.drv.seed+5,k.kind=='swat'?'swat':'cop'),pose:'sitz'},X)}
     if(eig&&G.job?.k=='taxi'&&G.job.phase)drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(G.job.seed),pose:'sitz'},X);
+    if(eig&&G.job?.gast)drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:G.job.gast,pose:'sitz'},X);
     if(k.lights&&!k.wreck&&k.kind!='heli'){const S=Math.sin(k.h),K=Math.cos(k.h),f=k.L/2+.15;if(n>.1&&d<110)for(const s of[1,-1]){const x=k.x+S*f+K*s*k.W*.33,z=k.z+K*f-S*s*k.W*.33,ry=(ex-x)*S+(ez-z)*K;if(ry>0)E.part(x,k.y+.72,z,.9,1,.95,.8,.55*n,1)}if((eig||d<35)&&n>.15)E.light(k.x+S*(f+.3),k.y+.85,k.z+K*(f+.3),eig?46:26,4.2*n,3.9*n,3.2*n,[S,-.1,K],.80)}
     if(k.siren&&!k.wreck&&CARS[k.kind].si){const on=G.t*1.9%1<.5,y=k.y+mo.H+.2;E.part(k.x,k.kind=='heli'?k.y+.7:y,k.z,2.2+n,.1,.35,1,on?.55:.12,1);if(d<55&&on)E.light(k.x,y+.6,k.z,16,.2,.7,3.4)}
     if(k.kind=='heli'&&k.hp>0){const z=k.n?m:m,dx=z.x-k.x,dy=-k.y,dz=z.z-k.z,l=Math.hypot(dx,dy,dz);E.light(k.x,k.y,k.z,70,7*(.25+n),7*(.25+n),6.4*(.25+n),[dx/l,dy/l,dz/l],.955);if(n>.3)for(let i=1;i<9;i++)E.part(k.x+dx*i/9,k.y+dy*i/9,k.z+dz*i/9,.5+i*.35,.9,.95,1,.05*n,1)}}
@@ -93,7 +95,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   // Beute, Markierungen, Leuchtspuren
   for(const p of G.pick){const y=p.y+.55+Math.sin(G.t*3+p.x)*.08;if(p.w)waffeAt(p.w,p.x,y,p.z,G.t*2,1.5);else{M4.trs(m1,p.x,y,p.z,G.t*2.4,.5,0,2.3);E.add(schein,m1)}E.part(p.x,y,p.z,.7,.5,.9,.4,.22,1)}
   const mark=(x,z,r,f,h=1.5)=>{const d=hyp(x-ex,z-ez);if(d>190)return;const y=boden(x,z),q=1+Math.sin(G.t*3)*.04;for(let i=0;i<4;i++)E.part(x,y+.4+i*.5,z,r*1.1,...f,.10,1);M4.trs(m1,x,y+.03,z,G.t*.4,0,0,r*q,.16,r*q);E.add(ring,m1,...f);M4.trs(m1,x,y+h+1+Math.sin(G.t*2.4)*.15,z,G.t*1.6,.785,.6,.34);E.add(wuerfel,m1,...f)};
-  const F=h=>FARBE[h]||(FARBE[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));if(!G.job)mark(W.orte.plan.x,W.orte.plan.z,1.3,[1,.5,.2]);if(!G.job)for(const k in JOBS){const o=W.orte[JOBS[k].o];mark(o.x,o.z,1.5,F(JOBS[k].f))}for(const k in GESCH)if(!(m.stat.besitz||[]).includes(k)&&W.orte[k])mark(W.orte[k].x,W.orte[k].z,.8,[.45,.85,.35],.8);if(m.car)mark(W.orte.lack.x,W.orte.lack.z,3,[.5,.9,.35]);if(G.ziel)mark(G.ziel.x,G.ziel.z,G.ziel.r*.6,[1,.3,.75],2.4);if(m.car)mark(W.orte.garage.x,W.orte.garage.z,3.6,[.7,.8,.85]);
+  const F=h=>FARBE[h]||(FARBE[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255));if(!G.job)mark(W.orte.plan.x,W.orte.plan.z,1.3,[1,.5,.2]);if(!G.job)for(const k in JOBS){const o=W.orte[JOBS[k].o];mark(o.x,o.z,1.5,F(JOBS[k].f))}for(const k in GESCH)if(!(m.stat.besitz||[]).includes(k)&&W.orte[k])mark(W.orte[k].x,W.orte[k].z,.8,[.45,.85,.35],.8);if(m.car)mark(W.orte.lack.x,W.orte.lack.z,3,[.5,.9,.35]);G.storyZeichne(E,mark);if(G.ziel)mark(G.ziel.x,G.ziel.z,G.ziel.r*.6,[1,.3,.75],2.4);if(m.car)mark(W.orte.garage.x,W.orte.garage.z,3.6,[.7,.8,.85]);
   for(let i=G.spuren.length-1;i>=0;i--){const s=G.spuren[i],k=(G.t-s.t)/.075;if(k>1){G.spuren.splice(i,1);continue}const P=q=>s.a.map((v,j)=>v+(s.b[j]-v)*cl(q,0,1));balken(P(k-.1),P(k+.35),.022,1.6,1.25,.6)}
   for(const p of G.proj){balken([p.x-p.dx*.5,p.y-p.dy*.5,p.z-p.dz*.5],[p.x+p.dx*.3,p.y+p.dy*.3,p.z+p.dz*.3],.13,1,.6,.2);E.light(p.x,p.y,p.z,12,3,1.8,.6)}
   for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.a0??=f.l;f.l-=dt;if(f.l<=0){G.fx[i]=G.fx[G.fx.length-1];G.fx.pop();continue}f.vy-=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;if(f.dr){const q=Math.exp(-f.dr*dt);f.vx*=q;f.vy*=q;f.vz*=q}if(f.gr)f.s=Math.max(.02,f.s+f.gr*dt);if(f.g>5&&f.y<.05){f.y=.05;f.vy*=-.35}const a=f.a*Math.min(1,f.l/f.a0*1.6);const li=f.k==0&&f.c[0]<1.2?.35+.65*(1-n*.75):1;E.part(f.x,f.y,f.z,f.s,f.c[0]*li,f.c[1]*li,f.c[2]*li,a,f.k,f.r||0)}
@@ -106,7 +108,7 @@ export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);
   const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0){if(!c.ai.warte)kiFahrer(c,dt)}else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
   polizeiSchritt(dt);for(let i=0;i<n;i++){spielerSchritt(h);autosSchritt(h);projSchritt(h)}
   for(const p of G.peds.values()){pedSchritt(p,dt);if(!p.own||p.tot||p.liegt>G.t)continue;for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>5||Math.abs(c.z-p.z)>5||c.kind=='heli'||Math.abs((c.y||0)-(p.y||0))>1.6)continue;const v=hyp(c.vx,c.vz);if(v<4.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx*S+dz*K)<c.L/2+.4&&Math.abs(dx*K-dz*S)<c.W/2+.32){if(G.t-(p.ueT||0)<.6)continue;p.ueT=G.t;G.ton?.schlag(p.x,p.z);G.pedSchaden(p,v*v*.42,c==G.me.car?'ich':null,c.vx*.75+rnd(-1,1),c.vz*.75+rnd(-1,1));if(c==G.me.car){c.vx*=.96;c.vz*=.96}}}}
-  bahnSchritt(dt);busSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
+  bahnSchritt(dt);busSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();G.storySchritt();ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
 let owT=0,sp=0,fm=16,fz=0,orb=0;

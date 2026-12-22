@@ -108,7 +108,7 @@ function fertig(j){const n=1+j.team.size,g=Math.round(j.bag/n);j.gut=1;for(const
 const ruf={};
 export function coupAngebot(){const m=G.me,j=G.job;if(j?.angebot){const a=j.angebot();if(a)return a}
   if(!m.car&&!j&&zu(O('plan'))<2.6)return{t:'Überfall planen',j:1,f:()=>G.hud.menue('Planungstisch','Große Dinger brauchen Vorbereitung.',wahl)};
-  if(G.maske&&!G.gesehen&&!(j?.c&&j.ph!=9)&&!(j?.host&&j.ph!=9)&&(!m.car||Math.abs(vF(m.car))<1)&&!(G.sterne&&G.unge<1.5))return{t:'Overall ausziehen',halt:1.5,f:()=>{maske(0);if(G.sterne)G.hud.meldung('Umgezogen','Deine Kleidung passt nicht mehr zur Beschreibung.',2.6)}};
+  if(G.maske&&j?.k!='story'&&!G.gesehen&&!(j?.c&&j.ph!=9)&&!(j?.host&&j.ph!=9)&&(!m.car||Math.abs(vF(m.car))<1)&&!(G.sterne&&G.unge<1.5))return{t:'Overall ausziehen',halt:1.5,f:()=>{maske(0);if(G.sterne)G.hud.meldung('Umgezogen','Deine Kleidung passt nicht mehr zur Beschreibung.',2.6)}};
   if(m.car)return null;
   if(!j)for(const id in ruf){const s=G.spieler.get(+id);if(!s||G.t>ruf[id].t){delete ruf[id];continue}if(hyp(s.x-m.x,s.z-m.z)<9)return{t:`Bei ${s.name} mitmachen: ${COUPS[ruf[id].c].n}`,j:1,f:()=>mitmachen(+id,ruf[id].c)}}
   if(!j?.c&&!j?.host&&!W.tresor.auf&&zu(O('tresor'))<2.2)return{t:'Tresor ansehen',f:()=>G.hud.meldung('Verschlossen','Am Planungstisch in der Hafengarage kannst du den Überfall vorbereiten.',3.5)};

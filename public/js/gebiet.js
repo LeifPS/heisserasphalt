@@ -29,4 +29,4 @@ EXTRA.push(E=>{
 // Wer aufs Militärgelände geht, hat sofort Ärger
 let fT=0,L=null;
 export function fortSchritt(dt){fT-=dt;if(fT>0)return;fT=.4;const m=G.me,o=W.orte.fort,d=hyp(m.x-o.x,m.z-o.z);if(d<230&&!L)L=FORT.map(([x,z,h],i)=>{const p=neuerPed({typ:'gang',seed:300+i,x,z,h,hp:120,waffe:'gewehr',extra:{fest:1,lokal:1,st:'wache',px:x,pz:z,ph:h}});p.k={...look(i,'wache'),kopf:10,oben:'#5b6146',unten:'#474c38'};return p});else if(d>300&&L){for(const p of L)G.peds.delete(p.id);L=null}
-  const[x0,z0,x1,z1]=BASIS;if(L&&!m.tot&&m.x>x0&&m.x<x1&&m.z>z0&&m.z<z1&&m.y<30){for(const p of L)if(!p.tot)p.boese=G.t+20;if(!(G.fortT>G.t-60)||G.sterne<4){G.fortT=G.t;G.verbrechen(120,'Militärisches Sperrgebiet',4,{laut:1})}}}
+  const[x0,z0,x1,z1]=BASIS;if(L&&!G.tarnung&&!m.tot&&m.x>x0&&m.x<x1&&m.z>z0&&m.z<z1&&m.y<30){for(const p of L)if(!p.tot)p.boese=G.t+20;if(!(G.fortT>G.t-60)||G.sterne<4){G.fortT=G.t;G.verbrechen(120,'Militärisches Sperrgebiet',4,{laut:1})}}}
