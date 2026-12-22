@@ -1,0 +1,52 @@
+// Fahndung mit fünf Sternen: Streife, Verstärkung, Helikopter, SWAT, Panzer
+import {G,cl,lerp,wd,rnd,hyp,pick,dist} from './state.js';
+import {CARS} from './models.js';
+import {N,P,RAND,knoten,frei,boden,strahl,hoehe} from './world.js';
+import {neuesAuto,vF,schaden,rauch} from './physik.js';
+import {neuerPed,geheZu,route,neueKi,lenke,drin,spurPkt,kiFahrer} from './ki.js';
+const STUFE=[0,10,45,115,220,360],R=[[0,1],[1,0],[0,-1],[-1,0]];
+G.sterne=0;G.hitze=0;G.unge=0;
+// Wird jemand Zeuge? Kleine Taten zählen nur, wenn jemand in der Nähe ist
+G.verbrechen=(p,was)=>{const m=G.me;if(m.tot)return;let z=p>=20;if(!z)for(const q of G.peds.values())if(!q.tot&&dist(q,m)<32){z=true;break}if(!z)for(const c of G.cars.values())if(c.drv&&c!=m.car&&dist(c,m)<38){z=true;break}if(!z)return;G.hitze=Math.min(480,G.hitze+p);let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(s>G.sterne){G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0};
+export function fahndungWeg(){G.sterne=0;G.hitze=0;G.unge=0;for(const c of G.cars.values())if(c.own&&c.ai?.pol)c.ai.pol=2;for(const p of[...G.peds.values()])if(p.own&&(p.typ=='cop'||p.typ=='swat')&&!p.tot)p.ab=G.t+4}
+const SOLL=[[0,0,0,0,0],[1,0,0,0,0],[2,0,0,0,0],[2,1,0,1,0],[2,1,1,1,0],[1,1,2,1,1]]; // Streife, Polizei-SUV, SWAT, Heli, Panzer
+const ART=['polizei','polizeisuv','swat','heli','panzer'];let sT=0;
+export function polizeiSchritt(dt){const m=G.me,s=G.sterne;
+  // gesehen?
+  let ges=false;if(s&&!m.tot){for(const p of G.peds.values())if(p.own&&!p.tot&&(p.typ=='cop'||p.typ=='swat')&&dist(p,m)<55&&frei(p.x,p.y+1.6,p.z,m.x,m.y+1.3,m.z)){ges=true;break}if(!ges)for(const c of G.cars.values())if(c.own&&c.ai?.pol==1&&c.drv&&dist(c,m)<(c.kind=='heli'?75:60)&&frei(c.x,c.y+(c.kind=='heli'?0:1.4),c.z,m.x,m.y+1.3,m.z)){ges=true;break}
+    if(ges){G.unge=0;G.letzte={x:m.x,z:m.z}}else{G.unge+=dt;if(G.unge>9+s*1.6){G.unge=0;G.sterne--;G.hitze=STUFE[G.sterne]+.1;if(!G.sterne){fahndungWeg();G.hud?.meldung('Abgehängt!','Die Polizei hat dich verloren.')}}}}G.gesehen=ges;const Z=G.letzte&&!ges&&G.unge>3?G.letzte:m;
+  // Nachschub
+  sT-=dt;if(s&&sT<0&&!m.tot){sT=1.4;const zahl=[0,0,0,0,0];for(const c of G.cars.values())if(c.own&&c.ai?.pol==1&&!c.wreck&&c.hp>0){if(dist(c,m)>(m.car?165:230)&&c.kind!='heli'&&!c.ai.halt){G.cars.delete(c.id);continue}zahl[c.kind=='polizeimotorrad'?0:c.kind=='polizeibus'||c.kind=='militaerjeep'?1:ART.indexOf(c.kind)]++}
+    for(let a=4;a>=0;a--)if(zahl[a]<SOLL[s][a]){if(a==3){if(G.t-(G.heliT||-99)<14)break;const w=rnd(6.28);neuesAuto({kind:'heli',x:m.x+Math.sin(w)*150,z:m.z+Math.cos(w)*150,y:46,h:w+Math.PI,drv:{t:'cop',seed:7},ai:{pol:1,w}}).siren=1;G.heliT=G.t;break}
+      for(let v=0;v<34;v++){const i=Math.random()*(N+1)|0,j=Math.random()*(N+1)|0,d=pick(R);if(!drin(i+d[0],j+d[1]))continue;const q=spurPkt(i,j,d,rnd(14,50)),e=hyp(q.x-m.x,q.z-m.z);if(e<62||e>150||e<120&&G.E.vis(q.x,1,q.z,4))continue;if(m.car&&v<10&&hyp(m.car.vx,m.car.vz)>8&&(q.x-m.x)*m.car.vx+(q.z-m.z)*m.car.vz<0)continue;let ok=true;for(const c of G.cars.values())if(hyp(c.x-q.x,c.z-q.z)<10){ok=false;break}if(!ok)continue;const k=a==0&&CARS.polizeimotorrad&&Math.random()<.22?'polizeimotorrad':a==1&&s>=4&&CARS.polizeibus&&Math.random()<.5?'polizeibus':a==1&&s==5&&CARS.militaerjeep?'militaerjeep':ART[a];const c=neuesAuto({kind:k,x:q.x,z:q.z,h:Math.atan2(d[0],d[1]),drv:{t:'cop',seed:Math.random()*99|0},ai:{...neueKi(i+d[0],j+d[1],d),pol:1,crew:k=='swat'?4:k=='polizeimotorrad'?1:k=='polizeibus'?4:k=='panzer'?0:2,st:0}});c.siren=CARS[k].si?1:0;c.lights=1;break}break}}
+  for(const c of G.cars.values()){if(!c.own||!c.ai?.pol||c.wreck)continue;if(c.kind=='heli'){heli(c,dt,Z,s,ges);continue}if(c.hp<=0||!c.drv){c.th=0;continue}
+    if(c.ai.pol==2||!s){c.siren=0;if(!c.ai.pfad)Object.assign(c.ai,neueKi(3,3,[0,1]));c.ai.pol=2;if(!c.ai.ok){c.ai.ok=1;Object.assign(c.ai,naechster(c))}kiFahrer(c,dt);if(s){c.ai.pol=1;c.ai.ok=0;c.siren=c.kind=='panzer'?0:1}continue}
+    jagd(c,dt,Z,s,ges)}
+  for(const p of G.peds.values())if(p.own&&(p.typ=='cop'||p.typ=='swat')&&!p.tot&&!p.liegt)cop(p,dt,s,ges,Z);
+}
+function naechster(c){const i=cl(Math.round((c.x+RAND)/P),0,N),j=cl(Math.round((c.z+RAND)/P),0,N);const f=[Math.sin(c.h),Math.cos(c.h)],d=R.filter(q=>drin(i+q[0],j+q[1])).reduce((a,q)=>q[0]*f[0]+q[1]*f[1]>a[0]?[q[0]*f[0]+q[1]*f[1],q]:a,[-9,[0,1]])[1];return{i:i+d[0],j:j+d[1],d,pfad:[spurPkt(i,j,d,12)]}}
+function jagd(c,dt,Z,s,ges){const m=G.me,ai=c.ai,d=hyp(Z.x-c.x,Z.z-c.z),f=vF(c),pz=c.kind=='panzer',mv=m.car?hyp(m.car.vx,m.car.vz):0;
+  if(pz){const a=Math.atan2(m.x-c.x,m.z-c.z);c.aim+=cl(wd(c.aim,a),-dt*1.1,dt*1.1);ai.lad=(ai.lad??3)-dt;if(ges&&ai.lad<0&&d<95&&d>9&&Math.abs(wd(c.aim,a))<.06&&frei(c.x,2.2,c.z,m.x,m.y+1,m.z)){ai.lad=4.6;panzerSchuss(c,'pol')}}
+  if(ai.halt){ // Besatzung ist draußen
+    c.th=0;c.hb=1;let da=0,dr=0;for(const p of G.peds.values())if(p.auto==c.id&&!p.tot){da++;if(dist(p,c)<3.4)dr++}if((d>48||mv>9&&d>24)&&G.t>ai.halt+4){ai.rein=ai.rein||G.t;if(dr==da||G.t-ai.rein>7){let n=0;for(const p of[...G.peds.values()])if(p.auto==c.id&&!p.tot&&dist(p,c)<5){G.peds.delete(p.id);n++}if(n||da==0){ai.crew=Math.max(1,n);ai.halt=0;ai.rein=0;Object.assign(ai,naechster(c))}if(!n&&!da)c.drv=null}}else ai.rein=0;return}
+  const sicht=d<75&&frei(c.x,1.3,c.z,Z.x,1.3,Z.z);
+  if(ai.crew&&!pz&&sicht&&(!m.car&&d<17||m.car&&mv<2.2&&d<12)){if(Math.abs(f)>2.5){c.th=f>0?-1:1;c.st=0;return}ai.halt=G.t;c.doorLT=c.doorRT=0;c.doorL=c.doorR=1.1;const S=Math.sin(c.h),K=Math.cos(c.h),sw=c.kind=='swat';for(let i=0;i<ai.crew;i++){const q=i&1?-1:1,b=sw?-c.L/2-1+(i>>1)*-.8:.3,l=sw?q*.7:q*(c.W/2+.7);neuerPed({typ:sw?'swat':'cop',x:c.x+S*b+K*l,z:c.z+K*b-S*l,h:c.h,hp:sw?130:75,waffe:sw?'gewehr':'pistole',extra:{auto:c.id,st:'cop',sT:rnd(.4,1.2)}})}return}
+  if(sicht){let x=Z.x,z=Z.z;if(m.car&&Z==m){x+=m.car.vx*.45;z+=m.car.vz*.45}if(pz&&d<26&&ges){c.th=f>.5?-1:0;c.st=0;return}lenke(c,x,z,pz?11:m.car?Math.min(CARS[c.kind].v,Math.max(13,mv+9+d*.3)):cl(d*.9,6,22));ai.frei=0;if(d>16)weiche(c,dt)}
+  else{if(!ai.pfad?.length||!ai.frei){Object.assign(ai,naechster(c));ai.frei=1}const V=m.car&&Z==m||m.car&&ges?{x:Z.x+m.car.vx*Math.min(3.2,d/28),z:Z.z+m.car.vz*Math.min(3.2,d/28)}:Z;while(ai.pfad.length<3)route(ai,V);const p=ai.pfad[0],e=hyp(p.x-c.x,p.z-c.z);const a=lenke(c,p.x,p.z,pz?11:p.kurve||ai.pfad[1].kurve&&e<24?12:34);weiche(c,dt);if(e<(p.kurve?4:7)||e<14&&Math.abs(a)>1.5)ai.pfad.shift()}
+  if(Math.abs(f)<1.2&&Math.abs(c.th)>.2){ai.st=(ai.st||0)+dt;if(ai.st>1.1){ai.rueck=G.t+1.3;ai.st=0}}else ai.st=0;if(ai.rueck>G.t){c.th=-1;c.st=-c.st||.6;c.hb=0}}
+// Anderen Autos auf der Jagd ausweichen
+function weiche(c){const S=Math.sin(c.h),K=Math.cos(c.h),f=vF(c);if(f<6||c.kind=='panzer')return;let b=0;for(const o of G.cars.values()){if(o==c||o==G.me.car||o.kind=='heli')continue;const dx=o.x-c.x,dz=o.z-c.z,q=dx*S+dz*K,r=dx*K-dz*S;if(q>1&&q<8+f*.75&&Math.abs(r)<2.3)b+=(r>0?-1:1)*(1-q/(9+f*.75))}if(b)c.st=cl(c.st+cl(b,-1,1)*.55,-1,1)}
+export function panzerSchuss(c,von){const S=Math.sin(c.aim),K=Math.cos(c.aim),x=c.x+S*5.6,z=c.z+K*5.6,y=c.y+1.8;let dy=0;if(von=='pol'){const m=G.me,d=hyp(m.x-x,m.z-z);dy=(m.y+.7-y)/d}else dy=cl(c.nick||0,-.2,.35);G.proj.push({x,y,z,dx:S,dy,dz:K,v:85,von,r:7,d:von=='pol'?70:230,l:3,ohne:c});for(let i=0;i<9;i++)rauch(x+S*i*.2,y,z+K*i*.2,.6,.5,1,.4);G.ton?.boom(x,z,.6);G.blitz={x,y,z,t:G.t};c.vx-=S*1.2;c.vz-=K*1.2}
+function heli(c,dt,Z,s,ges){c.spin+=dt*28;const ai=c.ai,m=G.me;if(c.hp<=0){c.y-=dt*(6+(G.t-(ai.ab||(ai.ab=G.t)))*7);c.h+=dt*5;c.x+=c.vx*dt;c.z+=c.vz*dt;rauch(c.x,c.y+1,c.z,1,.06,1.6);c.boomT=0;if(c.y<=hoehe(c.x,c.z,c.y)+.6){c.boomT=.01}return}
+  if(!s||ai.pol==2){c.y+=dt*6;c.x+=Math.sin(c.h)*20*dt;c.z+=Math.cos(c.h)*20*dt;if(c.y>90)G.cars.delete(c.id);return}
+  ai.w+=dt*.24;let zx=Z.x+Math.sin(ai.w)*20,zz=Z.z+Math.cos(ai.w)*20;const dx=zx-c.x,dz=zz-c.z,d=hyp(dx,dz)||1,v=Math.min(38,d*.9);c.vx=lerp(c.vx,dx/d*v,dt*1.6);c.vz=lerp(c.vz,dz/d*v,dt*1.6);c.x+=c.vx*dt;c.z+=c.vz*dt;let zy=22;for(const q of[0,8,16]){const X=c.x+c.vx*q*.12,Q=c.z+c.vz*q*.12;zy=Math.max(zy,hoehe(X,Q,200)+9)}c.y=lerp(c.y,zy,dt*1.1);c.h+=wd(c.h,Math.atan2(m.x-c.x,m.z-c.z))*dt*2;const l=c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h),f=vF(c);c.pitch=lerp(c.pitch,f*.012,dt*3);c.roll=lerp(c.roll,-l*.014,dt*3);
+  if(s>=4&&ges){ai.sch=(ai.sch??2)-dt;if(ai.sch<0){ai.sch=ai.sal>0?.13:2.6;ai.sal=ai.sal>0?ai.sal-1:7;copSchuss({x:c.x,y:c.y-.4,z:c.z,typ:'heli'},.30,4)}}}
+export function copSchuss(p,q,d,w='gewehr',von='Polizei'){const m=G.me;G.ton?.schuss(w,p.x,p.z);const y=p.typ=='heli'?p.y:p.y+1.42,mv=m.car?hyp(m.car.vx,m.car.vz)*.5:m.v,D=hyp(m.x-p.x,m.z-p.z),tr=Math.random()<cl(q-D/110-mv*.035,.05,.8);const e=tr?0:1.3,tx=m.x+rnd(-e,e),ty=m.y+1.1+rnd(-.3,.5)*(tr?.3:1.5),tz=m.z+rnd(-e,e);G.spurSchuss(p.x+Math.sin(p.h||0)*.6,y,p.z+Math.cos(p.h||0)*.6,tx,ty,tz);G.netz?.ev({k:'schuss',a:[p.x,y,p.z,tx,ty,tz].map(v=>+v.toFixed(1)),w});if(tr){if(m.car){schaden(m.car,d*1.3,null);if(Math.random()<.3)G.ichSchaden(d*.7,von)}else G.ichSchaden(d,von)}}
+function cop(p,dt,s,ges,Z){const m=G.me,d=dist(p,m),swat=p.typ=='swat';if(!s||p.ab){p.pose=0;const c=G.cars.get(p.auto);if(c&&!c.wreck&&dist(p,c)>2.6)geheZu(p,c.x,c.z,2.6,dt);else{if(c&&!c.drv)c.drv={t:'cop',seed:p.seed};if(c?.ai){c.ai.halt=0}G.peds.delete(p.id)}if(p.ab&&G.t>p.ab+15)G.peds.delete(p.id);return}
+  if(m.tot){p.pose=0;p.v=lerp(p.v,0,dt*5);return}
+  const c=G.cars.get(p.auto);if(c?.ai?.rein&&!c.wreck){p.pose=0;geheZu(p,c.x,c.z,5.8,dt);return}
+  const sieht=d<60&&frei(p.x,p.y+1.55,p.z,m.x,m.y+1.2,m.z),scharf=s>=3||s>=2&&(m.waffe!='faust'||m.car)||G.t-(G.schussT||-99)<6,ideal=scharf?(swat?13:9)+p.seed%4:1;
+  if(!sieht||d>ideal){p.pose=0;geheZu(p,sieht?m.x:Z.x,sieht?m.z:Z.z,swat?4.6:5.3,dt)}else{p.v=lerp(p.v,0,dt*8);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*9)}
+  if(scharf&&sieht&&d<38){p.pose='ziel';p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*7);p.sT=(p.sT??.8)-dt;if(p.sT<0){if(swat){p.sal=p.sal>0?p.sal-1:4;p.sT=p.sal?.12:rnd(1.1,1.9)}else p.sT=rnd(.75,1.4);copSchuss(p,swat?.55:.5,swat?4.5:6,swat?'gewehr':'pistole')}}
+  // Festnahme
+  if(s<=2&&!m.tot&&(m.car?d<3.1&&hyp(m.car.vx,m.car.vz)<1.6:d<1.75&&m.v<2.6)&&!m.steigt){G.fest=(G.fest||0)+dt*1.0;G.festT=G.t;if(G.fest>1.9)G.verhaftet()}}

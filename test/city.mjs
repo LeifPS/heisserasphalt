@@ -1,0 +1,3 @@
+import {serve} from './serve.mjs';import {browser} from './browser.mjs';const s=await serve('.',8124),b=await browser(),p=await b.newPage({viewport:{width:1400,height:780}});p.on('console',m=>/GL Driver/.test(m.text())||console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8124/test/city.html');await p.waitForFunction('window.ok',{timeout:90000}).catch(()=>console.log('timeout'));
+for(const a of process.argv.slice(2)){const[n,...q]=JSON.parse(a);console.log(n,await p.evaluate(`shot(...${JSON.stringify(q)})`));await p.screenshot({path:`/tmp/c_${n}.png`})}await b.close();s.close();

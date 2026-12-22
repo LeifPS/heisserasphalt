@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Radio-Test</title><script type="module">
+import {SENDER,macheRadio} from '/js/radio.js';
+window.messe=async(i,dauer=10,start=0)=>{const A=new OfflineAudioContext(1,44100*dauer,44100),R=macheRadio(A,A.destination);let f='';try{if(i<4)R.setze(i,0);else R.clubNaehe(1);for(let t=0;t<dauer;t+=1/60)R.schritt(t)}catch(e){f=e.message}
+ const d=(await A.startRendering()).getChannelData(0);let p=0,q=0,nan=0,still=0,lauf=0;for(const x of d){if(!Number.isFinite(x)){nan++;continue}const a=Math.abs(x);p=Math.max(p,a);q+=x*x;if(a<.0005)still=Math.max(still,++lauf);else lauf=0}
+ return{name:SENDER[i]||'Club',spitze:+p.toFixed(3),rms:+Math.sqrt(q/d.length).toFixed(4),nan,stilleS:+(still/44100).toFixed(2),stimmen:R.stimmen,fehler:f}};
+window.live=async()=>{const A=new AudioContext(),R=macheRadio(A,A.destination);for(const i of[0,3,-1,2,1,-1]){R.setze(i);R.laut(.5);R.clubNaehe(i<0?0:.5);for(let k=0;k<8;k++){R.schritt();await new Promise(r=>setTimeout(r,16))}}return A.state};
+window.bereit=true</script>

@@ -1,0 +1,61 @@
+// Verkehr, geparkte Autos und Passanten. Jeder Spieler simuliert die Figuren in seiner Nähe und teilt sie den anderen mit.
+import {G,cl,lerp,wd,rnd,hyp,pick,neueId,dist,look} from './state.js';
+import {CARS,ZIVIL,PARK} from './models.js';
+import {W,N,P,HB,knoten,mitte,boden,hoehe,stoss,frei,RAND} from './world.js';
+import {neuesAuto,vF,uebernimm,schaden,KIND} from './physik.js';
+const R=[[0,1],[1,0],[0,-1],[-1,0]];
+export const drin=(i,j)=>i>=0&&j>=0&&i<=N&&j<=N;
+// Ampel: 0 rot, 1 gelb, 2 grün. ns = 1 für Verkehr entlang Z
+export function ampel(i,j,ns){const p=(G.uhr+((i+j)&1)*9+(ns?0:9))%18;return p<7.2?2:p<8.4?1:0}
+export const spurPkt=(i,j,d,ab)=>({x:knoten(i)+d[0]*ab-d[1]*3.3,z:knoten(j)+d[1]*ab+d[0]*3.3});
+export function route(ai,ziel){ // nächstes Straßenstück anhängen
+  const{i,j,d}=ai;let O=R.filter(q=>drin(i+q[0],j+q[1])&&!(q[0]==-d[0]&&q[1]==-d[1]));if(!O.length)O=[[-d[0],-d[1]]];let n;if(ziel){n=O.reduce((a,q)=>{const s=hyp(knoten(i+q[0])-ziel.x,knoten(j+q[1])-ziel.z)+(q[0]==d[0]&&q[1]==d[1]?0:8);return s<a[0]?[s,q]:a},[1e9,O[0]])[1]}else{const g=O.find(q=>q[0]==d[0]&&q[1]==d[1]);n=g&&Math.random()<.55?g:pick(O)}
+  const S=spurPkt(i,j,d,-10.2),E=spurPkt(i,j,n,9.4);S.halt=[i,j,d[1]?1:0];ai.pfad.push(S);if(n[0]!=d[0]||n[1]!=d[1]){const t=(E.x-S.x)*d[0]+(E.z-S.z)*d[1],C={x:S.x+d[0]*t,z:S.z+d[1]*t};for(const u of[.25,.5,.75])ai.pfad.push({x:(1-u)*(1-u)*S.x+2*u*(1-u)*C.x+u*u*E.x,z:(1-u)*(1-u)*S.z+2*u*(1-u)*C.z+u*u*E.z,kurve:1});E.kurve=1}ai.pfad.push(E);ai.i=i+n[0];ai.j=j+n[1];ai.d=n}
+export const neueKi=(i,j,d)=>({i,j,d,pfad:[],v:rnd(9.5,13.5),blk:0});
+// Lenkt c zum Punkt, v = Wunschtempo
+export function lenke(c,x,z,v){const f=vF(c),a=wd(c.h,Math.atan2(x-c.x,z-c.z));c.st=cl(a*2.4,-1,1);if(f<-1)c.st*=-1;const e=v-f;c.th=v<=.1?(f>.4?-1:0):cl(e*.45,-1,1);c.hb=v<=.1&&Math.abs(f)<1?1:0;return a}
+function voraus(c,ai,v){const S=Math.sin(c.h),K=Math.cos(c.h),f=Math.max(0,vF(c)),w=f*1.15+4;let z=v;const pr=(o,l,b,ov)=>{const dx=o.x-c.x,dz=o.z-c.z;if(Math.abs(dx)>40||Math.abs(dz)>40)return;const q=dx*S+dz*K-c.L/2-l,r=Math.abs(dx*K-dz*S);if(q>-1.5&&q<w&&r<c.W/2+b){z=Math.min(z,q<2.2?0:Math.max(0,ov)+(q-2.2)*.9)}};
+  for(const o of G.cars.values())if(o!=c&&o.kind!='heli')pr(o,o.L/2,Math.abs(wd(c.h,o.h))%Math.PI>.6&&Math.abs(wd(c.h,o.h))%Math.PI<2.5?o.L*.42:o.W/2+.1,o.vx*S+o.vz*K);for(const p of G.peds.values())if(!p.tot)pr(p,.4,.75,0);if(G.me&&!G.me.car&&!G.me.tot)pr(G.me,.4,.8,0);for(const s of G.spieler.values())if(!s.car)pr(s,.4,.8,0);return z}
+export function kiFahrer(c,dt){const ai=c.ai;while(ai.pfad.length<3)route(ai);const p=ai.pfad[0],d=hyp(p.x-c.x,p.z-c.z);let v=ai.v;const pan=ai.panik>G.t;if(pan)v=20;if(p.kurve||ai.pfad[1].kurve&&d<9)v=Math.min(v,pan?10:6.5);
+  if(p.halt&&!pan){const a=ampel(...p.halt);if(a<2&&d>1.5&&(a==0||d>9))v=Math.min(v,d<3?0:(d-2.2)*.75)}
+  let z=voraus(c,ai,v);if(z<1&&v>1){ai.blk+=dt;if(ai.blk>6&&!ai.hu){ai.hu=1;G.ton?.hupe(c.x,c.z)}if(ai.blk>11||pan&&ai.blk>1.2){z=pan?9:4;if(ai.blk>14){ai.blk=0;ai.hu=0}}}else if(z>=v*.9)ai.blk=Math.max(0,ai.blk-dt*2);
+  const a=lenke(c,p.x,p.z,z);if(d<(p.kurve?2.6:4.5)||d<9&&Math.abs(a)>1.6)ai.pfad.shift();if(d>70||Math.abs(vF(c))<.4&&z>3){ai.st=(ai.st||0)+dt;if(ai.st>3){c.th=-1;c.st=-c.st;if(ai.st>4.5)ai.st=0}}else ai.st=0;if(pan&&Math.random()<dt*.3)G.ton?.hupe(c.x,c.z)}
+
+// ---------- Personen ----------
+export function neuerPed(o){const p={id:o.id||neueId('p'),seed:o.seed??(Math.random()*9999|0),typ:o.typ||'zivil',x:o.x,z:o.z,y:o.y??boden(o.x,o.z),h:o.h||0,v:0,hp:o.hp??60,st:o.st||'geh',own:o.own??true,owner:o.owner??G.pid,gang:rnd(6),t:G.t,tot:0,fall:0,waffe:o.waffe||null,kvx:0,kvz:0,...o.extra};p.k=look(p.seed,p.typ);p.sp=o.sp||rnd(1.2,1.9);G.peds.set(p.id,p);return p}
+const ecke=(b,c)=>({x:mitte(b[0])+(c==0||c==3?-1:1)*26.4,z:mitte(b[1])+(c<2?-1:1)*26.4});
+const zielGeh=p=>{const q=ecke(p.b,p.c);p.zx=q.x+rnd(-1,1);p.zz=q.z+rnd(-1,1)};
+export function geheZu(p,x,z,v,dt){const a=Math.atan2(x-p.x,z-p.z);p.h+=wd(p.h,a+(p.aus||0))*Math.min(1,dt*8);p.v=lerp(p.v,v,Math.min(1,dt*6));bewege(p,Math.sin(p.h)*p.v,Math.cos(p.h)*p.v,dt)}
+function bewege(p,vx,vz,dt){p.x+=vx*dt;p.z+=vz*dt;let hit=0;stoss(p.x,p.z,.34,p.y,(nx,nz,t)=>{p.x+=nx*t;p.z+=nz*t;hit=1});for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>6||Math.abs(c.z-p.z)>6||c.kind=='heli')continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z,q=dx*S+dz*K,r=dx*K-dz*S,a=c.L/2+.3-Math.abs(q),b=c.W/2+.3-Math.abs(r);if(a>0&&b>0){if(b<a){const m=Math.sign(r)*b;p.x+=K*m;p.z-=S*m}else{const m=Math.sign(q)*a;p.x+=S*m;p.z+=K*m}hit=1}}
+  if(hit){p.stau=(p.stau||0)+dt;if(p.stau>.35){p.aus=(p.seed&1?1:-1)*1.2;p.ausT=G.t+.9}}else p.stau=0;if(p.ausT&&G.t>p.ausT){p.aus=0;p.ausT=0}p.y=lerp(p.y,hoehe(p.x,p.z,p.y),Math.min(1,dt*12));p.gang+=p.v*dt*3.3}
+export function pedSchritt(p,dt){
+  if(!p.own){const n=p.n;if(n){const k=Math.min(1,dt*8);n.x+=Math.sin(n.h)*n.v*dt;n.z+=Math.cos(n.h)*n.v*dt;if(hyp(n.x-p.x,n.z-p.z)>6){p.x=n.x;p.z=n.z}p.x=lerp(p.x,n.x,k);p.z=lerp(p.z,n.z,k);p.h+=wd(p.h,n.h)*k;p.v=lerp(p.v,n.v,k);p.gang+=p.v*dt*3.3;p.y=lerp(p.y,hoehe(p.x,p.z,(p.y||0)+.3),k)}p.fall=lerp(p.fall,p.tot||p.liegt?1:0,Math.min(1,dt*9));return}
+  if(p.tot||p.liegt){p.fall=Math.min(1,p.fall+dt*4.5);p.x+=p.kvx*dt;p.z+=p.kvz*dt;stoss(p.x,p.z,.3,p.y,(nx,nz,t)=>{p.x+=nx*t;p.z+=nz*t});p.kvx*=1-3*dt;p.kvz*=1-3*dt;p.v=0;if(p.liegt&&G.t>p.liegt){p.liegt=0}return}
+  p.fall=Math.max(0,p.fall-dt*2.2);if(p.fall>.3)return;
+  if(p.typ!='zivil')return;const m=G.me;
+  if(p.st=='geh'){if(p.zx==null){p.b=[cl(Math.floor((p.x+RAND)/P),0,N-1),cl(Math.floor((p.z+RAND)/P),0,N-1)];p.c=[0,1,2,3].reduce((a,c)=>{const q=ecke(p.b,c);return hyp(q.x-p.x,q.z-p.z)<hyp(ecke(p.b,a).x-p.x,ecke(p.b,a).z-p.z)?c:a},0);p.dr=Math.random()<.5?1:3;zielGeh(p)}
+    if(p.warte>G.t){p.v=lerp(p.v,0,dt*6)}else geheZu(p,p.zx,p.zz,p.sp,dt);
+    if(hyp(p.zx-p.x,p.zz-p.z)<1.2){if(Math.random()<.4){const[bi,bj]=p.b,dx=p.c==0||p.c==3?-1:1,dz=p.c<2?-1:1;const o=Math.random()<.5;const nb=o?[bi+dx,bj]:[bi,bj+dz];if(nb[0]>=0&&nb[1]>=0&&nb[0]<N&&nb[1]<N){p.b=nb;p.c=o?[1,0,3,2][p.c]:[3,2,1,0][p.c]}else p.c=(p.c+p.dr)%4}else p.c=(p.c+p.dr)%4;if(Math.random()<.15)p.warte=G.t+rnd(1,5);zielGeh(p)}}
+  else if(p.st=='flucht'){const q=p.vor||m,a=Math.atan2(p.x-q.x,p.z-q.z)+Math.sin(p.seed)*.5;geheZu(p,p.x+Math.sin(a)*10,p.z+Math.cos(a)*10,5.2+p.seed%10*.08,dt);if(G.t>p.bis){p.st='geh';p.zx=null}}
+  else if(p.st=='hoch'){p.v=0;p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*6;if(G.t>p.bis){flucht(p,m,9)}}
+  else if(p.st=='kampf'){const d=dist(p,m);if(m.tot||d>22||m.car){p.st='geh';p.zx=null}else if(d>1.25)geheZu(p,m.x,m.z,4.4,dt);else{p.v=lerp(p.v,0,dt*9);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*8;p.sl=(p.sl??1)+dt*2.6;if(p.sl>=2.3){p.sl=0;p.links=!p.links}if(p.sl>.45&&p.sl<.45+dt*2.7)G.ichSchaden(7,'Prügelei')}}}
+export function flucht(p,vor,s=8){if(p.tot||p.typ!='zivil')return;p.st='flucht';p.vor={x:vor.x,z:vor.z};p.bis=G.t+s+rnd(3)}
+export function panik(x,z,r,s=8){for(const p of G.peds.values())if(p.own&&p.st!='kampf'&&hyp(p.x-x,p.z-z)<r)flucht(p,{x,z},s);for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&hyp(c.x-x,c.z-z)<r*.8)c.ai.panik=G.t+s+3}
+// Schaden an Personen; von 'ich' löst Fahndung aus
+G.pedSchaden=(p,d,von,kx=0,kz=0,o={})=>{if(p.tot)return;if(!p.own){G.netz?.ev({k:'phit',to:p.owner,id:p.id,d:Math.round(d),kx:+kx.toFixed(1),kz:+kz.toFixed(1)});if(von=='ich'){G.verbrechen(p.typ=='zivil'?14:30,'Angriff')}return}
+  p.hp-=d;if(p.typ=='gang')G.gangWut?.(p.x,p.z);const pol=p.typ=='cop'||p.typ=='swat';for(let i=0;i<4;i++)G.fx.push({x:p.x,y:p.y+1.3,z:p.z,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),g:6,l:.45,s:.12,c:pol?[.6,.8,1.4]:[1.5,1.3,.6],a:1,k:2,r:rnd(6)});
+  if(p.hp<=0){p.tot=G.t;p.fd=kx*Math.sin(p.h)+kz*Math.cos(p.h)>0?-1:1;p.kvx=kx;p.kvz=kz;p.st='tot';G.ton?.uff(p.x,p.z);if(von=='ich'){G.verbrechen(pol?48:p.typ=='verk'?40:p.typ=='gang'?9:22,pol?'Polizist ausgeschaltet':'Passant ausgeschaltet');G.beute(p)}G.pedTot?.(p,von)}
+  else{if(hyp(kx,kz)>3.5){p.liegt=G.t+1.6;p.fall=Math.max(p.fall,.35);p.kvx=kx;p.kvz=kz;p.fd=kx*Math.sin(p.h)+kz*Math.cos(p.h)>0?-1:1}if(von=='ich'){G.verbrechen(pol?22:p.typ=='gang'?3:7,'Körperverletzung');if(p.typ=='zivil'){if(p.seed%5==0&&!G.me.car)p.st='kampf';else flucht(p,G.me)}}}};
+
+// ---------- Nachschub ----------
+let nT=0;const ferne=(x,z)=>{let d=1e9;for(const s of[G.me,...G.spieler.values()])d=Math.min(d,hyp(s.x-x,s.z-z));return d};
+export function nachschub(dt){nT-=dt;if(nT>0)return;nT=G.t<4?.01:.22;const m=G.me,E=G.E;
+  // Parkplätze
+  for(const s of W.park){const id='k'+s.id,d=hyp(s.x-m.x,s.z-m.z),c=G.cars.get(id);if(d<115&&!c&&!G.taken.has(s.id)&&(d>45||!E.vis(s.x,1,s.z,3)||G.t<2)){let k=s.pol||s.fest||PARK[(s.id*7919)%PARK.length];if(!CARS[k])continue;const f=CARS[k].f;let fr=true;for(const o of G.cars.values())if(hyp(o.x-s.x,o.z-s.z)<4){fr=false;break}if(fr)neuesAuto({id,kind:k,color:f[(s.id*31)%f.length],x:s.x,z:s.z,h:s.h,spot:s.id,own:false,extra:{frei:true}})}else if(c&&c.frei&&d>150)G.cars.delete(id)}
+  for(const[s,t]of G.taken)if(G.t-t>240){const q=W.park[s];if(q&&ferne(q.x,q.z)>120&&!G.cars.has('k'+s))G.taken.delete(s)}
+  // Verkehr
+  let n=0,pn=0;for(const c of G.cars.values()){const d=dist(c,m);if(c.ai&&!c.ai.pol||!c.own&&!c.frei&&c.drv?.t=='npc')if(d<170)n++;if(c.own&&!c.frei&&c!=m.car&&!c.auftrag&&ferne(c.x,c.z)>(c.ai?185:c.meins?260:150)&&!(c.ai?.pol&&G.sterne))G.cars.delete(c.id);if(c.wreck&&c.own&&G.t-c.wT>30&&!E.vis(c.x,1,c.z,3))G.cars.delete(c.id);if(!c.own&&!c.frei&&G.t-(c.nT||0)>3)G.cars.delete(c.id)}
+  if(n<(G.dichte??15)){for(let v=0;v<20;v++){const i=Math.random()*(N+1)|0,j=Math.random()*(N+1)|0,d=pick(R);if(!drin(i+d[0],j+d[1]))continue;const ab=rnd(14,54),q=spurPkt(i,j,d,ab),e=hyp(q.x-m.x,q.z-m.z);if(e<55||e>160||e<105&&E.vis(q.x,1,q.z,4)&&G.t>2)continue;let ok=true;for(const c of G.cars.values())if(hyp(c.x-q.x,c.z-q.z)<11){ok=false;break}if(!ok)continue;const k=pick(ZIVIL);const c=neuesAuto({kind:k,x:q.x,z:q.z,h:Math.atan2(d[0],d[1]),drv:{t:'npc',seed:Math.random()*9999|0},ai:neueKi(i+d[0],j+d[1],d)});c.vx=d[0]*9;c.vz=d[1]*9;break}}
+  // Passanten
+  for(const p of G.peds.values()){const d=ferne(p.x,p.z);if(p.typ=='zivil'&&hyp(p.x-m.x,p.z-m.z)<130&&!p.tot)pn++;if(!p.own){if(G.t-(p.nT||0)>3.5)G.peds.delete(p.id);continue}if(p.typ=='verk'||p.fest&&!(p.tot&&!p.lokal))continue;if(d>150||p.tot&&G.t-p.tot>25&&!(E.vis(p.x,1,p.z,1)&&d<40)||p.tot&&G.t-p.tot>60)G.peds.delete(p.id)}
+  if(pn<(G.menge??30))for(let v=0;v<18;v++){const b=[Math.random()*N|0,Math.random()*N|0],s=Math.random()*4|0,t=rnd(-25,25),q=s==0?[t,26.4]:s==1?[26.4,t]:s==2?[t,-26.4]:[-26.4,t],x=mitte(b[0])+q[0],z=mitte(b[1])+q[1],e=hyp(x-m.x,z-m.z);if(e<28||e>125||e<75&&E.vis(x,1,z,1)&&G.t>2)continue;neuerPed({x,z,h:rnd(6)});break}}
