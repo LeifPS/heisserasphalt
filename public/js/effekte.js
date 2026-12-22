@@ -36,7 +36,7 @@ float shadow(vec3 w,vec3 n){
 vec3 env(vec3 r){vec3 c=skyCol(vec3(r.x,abs(r.y),r.z));float b=smoothstep(.02,-.10,r.y-.10*step(.1,sin(r.x*9.)*sin(r.z*7.)));
  return mix(c,uHor*.30+vec3(.012),b);}
 void main(){
- vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;int f=int(vT.a+.5);
+ vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.&&vM!=13&&vM!=17)N=-N;int f=int(vT.a+.5);
  vec2 P=abs(N.y)>.4?vW.xz:vec2(vW.x+vW.z,vW.y);vec4 d=texture(uN,P*.23),e=texture(uN,P*.031);float m=texture(uN,vW.xz*.0021).g,wo=texture(uN,vW.xz*.0009+uTime*.0011).g;
  vec3 c=vC.rgb,em=vec3(0);float gl=.0,sp=.06,mt=0.,al=1.;
  if(vM==1){ // Fassade mit Fenstern: vU = Fensterspalte / Stockwerk
