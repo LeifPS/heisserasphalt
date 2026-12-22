@@ -17,6 +17,7 @@ import './haeuser.js';
 import './dorf.js';
 import './umland.js';
 import {SPERREN} from './taktik.js';
+import {kennzeichen} from './fahndung.js';
 import {macheRadio,SENDER} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
@@ -75,7 +76,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const n of G.nagel)if(hyp(n.x-ex,n.z-ez)<150)drawProp('nagelband',n.x,n.y,n.z,n.h);for(const q of SPERREN)for(const h of q.huetchen)if(hyp(h.x-ex,h.z-ez)<150)drawProp('huetchen',h.x,boden(h.x,h.z),h.z,0);
   LICHT.sort((a,b)=>a[0]-b[0]);for(const l of LICHT.slice(0,6))E.light(l[1],l[2],l[3],17,2.5*n,1.75*n,.95*n);LICHT.length=0;for(const l of W.lichter)if(hyp(l[0]-ex,l[2]-ez)<60)E.light(...l.slice(0,7));
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-ex,v.z-ez)<45){if(v.tisch)waffeLiegt(v);else waffeAt(v.w,v.x,v.y,v.z,v.h,1.25)}
-  for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);const eig=k==m.car,X=drawCar(k,eig?0:d);const mo=modell(k.kind);
+  for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);if(k.kz==null)kennzeichen(k);const eig=k==m.car,X=drawCar(k,eig?0:d);const mo=modell(k.kind);
     if(k.drv&&k.kind!='panzer'&&d<60){const t=k.drv.t;let kk,kopf=false;if(t=='me'){kk=G.meinLook();kopf=c.mode==2}else if(t=='rp'||!k.own&&k.drv.t=='me'){const s=[...G.spieler.values()].find(s=>s.car==k.id);kk=s?s.k:look(k.drv.seed)}else kk=look(k.drv.seed,t=='cop'?k.kind=='swat'?'swat':'cop':'zivil');if(!(kopf&&eig))drawPed({x:mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:kk,pose:'sitz',keinKopf:kopf},X);if(k.ai?.pol&&!k.ai.halt&&k.kind!='heli')drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(k.drv.seed+5,k.kind=='swat'?'swat':'cop'),pose:'sitz'},X)}
     if(eig&&G.job?.k=='taxi'&&G.job.phase)drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(G.job.seed),pose:'sitz'},X);
     if(k.lights&&!k.wreck&&k.kind!='heli'){const S=Math.sin(k.h),K=Math.cos(k.h),f=k.L/2+.15;if(n>.1&&d<110)for(const s of[1,-1]){const x=k.x+S*f+K*s*k.W*.33,z=k.z+K*f-S*s*k.W*.33,ry=(ex-x)*S+(ez-z)*K;if(ry>0)E.part(x,k.y+.72,z,.9,1,.95,.8,.55*n,1)}if((eig||d<35)&&n>.15)E.light(k.x+S*(f+.3),k.y+.85,k.z+K*(f+.3),eig?46:26,4.2*n,3.9*n,3.2*n,[S,-.1,K],.80)}

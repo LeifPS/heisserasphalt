@@ -1,22 +1,25 @@
 // Setzt Modelle aus Einzelteilen zusammen und zeichnet Autos und Figuren mit Animation.
 import {MB,M4,rgb} from './engine.js';
-import {SPEC,CARS,WMODELL,LENKRAD,figuren,PROPS,BAEUME} from './models.js';
-let E,F,WM={},PM={},LR,modelle={};const A=M4.id(),B=M4.id(),C=M4.id(),D=M4.id(),R=M4.id();
+import {KZL,decal,SPEC,CARS,WMODELL,LENKRAD,figuren,PROPS,BAEUME} from './models.js';
+let KZ,E,F,WM={},PM={},LR,modelle={};const A=M4.id(),B=M4.id(),C=M4.id(),D=M4.id(),R=M4.id();
 export const FARBE={};
 const f3=c=>FARBE[c]||(FARBE[c]=rgb(c));
-export function initDraw(engine){E=engine;const g=figuren();F={};for(const k in g)F[k]=Array.isArray(g[k])?g[k].map(m=>E.mesh(m)):E.mesh(g[k]);for(const k in WMODELL){const b=new MB();WMODELL[k](b);WM[k]=E.mesh(b)}for(const k in PROPS){const b=new MB();PROPS[k](b);PM[k]=E.mesh(b)}LR=E.mesh(LENKRAD())}
+export function initDraw(engine){E=engine;const g=figuren();F={};for(const k in g)F[k]=Array.isArray(g[k])?g[k].map(m=>E.mesh(m)):E.mesh(g[k]);for(const k in WMODELL){const b=new MB();WMODELL[k](b);WM[k]=E.mesh(b)}for(const k in PROPS){const b=new MB();PROPS[k](b);PM[k]=E.mesh(b)}LR=E.mesh(LENKRAD());KZ=KZL.map((_,i)=>{const b=new MB();decal(b,'kz'+i,0,0,0,.46);return E.mesh(b,{noShadow:1})})}
 // Modell bei Bedarf bauen
 export function modell(k){let m=modelle[k];if(m)return m;const s=SPEC[k]();m=modelle[k]={...s,body:E.mesh(s.body),glass:s.glass&&E.mesh(s.glass,{glass:1}),inner:s.inner&&E.mesh(s.inner,{noShadow:1}),doors:s.doors.map(d=>({...d,m:E.mesh(d.m),g:E.mesh(d.g,{glass:1})})),wheel:s.wheel&&E.mesh(s.wheel),wheel4:s.wheel4&&s.wheel4.map(w=>E.mesh(w)),steerB:s.steerB&&{...s.steerB,m:E.mesh(s.steerB.m)},pop:s.pop&&s.pop.map(p=>({...p,m:E.mesh(p.m)})),wing:s.wing&&{...s.wing,m:E.mesh(s.wing.m)},turret:s.turret&&{...s.turret,m:E.mesh(s.turret.m)},rotor:s.rotor&&{...s.rotor,m:E.mesh(s.rotor.m)},heck:s.heck&&{...s.heck,m:E.mesh(s.heck.m)}};return m}
 export const drawProp=(k,x,y,z,ry,rx=0,rz=0,s=1)=>E.add(PM[k],M4.trs(A,x,y,z,ry,rx,rz,s));
 export const drawWaffe=(k,m)=>WM[k]&&E.add(WM[k],m);
 export const waffeAt=(k,x,y,z,ry,s=1.6)=>E.add(WM[k],M4.trs(A,x,y,z,ry,0,0,s));
 const X=M4.id();
+// Kennzeichen-Stellen der drei Blender-Autos und des Transporters
+const BLENDKZ={sport:[[0,.5,-2.244,Math.PI]],keil:[[0,.64,-2.219,Math.PI]],hyper:[[0,.47,-2.304,Math.PI]],transporter:[[0,.62,-2.615,Math.PI]],paket:[[0,.62,-2.615,Math.PI]]};
 // c: {kind,x,y,z,h,pitch,roll,steer,rot,doorL,doorR,color,flags,aim,pop,wing}
 export function drawCar(c,dist=0){const m=modell(c.kind),t=c.color?f3(c.color):[1,1,1],f=(c.lights?1:0)|(c.brake?2:0)|(c.siren?4:0)|(c.wreck?8:0);
   M4.trs(X,c.x,c.y||0,c.z,c.h,c.pitch||0,c.roll||0);E.add(m.body,X,...t,f);if(m.glass&&!c.wreck)E.add(m.glass,X,1,1,1,0);if(m.inner&&dist<55)E.add(m.inner,X,1,1,1,c.wreck?8:0);
   for(const d of m.doors){const a=d.s>0?c.doorL||0:c.doorR||0;M4.trs(B,d.p[0],d.p[1],d.p[2],-d.s*a);M4.mul(C,X,B);E.add(d.m,C,...t,f&8);if(!c.wreck)E.add(d.g,C,1,1,1,0)}
   if(!c.wreck||c.kind!='x')m.wheels.forEach((w,i)=>{const me=m.wheel4?m.wheel4[i]:m.wheel;if(!me)return;M4.trs(B,w[0],w[1]-(c.pitch||0)*0,w[2],w[3]?c.steer||0:0,c.rot||0);M4.trs(D,c.x,c.y||0,c.z,c.h);M4.mul(C,D,B);E.add(me,C,1,1,1,f&8)});
   if(dist<30&&m.steer){M4.trs(B,m.steer[0],m.steer[1],m.steer[2],Math.PI,m.steer[3]*-1);M4.mul(C,X,B);M4.trs(B,0,0,0,0,0,(c.steer||0)*3);M4.mul(D,C,B);E.add(LR,D)}
+  if(dist<45&&!c.wreck&&c.kzI!=null){const q=m.kzP||(m.kzP=BLENDKZ[c.kind]||[]);for(const p of q){M4.trs(B,p[0],p[1],p[2],p[3]);M4.mul(C,X,B);E.add(KZ[c.kzI],C)}}
   if(m.steerB&&dist<30){const r=m.steerB.r,p=m.steerB.p;R.set([r[0],r[1],r[2],0,r[3],r[4],r[5],0,r[6],r[7],r[8],0,p[0],p[1],p[2],1]);M4.trs(B,0,0,0,(c.steer||0)*3);M4.mul(C,R,B);M4.mul(D,X,C);E.add(m.steerB.m,D)}
   if(m.pop)for(const p of m.pop){M4.trs(B,...p.p,0,-.56*(c.lights?1:0));M4.mul(C,X,B);E.add(p.m,C,...t,f)}
   if(m.wing){const w=c.wing||0;M4.trs(B,m.wing.p[0],m.wing.p[1]+w*.16,m.wing.p[2],0,.24*w);M4.mul(C,X,B);E.add(m.wing.m,C,...t,f)}

@@ -5,6 +5,7 @@ import {N,P,RAND,knoten,frei,boden,strahl,hoehe} from './world.js';
 import {neuesAuto,vF,schaden,rauch} from './physik.js';
 import {strassenStelle,einfaedeln,neuerPed,geheZu,route,neueKi,lenke,drin,spurPkt,kiFahrer} from './ki.js';
 import {draussen} from './land.js';
+import {bekannt,gesichtet,steckWeg,erkennbar,fahndungSchritt} from './fahndung.js';
 import {taktik,LAGE,SPERREN,vorbei,funk} from './taktik.js';
 const STUFE=[0,10,45,115,220,360],R=[[0,1],[1,0],[0,-1],[-1,0]];
 G.sterne=0;G.hitze=0;G.unge=0;
@@ -16,17 +17,15 @@ function zeuge(){const m=G.me,r=G.t-(G.schussT??-99)<2?75:32;if(G.sterne&&G.gese
 // o.funk = ohne Zeugen erst nach so vielen Sekunden, o.leiche = kann später entdeckt werden
 const spaeter=[],leichen=[];let lT=0;
 G.verbrechen=(p,was,min=0,o={})=>{const m=G.me;if(m.tot)return;if(!o.laut&&!zeuge()){if(o.funk)spaeter.push({t:G.t+o.funk,p,was,min});else if(o.leiche)leichen.push({q:o.leiche,t:G.t,was,min});return}
-  G.hitze=Math.min(480,Math.max(G.hitze+p,STUFE[min]));let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(s>G.sterne){G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0;G.abT=0;G.letzte={x:m.x,z:m.z}};
+  G.hitze=Math.min(480,Math.max(G.hitze+p,STUFE[min]));let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(!o.still)gesichtet();if(s>G.sterne){for(const c of G.cars.values())if(c.own&&c.ai?.streife&&c.drv&&dist(c,m)<150){Object.assign(c.ai,{streife:0,pol:1,crew:2,st:0});c.siren=1}G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0;G.abT=0;G.letzte={x:m.x,z:m.z}};
 G.mord=q=>{const pol=q.typ=='cop'||q.typ=='swat';if(pol)G.verbrechen(60,'Polizist getötet',3,{funk:9});else if(q.typ=='gang')G.verbrechen(9,'Schießerei');else G.verbrechen(40,q.typ=='verk'?'Verkäufer getötet':'Mord',2,{leiche:q})};
 G.diebstahl=k=>{if(k=='panzer')G.verbrechen(60,'Panzer gestohlen',5,{laut:1});else if(k=='heli')G.verbrechen(60,'Polizeihubschrauber gestohlen',4,{laut:1});else if(CARS[k].flug)G.verbrechen(50,'Hubschrauber gestohlen',3,{funk:25});else G.verbrechen(45,'Polizeifahrzeug gestohlen',3,{funk:12})};
-function entdecken(){for(let i=spaeter.length;i--;)if(G.t>spaeter[i].t){const e=spaeter.splice(i,1)[0];G.verbrechen(e.p,e.was,e.min,{laut:1})}
+function entdecken(){for(let i=spaeter.length;i--;)if(G.t>spaeter[i].t){const e=spaeter.splice(i,1)[0];G.verbrechen(e.p,e.was,e.min,{laut:1,still:1})}
   if(G.t<lT)return;lT=G.t+.4;const m=G.me;
   for(let i=leichen.length;i--;){const l=leichen[i],q=l.q;if(G.t-l.t>60||!G.peds.has(q.id)){leichen.splice(i,1);continue}
-    if(l.finder){if(l.finder.tot||!G.peds.has(l.finder.id)){l.finder=null;continue}if(G.t<l.ruf)continue;leichen.splice(i,1);if(dist(m,q)<120&&!m.tot){G.verbrechen(40,'Leiche gemeldet',l.min,{laut:1});if(!G.gesehen){G.letzte={x:q.x,z:q.z};G.unge=3.1}}continue}
+    if(l.finder){if(l.finder.tot||!G.peds.has(l.finder.id)){l.finder=null;continue}if(G.t<l.ruf)continue;leichen.splice(i,1);if(dist(m,q)<120&&!m.tot){G.verbrechen(40,'Leiche gemeldet',l.min,{laut:1,still:1});if(!G.gesehen){G.letzte={x:q.x,z:q.z};G.unge=3.1}}continue}
     if(G.t-l.t>2)for(const p of G.peds.values())if(!p.tot&&p.typ=='zivil'&&dist(p,q)<16&&frei(p.x,p.y+1.6,p.z,q.x,q.y+.6,q.z)){l.finder=p;l.ruf=G.t+5;p.st='flucht';p.vor={x:q.x,z:q.z};p.bis=G.t+9;if(dist(m,q)<120)G.hud?.meldung('Leiche entdeckt','Jemand ruft gerade die Polizei.',3);break}}}
-// Neue Farbe: höchstens zwei Sterne weniger und nur alle zwei Minuten
-export function getarnt(){if(G.t<(G.tarnT||0))return false;G.tarnT=G.t+120;if(G.sterne<=2)fahndungWeg();else{G.sterne-=2;G.hitze=STUFE[G.sterne]+.1;G.abT=0}return true}
-export function fahndungWeg(){spaeter.length=0;G.sterne=0;G.hitze=0;G.unge=0;G.abT=0;suche=null;G.letzte=null;for(const c of G.cars.values())if(c.own&&c.ai?.pol)c.ai.pol=2;for(const p of[...G.peds.values()])if(p.own&&(p.typ=='cop'||p.typ=='swat')&&!p.tot)p.ab=G.t+4}
+export function fahndungWeg(){steckWeg();spaeter.length=0;G.sterne=0;G.hitze=0;G.unge=0;G.abT=0;suche=null;G.letzte=null;for(const c of G.cars.values())if(c.own&&c.ai?.pol)c.ai.pol=2;for(const p of[...G.peds.values()])if(p.own&&(p.typ=='cop'||p.typ=='swat')&&!p.tot)p.ab=G.t+4}
 // Abhängen: So lange (Sekunden) darf dich je Stern niemand sehen. Im Suchgebiet um den letzten bekannten Ort läuft die Uhr nur mit einem Drittel.
 export const SUCHZEIT=[0,20,35,55,70,90],SUCHKREIS=[0,60,90,130,170,210];G.abT=0;let suche=null,sucheT=0,tippT=0;
 const SOLL=[[0,0,0,0,0],[1,0,0,0,0],[2,0,0,0,0],[3,1,0,1,0],[3,2,1,1,0],[2,2,2,2,1]]; // Streife, Polizei-SUV, SWAT, Heli, Panzer
@@ -34,16 +33,18 @@ const ART=['polizei','polizeisuv','swat','heli','panzer'];let sT=0;
 // Flugabwehr: Wer länger in der Luft ist, bekommt es mit Maschinengewehren und ab 4 Sternen mit Raketen zu tun
 let luft=false,luftT=0,rakT=0;const obenM=()=>{const m=G.me;return!!m.car&&!!CARS[m.car.kind].flug&&!m.tot&&m.y>hoehe(m.x,m.z,m.y+.4)+6};
 function rakete(p){const m=G.me,x=p.x,y=p.y+1.7,z=p.z,D=d3(p,m)||1,dx=(m.x-x)/D,dy=(m.y+1-y)/D,dz=(m.z-z)/D;G.proj.push({x:x+dx*1.4,y:y+dy*1.4,z:z+dz*1.4,dx,dy,dz,v:46,von:'pol',r:7,d:95,l:6,rak:1,such:1});for(let i=0;i<8;i++)rauch(x-dx*i*.2,y,z-dz*i*.2,.5,.6,1.2,.4);G.ton?.schuss('werfer',x,z);G.netz?.ev({k:'schuss',a:[x,y,z,x+dx*4,y+dy*4,z+dz*4].map(v=>+v.toFixed(1)),w:'werfer'});G.hud?.meldung('Rakete im Anflug!','Dreh scharf ab oder flieg hinter ein Haus.',2.2)}
-export function polizeiSchritt(dt){entdecken();const m=G.me,s=G.sterne;luft=obenM();const vor=luftT;luftT=s>=3&&luft?luftT+dt:Math.max(0,luftT-dt*.5);if(vor<5&&luftT>=5)G.hud?.meldung('Flugabwehr','Die Polizei holt Maschinengewehre aus den Wagen.',3);
+export function polizeiSchritt(dt){entdecken();fahndungSchritt(dt);const m=G.me,s=G.sterne;luft=obenM();const vor=luftT;luftT=s>=3&&luft?luftT+dt:Math.max(0,luftT-dt*.5);if(vor<5&&luftT>=5)G.hud?.meldung('Flugabwehr','Die Polizei holt Maschinengewehre aus den Wagen.',3);
   // gesehen?
   // Wer schon untergetaucht ist, fällt weniger auf: still stehen hilft am meisten
-  const auf=G.unge>3&&s?(m.car?hyp(m.car.vx,m.car.vz)<2?.55:.85:m.v<.5?.4:m.v>4.5?.85:.65):1;
+  // und ohne passende Merkmale (Kleidung, Auto, Waffe) gehen sie fast an dir vorbei
+  const erk=G.erkannt=s?erkennbar():0;const auf=G.unge>3&&s?(.2+.8*erk)*(m.car?hyp(m.car.vx,m.car.vz)<2?.55:.85:m.v<.5?.4:m.v>4.5?.85:.65):1;
   let ges=false;if(s&&!m.tot){for(const p of G.peds.values())if(p.own&&!p.tot&&(p.typ=='cop'||p.typ=='swat')&&d3(p,m)<(p.mg?130:62)*auf&&frei(p.x,p.y+1.6,p.z,m.x,m.y+1.3,m.z)){ges=true;break}if(!ges)for(const c of G.cars.values())if(c.own&&c.ai?.pol==1&&c.drv&&d3(c,m)<(c.kind=='heli'?90:70)*auf&&frei(c.x,c.y+(c.kind=='heli'?0:1.4),c.z,m.x,m.y+1.3,m.z)){ges=true;break}
-    if(ges){G.unge=0;G.abT=0;suche=null;G.letzte={x:m.x,z:m.z}}else{G.unge+=dt;G.letzte=G.letzte||{x:m.x,z:m.z};const raus=hyp(m.x-G.letzte.x,m.z-G.letzte.z)>SUCHKREIS[s];G.abT+=dt*(raus?1:.35);
+    if(ges){gesichtet();G.unge=0;G.abT=0;suche=null;G.letzte={x:m.x,z:m.z}}else{G.unge+=dt;G.letzte=G.letzte||{x:m.x,z:m.z};const raus=hyp(m.x-G.letzte.x,m.z-G.letzte.z)>SUCHKREIS[s];// Bis 2 Sterne hilft Warten, ab 3 Sternen geben sie erst auf, wenn kein Merkmal mehr passt
+      if(s<=2||erk==0||!bekannt())G.abT+=dt*(raus?1:.35)*(erk==0?1.8:erk<.5?1.2:1);
       // Streifen fahren wechselnde Punkte im Suchgebiet ab, manchmal bekommen sie einen Hinweis auf die richtige Gegend
       if(G.unge>3&&(!suche||G.t>sucheT)){sucheT=G.t+rnd(9,14);const tipp=Math.random()<.05+s*.03,o=tipp?m:G.letzte,w=rnd(6.28),r=tipp?rnd(20,55):Math.sqrt(Math.random())*Math.min(SUCHKREIS[s],25+G.unge*4);suche={x:Math.min(o.x+Math.sin(w)*r,RAND),z:o.x>-RAND?cl(o.z+Math.cos(w)*r,-RAND,RAND):o.z+Math.cos(w)*r}}
       // Ab 3 Sternen kennt dich die ganze Stadt: Passanten melden dich
-      if(s>=3&&G.unge>8&&G.t>tippT){tippT=G.t+1;for(const p of G.peds.values())if(p.typ=='zivil'&&!p.tot&&d3(p,m)<13&&Math.random()<(m.car?.05:.12)&&frei(p.x,p.y+1.6,p.z,m.x,m.y+1.4,m.z)){G.letzte={x:m.x,z:m.z};G.abT=Math.max(0,G.abT-20);G.unge=3.1;suche=null;tippT=G.t+12;G.hud?.meldung('Erkannt','Ein Passant hat dich der Polizei gemeldet.',2.4);break}}
+      if(s>=3&&erk>0&&G.unge>8&&G.t>tippT){tippT=G.t+1;for(const p of G.peds.values())if(p.typ=='zivil'&&!p.tot&&d3(p,m)<13&&Math.random()<(m.car?.05:.12)&&frei(p.x,p.y+1.6,p.z,m.x,m.y+1.4,m.z)){G.letzte={x:m.x,z:m.z};G.abT=Math.max(0,G.abT-20);G.unge=3.1;suche=null;tippT=G.t+12;G.hud?.meldung('Erkannt','Ein Passant hat dich der Polizei gemeldet.',2.4);break}}
       if(G.abT>SUCHZEIT[s]){G.abT=0;G.sterne--;G.hitze=STUFE[G.sterne]+.1;if(!G.sterne){fahndungWeg();G.hud?.meldung('Abgehängt!','Die Polizei hat dich verloren.')}}}}G.gesehen=ges;const Z=!ges&&G.unge>3?suche||G.letzte||m:m;
   taktik(dt,s,ges,luft);
   // Nachschub

@@ -37,6 +37,7 @@ Mit einem GitHub-Repo in Cloudflare verbunden, deployt jeder Push auf `main` aut
 | `public/js/radio.js` | Vier Radiosender und Club-Musik, live erzeugt |
 | `public/js/physik.js` | Fahren, Kollisionen, Explosionen |
 | `public/js/land.js`, `umland.js`, `dorf.js` | Umland: Küste, Autobahnen, neun Orte, Rennstrecke, Straßennetz (Prüfung: `node test/land.mjs`) |
+| `public/js/fahndung.js`, `taktik.js` | Kennzeichen, Steckbrief, Einsatzleitung, Sperren |
 | `public/js/ki.js`, `polizei.js` | Verkehr, Passanten, Fahndung mit 5 Sternen |
 | `public/js/spieler.js`, `jobs.js` | Laufen, Kamera, Waffen, Aufträge, Laden |
 | `public/js/netz.js` | Multiplayer im Browser |
