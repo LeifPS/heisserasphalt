@@ -3,12 +3,10 @@
 `main` ist der spielbare Stand und läuft auch als Claude-Artifact (https://claude.ai/artifact/RV91xDCTpeQWv549GeDJ6V, slug c64917fc-045a-4f29-9532-c883c5e495b2, öffentlich; `public/` wird dort 1:1 veröffentlicht).
 
 ## Noch nicht in main: Zweige `werkstatt/*`
-Alle zweigen von Commit 5f30874 ab (Vorgänger von main). Empfohlene Reihenfolge beim Zusammenführen, nach jedem Zweig testen:
+Alle zweigen von Commit 5f30874 ab (Vorgänger von main). `werkstatt/minimap` und `werkstatt/polizei` sind schon in main. Für den Rest empfohlene Reihenfolge beim Zusammenführen, nach jedem Zweig testen:
 
 | Zweig | Inhalt | Stand |
 |---|---|---|
-| `werkstatt/minimap` | Symbole statt Buchstaben, neue Minikarte und große Karte mit Legende | fertig, vom Agent solo getestet |
-| `werkstatt/polizei` | Polizei fährt um Wände und Leitplanken, bremst aus, kesselt ein | Hauptstand abgegeben, danach angehalten |
 | `werkstatt/freizeit` | Angeln, Bergrennen, Schanzen, Fallschirm, Schießstand, Abschleppdienst, Begegnungen | Hauptstand abgegeben, danach angehalten |
 | `werkstatt/grafik` | Wasser, Himmel, Bäume, Gras, einzeln abschaltbare Bildeffekte | Hauptstand abgegeben, danach angehalten. Auf echtem Windows-PC vorsichtig prüfen |
 | `werkstatt/westland` | Zweites Festland im Westen mit Hafenstadt, Canyon, zwei Brücken | Hauptstand abgegeben, danach angehalten |
