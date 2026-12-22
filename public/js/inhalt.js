@@ -9,7 +9,7 @@ import {neuerPed,geheZu} from './ki.js';
 import {umlackiert,blitzTreffer} from './fahndung.js';
 import {copSchuss,d3} from './polizei.js';
 // ---------- Fliegen ----------
-export function fliege(c,dt){const an=c.drv?.t=='me'&&c.hp>0,b=hoehe(c.x,c.z,c.y+.2),amBoden=c.y<=b+.06;const T=G.T,auf=an&&!G.pause&&!G.menu?(T.has('Space')?1:0)-(T.has('ShiftLeft')||T.has('ShiftRight')?1:0):0;c.rpm=cl((c.rpm||0)+(an?dt*.55:-dt*.3),0,1);c.spin+=dt*30*c.rpm;c.vy=c.vy||0;
+export function fliege(c,dt){const an=c.drv?.t=='me'&&c.hp>0&&!(c.emp>G.t),b=hoehe(c.x,c.z,c.y+.2),amBoden=c.y<=b+.06;const T=G.T,auf=an&&!G.pause&&!G.menu?(T.has('Space')?1:0)-(T.has('ShiftLeft')||T.has('ShiftRight')?1:0):0;c.rpm=cl((c.rpm||0)+(an?dt*.55:-dt*.3),0,1);c.spin+=dt*30*c.rpm;c.vy=c.vy||0;
   if(!an){c.vy-=(c.rpm>.5?3:13)*dt}else c.vy=lerp(c.vy,c.rpm<.9?-1:auf*10,Math.min(1,dt*2.4));
   if(!amBoden||c.vy>.2){const f=an?c.th*34:0,s=an?c.st:0;c.w=lerp(c.w,s*1.5,Math.min(1,dt*3.5));c.h+=c.w*dt;const S=Math.sin(c.h),K=Math.cos(c.h);c.vx=lerp(c.vx,S*f,dt*.9);c.vz=lerp(c.vz,K*f,dt*.9);c.pitch=lerp(c.pitch,vF(c)*.0105,dt*3);c.roll=lerp(c.roll,-c.w*.16,dt*3)}else{c.vx*=1-6*dt;c.vz*=1-6*dt;c.w*=1-6*dt;c.pitch=lerp(c.pitch,0,dt*5);c.roll=lerp(c.roll,0,dt*5)}
   c.x+=c.vx*dt;c.z+=c.vz*dt;c.y+=c.vy*dt;if(c.y>150){c.y=150;c.vy=Math.min(0,c.vy)}for(const o of[-1.6,0,1.6])stoss(c.x+Math.sin(c.h)*o,c.z+Math.cos(c.h)*o,1.5,c.y,(nx,nz,t)=>{c.x+=nx*t;c.z+=nz*t;const v=c.vx*nx+c.vz*nz;if(v<0){c.vx-=nx*v*1.5;c.vz-=nz*v*1.5;if(v<-5){schaden(c,(-v-4)*7);G.ton?.krach(c.x,c.z,.8)}}});if(grenze(c,170))c.vx=c.vz=0;
@@ -41,7 +41,7 @@ export const KLEIDER=()=>{const m=G.me,k={...G.meinLook()},L=[];const t=(id,n,i,
 G.meinLook=()=>G.maske?{...(G.me.stat.look||look(G.me.seed)),...G.maske}:G.me.stat.look||look(G.me.seed);
 G.zeigLook=()=>G.netz?.ev({k:'look',l:G.meinLook()});
 // ---------- Sammelobjekte ----------
-export function paketSchritt(){const m=G.me,s=m.stat.pakete||(m.stat.pakete=[]);W.pakete.forEach((p,i)=>{if(Math.abs(p.x-m.x)>1.3||Math.abs(p.z-m.z)>1.3||m.y>1.5||s.includes(i))return;s.push(i);G.ton?.jubel();G.geld(100);const n=s.length,g=W.pakete.length;G.hud.meldung(`Goldene Radkappe ${n} von ${g}`,n==10?'Bonus: Sturmgewehr':n==20?'Bonus: Raketenwerfer':n==g?'Alle gefunden! Bonus: 25.000 $':'+100 $',3);if(n==10)G.gibWaffe('gewehr');if(n==20)G.gibWaffe('werfer');if(n==g)G.geld(25000)})}
+export function paketSchritt(){const m=G.me,s=m.stat.pakete||(m.stat.pakete=[]);W.pakete.forEach((p,i)=>{if(Math.abs(p.x-m.x)>1.3||Math.abs(p.z-m.z)>1.3||Math.abs(m.y-(p.y||0))>1.6||s.includes(i))return;s.push(i);G.ton?.jubel();G.geld(100);const n=s.length,g=W.pakete.length;G.hud.meldung(`Goldene Radkappe ${n} von ${g}`,n==10?'Bonus: Sturmgewehr':n==20?'Bonus: Raketenwerfer':n==g?'Alle gefunden! Bonus: 25.000 $':'+100 $',3);if(n==10)G.gibWaffe('gewehr');if(n==20)G.gibWaffe('werfer');if(n==g)G.geld(25000)})}
 // ---------- Wetter ----------
 export function wetter(){const p=(G.uhr+240)%1300,r=cl((p-820)/50,0,1)*(1-cl((p-1130)/50,0,1));G.regen=r;const n=cl((p-840)/60,0,1)*(1-cl((p-1160)/120,0,1));G.E.nass=n;G.E.wind=1+r*2.2;return r}
 // ---------- Zeichnen der bewegten Deko ----------
@@ -68,7 +68,7 @@ export function dekoZeichne(E,dt){const c=G.cam,n=E.env.night;
     else if(d.art=='dampf'){if(Math.random()<dt*2.2)G.fx.push({x:d.x+rnd(-2,2),y:d.y,z:d.z+rnd(-2,2),vx:1.6,vy:rnd(3,4.5),vz:.6,g:-.1,l:9,s:3.5,gr:1.3,c:[.8,.82,.85],a:.28,k:0,r:rnd(6)})}
     else if(d.art=='tanz'){const b=Math.floor(G.uhr*2),k=rasen(d.n,b),h=k*6.28;M4.trs(m1,d.x,d.y,d.z,d.ry);E.add(me.kachel,m1,.36+.35*Math.cos(h),.36+.35*Math.cos(h+2.1),.36+.35*Math.cos(h+4.2))}
     else if(d.art=='kugel'){M4.trs(m1,d.x,d.y,d.z,G.t*.8);E.add(me.kugel,m1);for(let i=0;i<3;i++){const w=G.t*(.7+i*.2)+i*2.1;E.light(d.x+Math.sin(w)*4,d.y-1,d.z+Math.cos(w)*4,10,i==0?1.1:.12,i==1?.95:.1,i==2?1.2:.5)}}}
-  const s=G.me.stat.pakete||[];W.pakete.forEach((p,i)=>{if(s.includes(i))return;const e=hyp(p.x-c.x,p.z-c.z);if(e>95)return;M4.trs(m1,p.x,1+Math.sin(G.t*2+i)*.1,p.z,G.t*1.8);E.add(me.kappe,m1);E.part(p.x,1,p.z,.9,1,.75,.25,.25,1)});
+  const s=G.me.stat.pakete||[];W.pakete.forEach((p,i)=>{if(s.includes(i))return;const e=hyp(p.x-c.x,p.z-c.z);if(e>95)return;const y=(p.y||0)+.85;M4.trs(m1,p.x,y+Math.sin(G.t*2+i)*.1,p.z,G.t*1.8);E.add(me.kappe,m1);E.part(p.x,y,p.z,.9,1,.75,.25,.25,1)});
   // Gras rund um die Kamera
   if(E.ao){const R=11,s=1.5,ci=Math.round(c.x/s),cj=Math.round(c.z/s);for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const I=ci+i,J=cj+j,k=rasen(I,J),x=(I+k)*s,z=(J+rasen(J,I))*s;if(k<.25||hyp(x-c.x,z-c.z)>R*s||!E.vis(x,.2,z,.4)||!istGras(x,z))continue;const q=.7+rasen(I+9,J)*.9;M4.trs(m1,x,boden(x,z),z,k*6.28,0,0,q);if(k>.93){const f=[[1,1,1],[1,.85,.3],[.85,.5,.95]][I&1?0:J&1?1:2];E.add(me.blume,m1,...f)}else E.add(me.halm,m1)}}
   if(G.me.schirm){const m=G.me;M4.trs(m1,m.x,m.y,m.z,m.h);E.add(me.schirm,m1)}

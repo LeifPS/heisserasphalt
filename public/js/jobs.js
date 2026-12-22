@@ -9,6 +9,7 @@ import {neuerPed} from './ki.js';
 import {autoNah,einsteigen} from './spieler.js';
 import {extraAngebot,gangWut} from './inhalt.js';
 import {coupAngebot} from './coup.js';
+import {seltenAngebot,seltenEintrag} from './seltenes.js';
 import {zugAngebot} from './bahn.js';
 import {busAngebot,busMenue} from './bus.js';
 const punkt=(minD,maxD,von)=>{for(let i=0;i<60;i++){const b=[Math.random()*N|0,Math.random()*N|0],s=Math.random()*4|0,t=rnd(-16,16),a=30.2,q=[[t,a],[a,t],[t,-a],[-a,t]][s],x=mitte(b[0])+q[0],z=mitte(b[1])+q[1],d=hyp(x-von.x,z-von.z);if(d>minD&&d<maxD)return{x,z}}return{x:von.x+80,z:von.z}};
@@ -38,7 +39,7 @@ function fahrgast(j){const p=punkt(50,170,G.me);j.phase=0;const q=neuerPed({x:p.
 export function jobStart(k){if(k=='bus')return busMenue();if(G.job)jobWeg();const j=G.job={k,...{t:0}};START[k](j);j.t=j.zeit||0;G.hud.job(JOBS[k].n,j.text());G.ton?.start();G.hud.meldung(JOBS[k].n,JOBS[k].b,3.5)}
 export function jobWeg(still){const j=G.job;if(!j)return;j.ende?.();if(j.boss){j.boss.fest=0}if(j.ped){j.ped.liegt=0;j.ped.fest=0;j.ped.st='geh';j.ped.zx=null}if(j.car){j.car.auftrag=0}if(j.gegner)for(const c of j.gegner){c.auftrag=0;if(c.ai){c.ai.ziel=null;c.ai.warte=0}}G.job=null;G.ziel=null;G.hud.job(null);if(!still)G.hud.meldung('Auftrag abgebrochen','')}
 G.jobWeg=jobWeg;
-function fertig(lohn,txt){const j=G.job;G.me.stat.jobs++;G.job=null;G.ziel=null;G.hud.job(null);G.geld(lohn);G.hud.meldung('Auftrag erledigt',`${txt?txt+'  ':''}+${lohn} $`,4);G.ton?.jubel()}
+function fertig(lohn,txt){const j=G.job;G.me.stat.jobs++;G.jobFertig?.(j.k);G.job=null;G.ziel=null;G.hud.job(null);G.geld(lohn);G.hud.meldung('Auftrag erledigt',`${txt?txt+'  ':''}+${lohn} $`,4);G.ton?.jubel()}
 function verpatzt(t){G.hud.meldung('Auftrag verpatzt',t,3.5);jobWeg(true);G.ton?.ende('fest')}
 // Hubschrauber in der Luft: Ziele und Angebote am Boden gelten erst nach der Landung
 const oben=()=>{const c=G.me.car;return!!c&&!!CARS[c.kind].flug&&c.y>hoehe(c.x,c.z,c.y+.4)+2.5};
@@ -60,7 +61,7 @@ function verkaufe(c){const m=G.me;c.drv=null;m.car=null;G.cars.delete(c.id);cons
 // ---------- Benutzen ----------
 const abst=o=>o?hyp(o.x-G.me.x,o.z-G.me.z):1e9;
 export function angebot(){const m=G.me,O=W.orte;if(m.tot||m.steigt)return null;
-  if(m.fahrt)return G.fahrtRaus(m.fahrt);if(oben())return null;if(!m.car){const z=zugAngebot()||busAngebot();if(z)return z}{const c=coupAngebot();if(c)return c}if(m.car){const v=hyp(m.car.vx,m.car.vz);const x=extraAngebot();if(x)return x;if(abst(O.garage)<4.6&&v<2.5&&!m.car.auftrag&&m.car.kind!='panzer'){const g=Math.round(CARS[m.car.kind].w*.45*(.3+.7*m.car.hp/m.car.max));return{t:`${CARS[m.car.kind].n} für ${g} $ verkaufen`,f:()=>{if(G.sterne){G.hud.meldung('Kein Deal','Häng erst die Polizei ab.');return}verkaufe(m.car);G.geld(g)}}}for(const k in JOBS)if(k!='dieb'&&k!='kopf'&&abst(O[JOBS[k].o])<6&&v<3&&!G.job)return{t:`${JOBS[k].n} starten`,f:()=>jobStart(k),j:1};return null}
+  if(m.fahrt)return G.fahrtRaus(m.fahrt);if(oben())return null;if(!m.car){const z=zugAngebot()||busAngebot();if(z)return z}{const c=coupAngebot()||seltenAngebot();if(c)return c}if(m.car){const v=hyp(m.car.vx,m.car.vz);const x=extraAngebot();if(x)return x;if(abst(O.garage)<4.6&&v<2.5&&!m.car.auftrag&&m.car.kind!='panzer'){const g=Math.round(CARS[m.car.kind].w*.45*(.3+.7*m.car.hp/m.car.max));return{t:`${CARS[m.car.kind].n} für ${g} $ verkaufen`,f:()=>{if(G.sterne){G.hud.meldung('Kein Deal','Häng erst die Polizei ab.');return}verkaufe(m.car);G.geld(g)}}}for(const k in JOBS)if(k!='dieb'&&k!='kopf'&&abst(O[JOBS[k].o])<6&&v<3&&!G.job)return{t:`${JOBS[k].n} starten`,f:()=>jobStart(k),j:1};return null}
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-m.x,v.z-m.z)<(v.tisch?1.45:1.35))return{t:`${WAFFEN[v.w].n} klauen`,rot:1,halt:.9,f:()=>klau(v)};
   if(abst(O.laden)<1.7&&!(G.verk?.tot)&&!(G.alarm>G.t))return{t:'Mit Krause handeln',f:()=>G.hud.laden()};
   {const x=extraAngebot();if(x)return x}
@@ -72,5 +73,5 @@ export function ladenSchritt(dt){const o=W.orte.verkaeufer,m=G.me,d=abst(o);for(
   if(d<90&&(!G.verk||!G.peds.has(G.verk.id))&&G.t>(G.verkT||0)){G.verk=neuerPed({id:'v'+G.pid,typ:'verk',seed:3,x:o.x,z:o.z,h:o.h,hp:90,extra:{st:'laden',lokal:1}});G.verk.waffe=null}
   const p=G.verk;if(!p)return;if(p.tot){if(!G.verkT||G.verkT<p.tot)G.verkT=p.tot+90;G.alarm=Math.max(G.alarm||0,G.t+5);return}if(d>110){G.peds.delete(p.id);G.verk=null;return}
   if(G.alarm>G.t&&!m.tot){p.waffe='flinte';p.pose='ziel';p.h=Math.atan2(m.x-p.x,m.z-p.z);p.sT=(p.sT??1.1)-dt;if(p.sT<0&&d<13){p.sT=1.7;G.ton?.schuss('flinte',p.x,p.z);G.spurSchuss(p.x+Math.sin(p.h)*.8,p.y+1.4,p.z+Math.cos(p.h)*.8,m.x+rnd(-.4,.4),m.y+1.1,m.z+rnd(-.4,.4));if(Math.random()<.55)G.ichSchaden(14,'Krause')}}else{p.pose=0;p.waffe=null;p.h=d<6?Math.atan2(m.x-p.x,m.z-p.z):o.h}}
-export const LADEN=()=>{const m=G.me,L=[];for(const w of WFOLGE){const d=WAFFEN[w];if(!d.preis)continue;if(!m.waffen[w])L.push({id:w,n:d.n,p:d.preis,w,i:d.nah?'Leise und kräftig':`Schaden ${d.dmg*(d.pell||1)}, Magazin ${d.mag}`,f:()=>{G.gibWaffe(w)}});else if(!d.nah)L.push({id:w,n:d.n,p:Math.max(20,Math.round(d.preis*.12)),w,i:`+${d.amm} Schuss (${m.waffen[w].res+m.waffen[w].mag} vorhanden)`,f:()=>G.gibWaffe(w,d.amm),mun:1})}
+export const LADEN=()=>{const m=G.me,L=[seltenEintrag()];for(const w of WFOLGE){const d=WAFFEN[w];if(!d.preis)continue;if(!m.waffen[w])L.push({id:w,n:d.n,p:d.preis,w,i:d.nah?'Leise und kräftig':`Schaden ${d.dmg*(d.pell||1)}, Magazin ${d.mag}`,f:()=>{G.gibWaffe(w)}});else if(!d.nah)L.push({id:w,n:d.n,p:Math.max(20,Math.round(d.preis*.12)),w,i:`+${d.amm} Schuss (${m.waffen[w].res+m.waffen[w].mag} vorhanden)`,f:()=>G.gibWaffe(w,d.amm),mun:1})}
   L.push({id:'weste',n:'Schutzweste',p:300,i:m.weste>95?'Schon in Bestzustand':'Fängt 75 % der Treffer ab',aus:m.weste>95,f:()=>m.weste=100});L.push({id:'medi',n:'Verbandskasten',p:80,i:m.hp>98?'Du bist topfit':'Volle Gesundheit',aus:m.hp>98,f:()=>m.hp=100});return L};

@@ -4,14 +4,14 @@ import {kennzeichen,passt} from './fahndung.js';
 import {SPERREN} from './taktik.js';
 import {G,hyp,cl,wd} from './state.js';
 import {MB} from './engine.js';
-import {WAFFEN,WFOLGE,WMODELL,CARS} from './models.js';
+import {WAFFEN,FACH,WMODELL,CARS} from './models.js';
 import {W,N,P,knoten,karte} from './world.js';
 import {karteGross} from './umland.js';
 import {KN,KA,WEITER,zst,zEnde,kosten,naechster,vonKnoten,TORE,naechsteKante,draussen} from './land.js';
 import {JOBS,LADEN} from './jobs.js';
 import {vF} from './physik.js';
 import {GESCH} from './inhalt.js';import {SPEC,KOEPFE} from './models.js';
-import {waffeJetzt} from './spieler.js';
+import {waffeJetzt,imFach} from './spieler.js';
 const $=i=>document.getElementById(i),icons={};
 // Seitenansicht eines Waffenmodells als Bild
 export function bild(cv,w){const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);if(!WMODELL[w]){if(w=='weste'){g.fillStyle='#5fb4ff';g.beginPath();const s=cv.height/88,x=cv.width/2;g.moveTo(x-30*s,12*s);g.lineTo(x-12*s,12*s);g.quadraticCurveTo(x,28*s,x+12*s,12*s);g.lineTo(x+30*s,12*s);g.lineTo(x+34*s,78*s);g.lineTo(x-34*s,78*s);g.fill()}else if(w=='medi'){const s=cv.height/88,x=cv.width/2;g.fillStyle='#fff1d6';g.fillRect(x-36*s,20*s,72*s,56*s);g.fillStyle='#e23b2e';g.fillRect(x-7*s,28*s,14*s,40*s);g.fillRect(x-20*s,41*s,40*s,14*s)}else{const s=cv.height/88,x=cv.width/2;g.fillStyle='#e0ac82';g.fillRect(x-24*s,24*s,46*s,40*s);for(let i=0;i<4;i++){g.fillStyle=i&1?'#d39a6e':'#e0ac82';g.fillRect(x-24*s+i*11.5*s,18*s,10*s,24*s)}g.fillStyle='#c98f62';g.fillRect(x-30*s,42*s,26*s,12*s)}return}
@@ -41,7 +41,7 @@ export function macheHud(){const K=karte(1536),GK=karteGross(),AN={x:GK.ox,z:GK.
       geldA+=(m.geld-geldA)*Math.min(1,dt*9);const g=Math.abs(m.geld-geldA)<1?m.geld:Math.round(geldA);if($('geld').textContent!=g+' $')$('geld').textContent=g+' $';
       const s=G.sterne+'|'+(G.sterne&&!G.gesehen&&G.unge>1.2);if(s!=ls){ls=s;[...$('sterne').children].forEach((e,i)=>e.classList.toggle('an',5-i<=G.sterne));$('sterne').classList.toggle('weg',s.endsWith('true'))}
       const w=(m.car?waffeJetzt():m.waffe)||'faust',b=m.waffen[w];const k=w+b?.mag+'/'+b?.res+!!m.lade;if(k!=lw){lw=k;$('wf').firstElementChild.style.visibility=w=='faust'?'hidden':'';bild($('wf').firstElementChild,w);$('mun').innerHTML=WAFFEN[w].nah?'':m.lade?'lädt':`${b.mag} <small>${b.res}</small>`}
-      const hk=WFOLGE.map(x=>m.waffen[x]?(m.waffen[x].mag+m.waffen[x].res)+(x==w?'*':''):'-').join();if(hk!=hb0){hb0=hk;const h=$('bar');if(!h.children.length)WFOLGE.forEach((x,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),n=document.createElement('b'),a=document.createElement('small');c.width=120;c.height=60;bild(c,x);n.textContent=i+1;d.append(n,c,a);h.append(d)});WFOLGE.forEach((x,i)=>{const d=h.children[i],q=m.waffen[x];d.className=(q?'da':'')+(x==w?' an':'');d.lastChild.textContent=q&&!WAFFEN[x].nah?q.mag+q.res:''})}
+      const hk=FACH.map((L,i)=>{const x=imFach(i),q=m.waffen[x];return x+(q?q.mag+q.res:'-')+(x==w?'*':'')+L.filter(y=>m.waffen[y]).length}).join();if(hk!=hb0){hb0=hk;const h=$('bar');if(!h.children.length)FACH.forEach((L,i)=>{const d=document.createElement('div'),c=document.createElement('canvas'),n=document.createElement('b'),a=document.createElement('small'),u=document.createElement('u');c.width=120;c.height=60;n.textContent=i+1;d.append(n,c,u,a);h.append(d)});FACH.forEach((L,i)=>{const d=h.children[i],x=imFach(i),q=m.waffen[x],D=L.filter(y=>m.waffen[y]);if(d.w!=x){d.w=x;bild(d.children[1],x)}d.className=(q?'da':'')+(x==w?' an':'')+(q&&WAFFEN[x].g?' sel':'');d.children[2].innerHTML=D.length>1?D.map(y=>`<i${y==x?' class="an"':''}></i>`).join(''):'';d.lastChild.textContent=q&&!WAFFEN[x].nah?q.mag+q.res:''})}
       $('hp').firstChild.style.width=m.hp+'%';$('hp').firstChild.style.background=m.hp<30?'#ff5136':'#7ed957';$('we').hidden=m.weste<=0;$('we').firstChild.style.width=m.weste+'%';
       steckbrief();const c=m.car;$('tacho').hidden=!c;if(c){const kz=kennzeichen(c)+(c.gemeldet?'!':c.falsch?'?':c.geklaut?'~':'');if(kz!=lk){lk=kz;$('kz').textContent=c.kz;$('kz').className=c.gemeldet?'g':c.falsch?'f':c.geklaut?'u':'';$('kzt').textContent=c.gemeldet?'gestohlen gemeldet':c.falsch?'gefälschte Schilder':c.geklaut?'gestohlen, noch nicht gemeldet':''}$('scan').hidden=!(G.scan>.02);$('scan').firstChild.style.width=cl(G.scan||0,0,1)*100+'%';$('kmh').textContent=Math.round(Math.abs(vF(c))*3.6);$('ast').firstChild.style.width=c.hp/c.max*100+'%';$('ast').firstChild.style.background=c.hp<c.max*.3?'#ff5136':'#fff1d6'}
       $('fk').hidden=!!(c&&(G.cam.mode==2&&WAFFEN[w].nah||WAFFEN[w].nah&&c.kind!='panzer'))||m.tot||m.steigt;$('fk').classList.toggle('z',!!G.zielt);$('zf').hidden=!(G.zielt&&WAFFEN[m.waffe].zoom);
