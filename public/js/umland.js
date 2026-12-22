@@ -3,7 +3,7 @@ import {MB,MAT as M} from './engine.js';
 import {decal,SCHILDER} from './models.js';
 import {W,Bau,BAU,EXTRA,kol,nah,rng,karte,NORD,aussen,G0,GL} from './world.js';
 import {traktor} from './dorf.js';
-import {P,HB,RA,LW,SEEN,seeRand,seeTiefe,kueste,VORORTE,vkx,vkz,vmx,vmz,vorort,zelle,KN,KA,AUSF,ENDEN,OT,PLATZ,BREIT,strasse,aufStrasse,aufPlatz,andere,naechsteKante,gleisD,bergH,inBerg,BG,BASIS,INSEL,GL as GLEIS,gleisP} from './land.js';
+import {P,HB,RA,LW,SEEN,seeRand,seeTiefe,kueste,VORORTE,vkx,vkz,vmx,vmz,vorort,zelle,KN,KA,AUSF,ENDEN,OT,PLATZ,SPERR,BREIT,strasse,aufStrasse,aufPlatz,andere,naechsteKante,gleisD,bergH,inBerg,BG,BASIS,INSEL,GL as GLEIS,gleisP} from './land.js';
 const blau=['#0d3f8a','#fff'],gelb=['#ffd21a','#111'];
 SCHILDER.push(['aStadt','Stadtmitte',...blau],['a99','A 99',...blau],['a7','A 7',...blau],['a5','A 5',...blau],['aRast','Rasthof Moorsee',...blau],['aFlug','Flugplatz Heide',...blau],['oStadt','Stadtmitte',...gelb],['ringH','NORDHEIDE-RING','#b81f2d','#fff'],['startziel','START / ZIEL','#15161a','#fff'],['heide','FLUGPLATZ HEIDE','#1d3a5a','#fff'],['burg','BURG ALTENSTEIN','#5a4a3a','#ffe9c0']);for(const v of VORORTE)SCHILDER.push(['a'+v.id,v.n,...blau],['o'+v.id,v.n,...gelb]);
 for(const a of SCHILDER)if(/^(a\d+|o\d+|aStadt|aRast|aFlug|oStadt)$/.test(a[0]))a.push(300,66);
@@ -14,7 +14,7 @@ const innenOrt=(x,z)=>x>-RA||!!vorort(x,z);
 // Punkt auf einer Kante, ab Metern vom Knoten n entfernt; d zeigt vom Knoten weg
 export function abKnoten(k,n,ab){const r=k.a==n?1:-1,p=k.p;let i=r>0?0:p.length-1,s=0;while(p[i+r]&&s<ab){s+=Math.hypot(p[i+r][0]-p[i][0],p[i+r][1]-p[i][1]);i+=r}const[dx,dz]=tangente(k,i);return{x:p[i][0],z:p[i][1],dx:dx*r,dz:dz*r}}
 EXTRA.push(E=>{
-  const rr=rng(9091),ZZ=()=>LW.zn+rr()*(LW.zs-LW.zn),amGleis=(x,z,m)=>gleisD(x,z)<m,loch=[],sperr=[[BURG.x,BURG.z,62],[-2080,-960,205],[-2230,-960,185]];
+  const rr=rng(9091),ZZ=()=>LW.zn+rr()*(LW.zs-LW.zn),amGleis=(x,z,m)=>gleisD(x,z)<m,loch=[],sperr=[[BURG.x,BURG.z,62],[-2080,-960,205],[-2230,-960,185],...SPERR];
   for(const v of VORORTE)v.plan.forEach((_,j)=>[...v.plan[j]].forEach((t,i)=>{if(t!='.')loch.push([vkx(v,i)-7,vkz(v,j)-7,vkx(v,i+1)+7,vkz(v,j+1)+7])}));
   // Rasthof: an der geradesten waagerechten Stelle der A 99 westlich von Marienthal
   {let b=null,bd=9;for(const k of KA)if(k.nr=='A 7')for(let i=2;i<k.p.length-2;i++){const[dx,dz]=tangente(k,i),x=k.p[i][0];if(x>-1560||x<-1690)continue;if(Math.abs(dz)<bd){bd=Math.abs(dz);b=k.p[i]}}RAST={x:b[0],z:b[1]-13.5-HB};loch.push([RAST.x-HB,RAST.z-HB,RAST.x+HB,RAST.z+HB])}
