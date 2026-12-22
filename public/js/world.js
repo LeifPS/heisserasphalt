@@ -1,15 +1,20 @@
 // Die Stadt: Raster aus 6x6 Blöcken. Alles ist fest (gleicher Zufalls-Startwert), damit alle Mitspieler dieselbe Stadt sehen.
 import {MB,MAT as M,M4} from './engine.js';
 import {decal,BAEUME} from './models.js';
+import {LW,SEE,vorort,vBoden,aufStrasse} from './land.js';
 export const N=8,NORD=200,P=72,RW=14,HB=(P-RW)/2,RAND=N*P/2;          // Blöcke, Abstand, Straßenbreite, halber Block
 export const PLAN=['RRVPRROR','RVTDSYR3','LDD4XSPR','SKZDDHWS','UFEDCDS5','11NBADTI','1PSQLSI2','RJGIIIII'];
 export const RA=RAND+RW/2;                                     // Kante der äußeren Ringstraße
 // Abstand nach außen ab der Stadtkante; im Norden liegt hinter der Straße das Flughafenland
-export const aussen=(x,z)=>Math.max(Math.abs(x)-RA,z-RA,-z-RA-NORD);
+export const aussen=(x,z)=>Math.min(Math.max(Math.abs(x)-RA,z-RA,-z-RA-NORD),Math.max(LW.x0-x,x-LW.x1,Math.abs(z)-LW.z));
 export const imNetz=(x,z)=>Math.abs(x)<RA&&Math.abs(z)<RA;
 export const flugfeld=(x,z)=>z<-RA-4&&z>-RA-186&&Math.abs(x)<262;
-export const wiese=(x,z)=>!imNetz(x,z)&&!flugfeld(x,z)&&!(x>RA&&x<RA+40&&Math.abs(z-30)<130);
-export const grenze=(o,b=62)=>{const X=RA+b,A=-RA-NORD-b,B=RA+b;let h=0;if(o.x>X){o.x=X;h=1}if(o.x<-X){o.x=-X;h=1}if(o.z>B){o.z=B;h=2}if(o.z<A){o.z=A;h=2}return h};
+export const wiese=(x,z)=>!imNetz(x,z)&&!flugfeld(x,z)&&!(x>RA&&x<RA+40&&Math.abs(z-30)<130)&&!(x<-RA&&(vorort(x,z)||aufStrasse(x,z)));
+export const grenze=(o,b=62)=>{
+  // Umland: Rechteck im Westen, hängt an der Stadt
+  const Lx0=LW.x0-b,Lx1=LW.x1+b,Lz=LW.z+b;if(o.x>=Lx0&&o.x<=Lx1&&Math.abs(o.z)<=Lz)return 0;
+  if(o.x<LW.x1||o.z>RA+b||o.z<-RA-NORD-b){const dx=Math.max(Lx0-o.x,0,o.x-Lx1),dz=Math.max(Math.abs(o.z)-Lz,0),X=RA+b,ex=Math.max(-X-o.x,0,o.x-X),ez=Math.max(-RA-NORD-b-o.z,0,o.z-X);if(ex||ez)if(dx+dz<=ex+ez){let h=0;if(dx){o.x=o.x<Lx0?Lx0:Lx1;h|=1}if(dz){o.z=Math.sign(o.z)*Lz;h|=2}return h}}
+  const X=RA+b,A=-RA-NORD-b,B=RA+b;let h=0;if(o.x>X){o.x=X;h=1}if(o.x<-X){o.x=-X;h=1}if(o.z>B){o.z=B;h=2}if(o.z<A){o.z=A;h=2}return h};
 export const knoten=i=>(i-N/2)*P, mitte=i=>(i-N/2+.5)*P;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export const W={col:[],zelle:new Map(),props:[],park:[],baum:[],orte:{},vitrinen:[],lichter:[],schilder:[],karte:[],deko:[],leute:[]};
@@ -17,7 +22,7 @@ const CS=18,key=(a,b)=>a*1000+b;
 export function kol(x0,z0,x1,z1,y0,y1){const c={x0:Math.min(x0,x1),z0:Math.min(z0,z1),x1:Math.max(x0,x1),z1:Math.max(z0,z1),y0,y1,q:0};W.col.push(c);for(let i=Math.floor((c.x0-1.5)/CS);i<=Math.floor((c.x1+1.5)/CS);i++)for(let j=Math.floor((c.z0-1.5)/CS);j<=Math.floor((c.z1+1.5)/CS);j++){const k=key(i,j);(W.zelle.get(k)||W.zelle.set(k,[]).get(k)).push(c)}return c}
 const LEER=[];export const nah=(x,z)=>W.zelle.get(key(Math.floor(x/CS),Math.floor(z/CS)))||LEER;
 // Bodenhöhe ohne Aufbauten
-export function boden(x,z){if(!imNetz(x,z)){const o=aussen(x,z);return o<42?.15:.15-(o-42)*.05}const u=((x+RAND)%P+P)%P-P/2,v=((z+RAND)%P+P)%P-P/2,a=Math.abs(u),b=Math.abs(v);return a<HB&&b<HB&&a+b<2*HB-2.4?.15:0}
+export function boden(x,z){if(!imNetz(x,z)){if(x<-RA){const v=vorort(x,z);if(v)return vBoden(v,x,z);if(aufStrasse(x,z))return .2;const s=SEE.r-Math.hypot(x-SEE.x,z-SEE.z);if(s>0)return Math.max(-.75,.15-s*.07)}const o=aussen(x,z);return o<42?.15:.15-(o-42)*.05}const u=((x+RAND)%P+P)%P-P/2,v=((z+RAND)%P+P)%P-P/2,a=Math.abs(u),b=Math.abs(v);return a<HB&&b<HB&&a+b<2*HB-2.4?.15:0}
 export function hoehe(x,z,y){let h=boden(x,z);for(const c of nah(x,z))if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1&&c.y1<=y+.45&&c.y1>h)h=c.y1;return h}
 // Kreis gegen Wände: ruft cb(nx,nz,tiefe) je Treffer
 export function stoss(x,z,r,y,cb){for(const c of nah(x,z)){if(y>=c.y1-.3||y+1.6<c.y0)continue;const qx=Math.max(c.x0,Math.min(x,c.x1)),qz=Math.max(c.z0,Math.min(z,c.z1));let dx=x-qx,dz=z-qz,d=dx*dx+dz*dz;if(d>=r*r)continue;if(d>1e-6){d=Math.sqrt(d);cb(dx/d,dz/d,r-d)}else{const l=x-c.x0,ri=c.x1-x,o=z-c.z0,u=c.z1-z,m=Math.min(l,ri,o,u);m==l?cb(-1,0,l+r):m==ri?cb(1,0,ri+r):m==o?cb(0,-1,o+r):cb(0,1,u+r)}}}
@@ -137,30 +142,31 @@ export function bauStadt(E){
   for(let i=0;i<10;i++){const z0=ZN+(2*A+NORD)*i/10,z1=ZN+(2*A+NORD)*(i+1)/10;fl(-A-42,z0,-A-4,z1,.15,'#6f9a4a',M.GRAS);fl(A+4,z0,A+42,z1,.15,'#6f9a4a',M.GRAS)}
   fl(-A-42,A+4,A+42,A+42,.15,'#6f9a4a',M.GRAS);fl(-A-42,ZN-42,A+42,ZN,.15,'#6f9a4a',M.GRAS);fl(-A-4,ZN,A+4,-A-4,.15,'#6f9a4a',M.GRAS);
   band(42,.15,76,-1.55,'#dcc896',M.GRAS);E.mesh(u,{stat:1,noShadow:1});E.land=[A,A+NORD];
-  const w=new MB(),Q=1900;w.poly([[-Q,-.75,-Q],[Q,-.75,-Q],[Q,-.75,Q],[-Q,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1});
-  const be=new MB();for(let i=0;i<60;i++){const a=i/60*6.283,d=980+rr()*330;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=60+rr()*150,R=90+rr()*110;be.cyl(Math.sin(a)*d,h/2-6,Math.cos(a)*d,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>150)be.cyl(Math.sin(a)*d,h*.89-6,Math.cos(a)*d,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
+  const w=new MB(),Q=4600;w.poly([[-Q,-.75,-Q],[Q,-.75,-Q],[Q,-.75,Q],[-Q,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1});
+  const be=new MB();for(let i=0;i<60;i++){const a=i/60*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,mx=-740+Math.sin(a)*d*2050,mz=Math.cos(a)*d*1650;be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
   // Blöcke
-  PLAN.forEach((z,j)=>[...z].forEach((t,i)=>{const mb=new MB(),bx=mitte(i),bz=mitte(j),r=rng(i*97+j*31+5),h=HB,c=1.2;const O=(a,y)=>[[-a+c,y,-a],[a-c,y,-a],[a,y,-a+c],[a,y,a-c],[a-c,y,a],[-a+c,y,a],[-a,y,a-c],[-a,y,-a+c]];
+  const block=W.block=(t,bx,bz,seed)=>{const mb=new MB(),n0=W.park.length,alt={...W.orte},r=rng(seed),h=HB,c=1.2;const O=(a,y)=>[[-a+c,y,-a],[a-c,y,-a],[a,y,-a+c],[a,y,a-c],[a-c,y,a],[-a+c,y,a],[-a,y,a-c],[-a,y,-a+c]];
     const ring=(A,B,c,m)=>{for(let n=0;n<8;n++)mb.poly([A[n],A[(n+1)%8],B[(n+1)%8],B[n]],c,m)},q0=y=>[[-25,y,-25],[25,y,-25],[25,y,-25],[25,y,25],[25,y,25],[-25,y,25],[-25,y,25],[-25,y,-25]];ring(O(h,G0),O(h-.35,G0),'#bdbab1',0);ring(O(h-.35,G0),q0(G0),'#918e87',M.ASPHALT);if('DHWC'.includes(t))mb.poly([[-25,G0,-25],[25,G0,-25],[25,G0,25],[-25,G0,25]],'#8f8c85',M.ASPHALT);const a=O(h,0),q=O(h,G0);for(let n=0;n<8;n++)mb.poly([a[n],a[(n+1)%8],q[(n+1)%8],q[n]],'#bdbab1');if('RVS'.includes(t))mb.poly([[-25,G0+.008,-25],[25,G0+.008,-25],[25,G0+.008,25],[-25,G0+.008,25]],t=='S'?'#9a958a':'#6f9f4c',t=='S'?M.ASPHALT:M.GRAS);
     const k=new Bau(mb,bx,bz,r);BLOCK[t](k);
     // Gehweg-Ausstattung
     for(let s=0;s<4;s++)k.at(0,0,s,()=>{for(const x of[-18,6])k.prop('laterne',x,28,-Math.PI/2);const v=r();if('SDKWZXENC4H'.includes(t)){k.prop('muell',-9,27.4);if(v<.5)k.prop('hydrant',12,28);if(v>.7)k.prop('briefkasten',-4,27.6,Math.PI);if(v<.25)k.prop('telefon',21,27,0);else if(v<.4)k.prop('automat',16,26.2,0);if(v>.8)k.prop('haltestelle',-1,27.2,0)}else if(v<.5)k.prop('hydrant',-24,28);
       if(!'IGLUW13QYJ25'.includes(t))for(const x of[-12,0,16])if(r()<.55)k.baum(x+.01,27.6,'RV'.includes(t)?0:2);
       for(const x of[-17,-10.5,-4,2.5,9,15.5])if(r()<('DZC'.includes(t)?.18:.36)){const[a,b]=k.w(x,HB+1.15);W.park.push({x:a,z:b,h:k.t[2]*Math.PI/2-Math.PI/2})}});
-    const m=mb.data();m.vb&&(()=>{const f=new Float32Array(m.vb);for(let n=0;n<f.length;n+=7){f[n]+=bx;f[n+2]+=bz}})();E.mesh(m,{stat:1})}));
+    const m=mb.data();m.vb&&(()=>{const f=new Float32Array(m.vb);for(let n=0;n<f.length;n+=7){f[n]+=bx;f[n+2]+=bz}})();E.mesh(m,{stat:1});for(let q=n0;q<W.park.length;q++)W.park[q].zo=t;if(bx<-RA)W.orte=alt};
+  PLAN.forEach((z,j)=>[...z].forEach((t,i)=>block(t,mitte(i),mitte(j),i*97+j*31+5)));
   // Ampeln und Straßenschilder
   for(let i=0;i<=N;i++)for(let j=0;j<=N;j++)for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i-dx,b=j-dz;if(a<0||b<0||a>N||b>N)continue;const rx=-dz,rz=dx;W.props.push({k:'ampel',x:knoten(i)-dx*8.4+rx*7.9,z:knoten(j)-dz*8.4+rz*7.9,y:.15,ry:Math.atan2(-dx,-dz),s:1,i,j,ns:dz?1:0})}
   // Werbetafeln, Wasserturm, Leuchtturm, Schiff, Steg
   const x=new MB(),K=new Bau(x,0,0,rr);[[A+12,-70,-1.57,1],[-A-12,60,1.57,2],[60,A+12,3.14,3],[-90,-A-12,0,4],[A+12,120,-1.57,3],[-A-12,-130,1.57,1]].forEach(([X,Z,ry,n])=>{x.at(X,0,Z,ry,()=>{for(const s of[2.6,-2.6])x.box(s,2.6,0,.3,5.2,.3,'#4a4f55');x.box(0,7.2,0,9.4,4.8,.3,'#2c3035');decal(x,'ad'+n,0,7.2,.17,9,{licht:1});x.box(0,4.6,.7,9,.08,.6,'#555')});K.kol(X-1.5,Z-1.5,X+1.5,Z+1.5,0,5)});
   x.at(-A-26,0,-40,0,()=>{for(let i=0;i<4;i++){const a=i*1.571+.785;x.cyl(Math.cos(a)*3,6,Math.sin(a)*3,.2,.2,12,'#8a8f94',0,8)}x.cyl(0,14,0,4,4,5,'#c9ced2',0,18).cyl(0,17.4,0,4.3,.3,2,'#a8342a',0,18)});K.kol(-A-29,-43,-A-23,-37,0,16);
-  x.at(-A-66,0,-A-50,0,()=>{x.cyl(0,1,0,6,5,3,'#8d8a82',0,14);for(let i=0;i<5;i++)x.cyl(0,4.5+i*4,0,3-i*.3,2.7-i*.3,4,i&1?'#f4f1ea':'#c8342c',0,18);x.cyl(0,24,0,1.3,1.3,2.4,'#ffe9b0',M.LAMPE,12).cyl(0,26,0,1.9,.1,1.6,'#c8342c',0,14).cyl(0,22.6,0,2.1,2.1,.2,'#333',0,16)});
+  x.at(A+66,0,-A-50,0,()=>{x.cyl(0,1,0,6,5,3,'#8d8a82',0,14);for(let i=0;i<5;i++)x.cyl(0,4.5+i*4,0,3-i*.3,2.7-i*.3,4,i&1?'#f4f1ea':'#c8342c',0,18);x.cyl(0,24,0,1.3,1.3,2.4,'#ffe9b0',M.LAMPE,12).cyl(0,26,0,1.9,.1,1.6,'#c8342c',0,14).cyl(0,22.6,0,2.1,2.1,.2,'#333',0,16)});
   x.at(A+34,0,150,0,()=>{for(let i=0;i<10;i++)x.box(18+i*4,.35,0,3.9,.2,5,'#8a6a48');for(let i=0;i<10;i++)for(const s of[2.2,-2.2])x.cyl(18+i*4,-1,s,.18,.18,3.4,'#5a4632',0,8)});K.kol(A+50,147.5,A+90,152.5,0,.45);
   x.at(A+150,0,60,.2,()=>{x.box(0,2.5,0,16,8,86,'#a8322a',0,{ch:1,topz:1.05}).box(0,6.8,0,15.8,.6,86,'#e9e6de');x.box(0,13,-34,14,12,10,'#f2efe6',0,{ch:.3}).box(0,17,-28.8,12,1.4,.2,GL,M.METALL).cyl(0,22,-36,1.6,1.4,6,'#2f5f94',0,12);const F=['#b5432e','#2f6a94','#3f7a4a','#d8a02a','#8a8f94'];for(let i=0;i<9;i++)for(let j=0;j<5;j++)for(let l=0;l<1+(rr()*3|0);l++)x.box(-5.4+j*2.7,8.4+l*2.6,-22+i*7,2.5,2.5,6.4,F[rr()*5|0])});
   E.mesh(x,{stat:1});
   for(const f of EXTRA)f(E,rr);
   // Bäume je Art als Varianten bündeln
   W.baumM=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return E.mesh(b)}));
-  for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135)continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
+  for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135||a<-A&&aufStrasse(a,b,4))continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
   // feste Bäume in statische Pakete je Viertel legen
   const T=new Map();for(const t of W.baum){const k=Math.floor(t[0]/120)+','+Math.floor(t[1]/120);(T.get(k)||T.set(k,[]).get(k)).push(t)}
   const src=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return b.data()}));

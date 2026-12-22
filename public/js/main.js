@@ -14,6 +14,7 @@ import {macheTon} from './ton.js';
 import './fahrzeuge.js';
 import './orte.js';
 import './haeuser.js';
+import './umland.js';
 import {macheRadio,SENDER} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
@@ -33,8 +34,8 @@ async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault
   lade(100);bereit=true;$('online').disabled=$('solo').disabled=false;$('lade').hidden=true;letzte=performance.now();requestAnimationFrame(bildlauf)}
 async function starte(online){merke('name',$('name').value);$('fehler').textContent='';if(online){$('online').disabled=true;const w=$('raum').value.toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');const L=w?[w.length<3?'raum-'+w:w]:['stadt-1','stadt-2','stadt-3','stadt-4'];let e;for(const r of L){try{G.netz=await verbinde(r,$('name').value);break}catch(x){e=x;if(x.message!='voll')break}}$('online').disabled=false;if(!G.netz){$('fehler').textContent=e.message=='voll'?'Dieser Raum ist voll (8 Leute). Nimm einen anderen Namen.':'Der Server antwortet nicht. Du kannst allein spielen oder es gleich nochmal versuchen.';return}if(w)history.replaceState(null,'','#'+G.netz.raum)}
   laeuft=true;G.pause=false;$('start').hidden=true;$('hud').hidden=false;try{G.ton=G.ton||macheTon();G.ton.laut(+$('lautst').value);G.ton.ctx.resume();if(!G.radio){const g=G.ton.ctx.createGain();g.gain.value=.8;g.connect(G.ton.aus);G.radio=macheRadio(G.ton.ctx,g)}}catch(e){console.warn(e)}
-  const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+rnd(-4,4);m.z=w.z+rnd(-3,3)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein Komet S steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
-function startAuto(){const x=knoten(3)-5.9,z=-18;for(const c of[...G.cars.values()])if(c.frei&&hyp(c.x-x,c.z-z)<5)G.cars.delete(c.id);let zz=z;for(let i=0;i<6;i++){let f=true;for(const c of G.cars.values())if(hyp(c.x-x,c.z-zz)<5)f=false;if(f)break;zz-=6}neuesAuto({kind:'sport',x,z:zz,h:0,color:CARS.sport.f[(G.pid||0)%4],extra:{meins:1}})}
+  const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+rnd(-4,4);m.z=w.z+rnd(-3,3)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
+function startAuto(){const x=knoten(3)-5.9,z=-18;for(const c of[...G.cars.values()])if(c.frei&&hyp(c.x-x,c.z-z)<5)G.cars.delete(c.id);let zz=z;for(let i=0;i<6;i++){let f=true;for(const c of G.cars.values())if(hyp(c.x-x,c.z-zz)<5)f=false;if(f)break;zz-=6}neuesAuto({kind:'limousine',x,z:zz,h:0,color:CARS.limousine.f[(G.pid||0)%4],extra:{meins:1}})}
 // ---------- Eingabe ----------
 const fang=()=>{if(!laeuft||G.menu)return;cv.focus();try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
 document.addEventListener('pointerlockerror',()=>{G.ohneLock=true});

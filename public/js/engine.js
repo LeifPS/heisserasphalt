@@ -269,7 +269,7 @@ export class Engine{
   part(x,y,z,s,r,g,b,a,k=0,rot=0){if(this.pn>=3000)return;const o=this.pn++*10,p=this.pa;p[o]=x;p[o+1]=y;p[o+2]=z;p[o+3]=s;p[o+4]=r;p[o+5]=g;p[o+6]=b;p[o+7]=a;p[o+8]=rot;p[o+9]=k}
   light(x,y,z,r,cr,cg,cb,d,cone){this.lights.push([x,y,z,r,cr,cg,cb,d?d[0]:0,d?d[1]:0,d?d[2]:0,d?cone:-2])}
   skid(ax,az,bx,bz,w,a,y=.03){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)||1,nx=-dz/l*w,nz=dx/l*w,o=this.dI*24;this.dA.set([ax+nx,y,az+nz,a,ax-nx,y,az-nz,a,bx+nx,y,bz+nz,a,bx+nx,y,bz+nz,a,ax-nx,y,az-nz,a,bx-nx,y,bz-nz,a],o);this.dI=(this.dI+1)%this.dN;this.dDirty=true}
-  setCam(eye,at,fov,near=.2){const a=this.cv.width/this.cv.height;this.eye=eye;this.near=near;M4.persp(this.P,fov,a,near,2000);M4.look(this.V,eye,at);M4.mul(this.VP,this.P,this.V);
+  setCam(eye,at,fov,near=.2){const a=this.cv.width/this.cv.height;this.eye=eye;this.near=near;M4.persp(this.P,fov,a,near,3400);M4.look(this.V,eye,at);M4.mul(this.VP,this.P,this.V);
     const m=this.VP,p=this.pl;for(let i=0;i<6;i++){const s=i&1?-1:1,k=i>>1;const q=p[i]||(p[i]=[0,0,0,0]);q[0]=m[3]+s*m[k];q[1]=m[7]+s*m[4+k];q[2]=m[11]+s*m[8+k];q[3]=m[15]+s*m[12+k];const l=Math.hypot(q[0],q[1],q[2]);q[0]/=l;q[1]/=l;q[2]/=l;q[3]/=l}inv(this.IV,m)}
   vis(x,y,z,r){for(const q of this.pl)if(q[0]*x+q[1]*y+q[2]*z+q[3]<-r)return false;return true}
   project(x,y,z){const m=this.VP,w=m[3]*x+m[7]*y+m[11]*z+m[15];return w<=0?null:[(m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5+.5,.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5,w]}
@@ -290,7 +290,7 @@ export class Engine{
     gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
     const s=e.sun,mk=(o,c,r,d)=>{const V=M4.look(M4.id(),[c[0]+s[0]*d,c[1]+s[1]*d,c[2]+s[2]*d],c,Math.abs(s[1])>.98?[0,0,1]:[0,1,0]),P=M4.ortho(M4.id(),r,1,d*2);M4.mul(o,P,V);const q=1/1024;o[12]=Math.round(o[12]/q)*q;o[13]=Math.round(o[13]/q)*q};
     this.sK=1/62;mk(this.L0,[focus[0],0,focus[2]],62,190);this.shadowPass(this.sh[0],this.L0,false);
-    if(Math.abs(t-this.farT)>2.5){this.farT=t;mk(this.L1,[0,0,-70],500,700);this.shadowPass(this.sh[1],this.L1,true)}
+    if(Math.abs(t-this.farT)>2.5){this.farT=t;mk(this.L1,focus[0]<-330?[Math.round(focus[0]/80)*80,0,Math.round(focus[2]/80)*80]:[0,0,-70],500,700);this.shadowPass(this.sh[1],this.L1,true)}
     gl.bindFramebuffer(gl.FRAMEBUFFER,this.ms.f);gl.viewport(0,0,this.w,this.h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
     const p=this.p.main,u=p.u;gl.useProgram(p.p);gl.uniformMatrix4fv(u.uVP,false,this.VP);gl.uniform3fv(u.uEye,this.eye);gl.uniform3f(u.uFog,e.fog,0,0);gl.uniform1f(u.uNass,this.nass);gl.uniform1f(u.uWind,this.wind);gl.uniform4f(u.uLand,this.land[0],this.land[1],0,0);this.skyU(u,t);
     [[this.sh[0].t,'uS0'],[this.sh[1].t,'uS1'],[this.atlas,'uAt']].forEach(([x,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(u[n],i)});gl.uniformMatrix4fv(u.uL0,false,this.L0);gl.uniformMatrix4fv(u.uL1,false,this.L1);
