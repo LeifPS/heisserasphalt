@@ -6,7 +6,7 @@ export const FARBE={};
 const f3=c=>FARBE[c]||(FARBE[c]=rgb(c));
 export function initDraw(engine){E=engine;const g=figuren();F={};for(const k in g)F[k]=Array.isArray(g[k])?g[k].map(m=>E.mesh(m)):E.mesh(g[k]);for(const k in WMODELL){const b=new MB();WMODELL[k](b);WM[k]=E.mesh(b)}for(const k in PROPS){const b=new MB();PROPS[k](b);PM[k]=E.mesh(b)}LR=E.mesh(LENKRAD());KZ=KZL.map((_,i)=>{const b=new MB();decal(b,'kz'+i,0,0,0,.46);return E.mesh(b,{noShadow:1})})}
 // Modell bei Bedarf bauen
-export function modell(k){let m=modelle[k];if(m)return m;const s=SPEC[k]();m=modelle[k]={...s,body:E.mesh(s.body),glass:s.glass&&E.mesh(s.glass,{glass:1}),inner:s.inner&&E.mesh(s.inner,{noShadow:1}),doors:s.doors.map(d=>({...d,m:E.mesh(d.m),g:E.mesh(d.g,{glass:1})})),wheel:s.wheel&&E.mesh(s.wheel),wheel4:s.wheel4&&s.wheel4.map(w=>E.mesh(w)),steerB:s.steerB&&{...s.steerB,m:E.mesh(s.steerB.m)},pop:s.pop&&s.pop.map(p=>({...p,m:E.mesh(p.m)})),wing:s.wing&&{...s.wing,m:E.mesh(s.wing.m)},turret:s.turret&&{...s.turret,m:E.mesh(s.turret.m)},rotor:s.rotor&&{...s.rotor,m:E.mesh(s.rotor.m)},heck:s.heck&&{...s.heck,m:E.mesh(s.heck.m)}};return m}
+export function modell(k){let m=modelle[k];if(m)return m;const s=SPEC[k]();m=modelle[k]={...s,body:E.mesh(s.body),glass:s.glass&&E.mesh(s.glass,{glass:1}),inner:s.inner&&E.mesh(s.inner,{noShadow:1}),doors:s.doors.map(d=>({...d,m:E.mesh(d.m),g:E.mesh(d.g,{glass:1})})),wheel:s.wheel&&E.mesh(s.wheel),wheel4:s.wheel4&&s.wheel4.map(w=>E.mesh(w)),steerB:s.steerB&&{...s.steerB,m:E.mesh(s.steerB.m)},pop:s.pop&&s.pop.map(p=>({...p,m:E.mesh(p.m)})),wing:s.wing&&{...s.wing,m:E.mesh(s.wing.m)},turret:s.turret&&{...s.turret,m:E.mesh(s.turret.m)},prop:s.prop&&{...s.prop,m:E.mesh(s.prop.m)},rotor:s.rotor&&{...s.rotor,m:E.mesh(s.rotor.m)},heck:s.heck&&{...s.heck,m:E.mesh(s.heck.m)}};return m}
 export const drawProp=(k,x,y,z,ry,rx=0,rz=0,s=1)=>E.add(PM[k],M4.trs(A,x,y,z,ry,rx,rz,s));
 export const drawWaffe=(k,m)=>WM[k]&&E.add(WM[k],m);
 export const waffeAt=(k,x,y,z,ry,s=1.6)=>E.add(WM[k],M4.trs(A,x,y,z,ry,0,0,s));
@@ -24,6 +24,7 @@ export function drawCar(c,dist=0){const m=modell(c.kind),t=c.color?f3(c.color):[
   if(m.pop)for(const p of m.pop){M4.trs(B,...p.p,0,-.56*(c.lights?1:0));M4.mul(C,X,B);E.add(p.m,C,...t,f)}
   if(m.wing){const w=c.wing||0;M4.trs(B,m.wing.p[0],m.wing.p[1]+w*.16,m.wing.p[2],0,.24*w);M4.mul(C,X,B);E.add(m.wing.m,C,...t,f)}
   if(m.turret){M4.trs(B,...m.turret.p,(c.aim??c.h)-c.h);M4.mul(C,X,B);E.add(m.turret.m,C,...t,f)}
+  if(m.prop){M4.trs(B,...m.prop.p,0,0,c.spin||0);M4.mul(C,X,B);E.add(m.prop.m,C,...t)}
   if(m.rotor){M4.trs(B,...m.rotor.p,c.spin||0);M4.mul(C,X,B);E.add(m.rotor.m,C);M4.trs(B,...m.heck.p,0,(c.spin||0)*1.7);M4.mul(C,X,B);E.add(m.heck.m,C)}
   return X}
 // Stoffliste je Figur: {kopf,rumpf,haut,oben,unten}
@@ -34,15 +35,16 @@ const add=(me,par,x,y,z,rx,rz,col,out)=>{M4.trs(B,x,y,z,0,rx,rz);M4.mul(out,par,
 export function drawPed(p,par){const k=p.k,h=f3(k.haut),o=f3(k.oben),u=f3(k.unten),g=p.gang||0,v=Math.min(1,(p.v||0)/2.2),run=Math.min(1,Math.max(0,((p.v||0)-2.4)/3)),sw=Math.sin(g)*(.55+run*.45)*v;
   const sit=p.pose=='sitz',fall=p.fall||0,bob=Math.abs(Math.cos(g))*.045*v;
   if(par){M4.trs(B,p.x,p.y,p.z,p.h||0);M4.mul(P,par,B)}else M4.trs(P,p.x,(p.y||0)+(fall?.13*fall:0),p.z,p.h,fall?-1.5*fall*(p.fd||1):0);
+  const schw=p.pose=='schwimm';if(schw){const l=.35+.95*v;M4.trs(P,p.x-Math.sin(p.h)*l*.8,p.y+1.2-1.6*Math.cos(l),p.z-Math.cos(p.h)*l*.8,p.h,l)}
   const hip=sit?.12:.88-bob;M4.trs(B,0,hip,0,0,(sit?-.12:run*.18*v)+(p.pose=='hand'?.12:0));M4.mul(Q,P,B);
   E.add(F.rumpf[k.rumpf],Q,...o);M4.trs(B,0,.56,0,(p.look||0),(p.nick||0)*.6-(run*.12*v));M4.mul(H,Q,B);if(!p.keinKopf)E.add(F.kopf[k.kopf],H,...h);
   const ar=k.rumpf==0||k.rumpf==6?h:o,aim=p.pose=='ziel',up=p.pose=='hand',n=-(p.nick||0);
   // Arme: s=+1 links (+X), -1 rechts
   for(const s of[1,-1]){let a=-sw*s*.9,z=s*.09,e=-.25-run*.9*v,yz=0;
-    if(sit){a=-1.05;e=-.45;z=-s*.1}if(aim){if(s<0){a=-1.5-n;e=-.05;z=s*-.12}else{a=-1.42-n;e=-.25;z=s*-.52}if(p.kurz&&s>0){a=-.2;z=.09}}if(up){a=-2.7;e=-.5;z=s*.3}if(p.pose=='schlag'&&s<0){const q=p.schlag||0;a=-2.5+q*2.2;e=-.2;z=0}if(p.pose=='kampf'){a=-1.0;e=-1.5;z=0;if(p.schlag!=null&&(s<0)==!p.links){const q=Math.sin(Math.min(1,p.schlag)*Math.PI);a-=.55*q;e+=1.4*q}}if(fall>.5){a=-2.4*s*.4-.6;z=s*1.1;e=-.4}
+    if(sit){a=-1.05;e=-.45;z=-s*.1}if(aim){if(s<0){a=-1.5-n;e=-.05;z=s*-.12}else{a=-1.42-n;e=-.25;z=s*-.52}if(p.kurz&&s>0){a=-.2;z=.09}}if(up){a=-2.7;e=-.5;z=s*.3}if(p.pose=='schlag'&&s<0){const q=p.schlag||0;a=-2.5+q*2.2;e=-.2;z=0}if(p.pose=='kampf'){a=-1.0;e=-1.5;z=0;if(p.schlag!=null&&(s<0)==!p.links){const q=Math.sin(Math.min(1,p.schlag)*Math.PI);a-=.55*q;e+=1.4*q}}if(fall>.5){a=-2.4*s*.4-.6;z=s*1.1;e=-.4}if(schw){a=v>.25?-(g*.9+(s>0?0:Math.PI)):-1.1-Math.sin(g+s)*.35;z=v>.25?s*.12:s*(.7+Math.sin(g)*.3);e=-.3}
     add(F.oarm,Q,s*.255,.52,0,a,z,o,S);add(F.uarm,S,0,-.27,0,e,0,ar,J);E.add(F.hand,J,...h);
     if(s<0&&p.waffe&&p.waffe!='faust'){M4.trs(B,0,-.31,.02,0,Math.PI/2+(aim?.05:.0),0,1.12);M4.mul(D,J,B);if(p.mf){p.mf[0]=D[12]+D[8]*.45;p.mf[1]=D[13]+D[9]*.45;p.mf[2]=D[14]+D[10]*.45}E.add(WM[p.waffe],D)}}
-  for(const s of[1,-1]){let a=sw*s,e=Math.max(0,-Math.sin(g+(s>0?-.9:2.24)))*(.7+run*.9)*v,z=0;if(sit){a=-1.45;e=1.15;z=s*.12}if(p.luft){a=s>0?-.7:.2;e=.8}if(fall>.5){a=s*.25;e=.35;z=s*.12}
+  for(const s of[1,-1]){let a=sw*s,e=Math.max(0,-Math.sin(g+(s>0?-.9:2.24)))*(.7+run*.9)*v,z=0;if(sit){a=-1.45;e=1.15;z=s*.12}if(p.luft){a=s>0?-.7:.2;e=.8}if(fall>.5){a=s*.25;e=.35;z=s*.12}if(schw){a=Math.sin(g*2+(s>0?0:Math.PI))*.35;e=.25;z=s*.06}
     M4.trs(B,s*.09,hip+.02,0,0,a,z);M4.mul(S,P,B);E.add(F.obein,S,...u);add(F.ubein,S,0,-.41,0,e,0,k.rumpf==6||k.kurz?h:u,J)}
 }
 export const drawPropM=(k,m)=>E.add(PM[k],m);

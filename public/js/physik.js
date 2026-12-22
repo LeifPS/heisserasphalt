@@ -1,6 +1,6 @@
 // Fahrphysik, Kollisionen, Explosionen, Schaden
 import {G,cl,lerp,wd,rnd,hyp,pick,neueId,dist,look} from './state.js';
-import {CARS} from './models.js';
+import {CARS} from './models.js';import './fahrzeuge.js'; // vor KIND, sonst fehlen die Zusatzfahrzeuge im Netz
 import {modell} from './draw.js';
 import {stoss,hoehe,boden,strahl,W,wiese,grenze} from './world.js';
 export const KIND=Object.keys(CARS);
@@ -20,7 +20,7 @@ export function fahre(c,dt){const d=CARS[c.kind],s=Math.sin(c.h),k=Math.cos(c.h)
   const p0=(boden(c.x-S*c.L*.3,c.z-K*c.L*.3,c.y)-boden(c.x+S*c.L*.3,c.z+K*c.L*.3,c.y))/(c.L*.6),wei=c.kind=='panzer'?.2:1;c.pitch=lerp(c.pitch,p0-a*.0042*wei,Math.min(1,dt*7));c.roll=lerp(c.roll,d.zwei?cl(-c.w*f*.05,-.7,.7):cl(c.w*f*.006*wei,-.09,.09),Math.min(1,dt*6));
   // Wände
   for(const o of c.off)stoss(c.x+S*o,c.z+K*o,c.r,c.y,(nx,nz,t)=>{c.x+=nx*t;c.z+=nz*t;const rx=S*o,rz=K*o,vx=c.vx+c.w*rz,vz=c.vz-c.w*rx,v=vx*nx+vz*nz;if(v<0){c.vx-=nx*v*1.15;c.vz-=nz*v*1.15;c.w+=(rz*nx-rx*nz)*-v*.16;c.w=cl(c.w,-4,4);if(v<-4)aufprall(c,-v,c.x+rx-nx*c.r,c.z+rz-nz*c.r)}});
-  const gz=grenze(c);if(gz&1)c.vx*=-.3;if(gz&2)c.vz*=-.3;
+  const gz=grenze(c,c.drv?.t=='me'||c.versinkt?900:62);if(gz&1)c.vx*=-.3;if(gz&2)c.vz*=-.3;
   // Laternen, Hydranten usw. umfahren
   if(af>2)for(const p of W.props){if(p.um||Math.abs(p.x-c.x)>6||Math.abs(p.z-c.z)>6)continue;const dx=p.x-c.x,dz=p.z-c.z,q=dx*S+dz*K,r=dx*K-dz*S;if(Math.abs(q)<c.L/2+.2&&Math.abs(r)<c.W/2+.15){if(af<4.5&&!['huetchen','sperre','tonne','muell','kiste'].includes(p.k)){c.vx*=.2;c.vz*=.2;c.x-=Math.sign(q)*S*.1;c.z-=Math.sign(q)*K*.1;continue}p.um=G.t;p.rv=Math.atan2(c.vx,c.vz);p.vx=c.vx*.8;p.vz=c.vz*.8;p.fall=0;c.vx*=.93;c.vz*=.93;if(p.k=='laterne'||p.k=='ampel')schaden(c,3,null);G.ton?.krach(p.x,p.z,.5);funken(p.x,1,p.z,8);if(p.k=='hydrant')p.wasser=G.t}}
 }
@@ -48,11 +48,12 @@ export function boom(x,y,z,r,dmg,von){boomFX(x,y,z,r);G.netz?.ev({k:'boom',x:+x.
 // Alle Autos bewegen
 export function autosSchritt(dt){const L=[...G.cars.values()];
   for(const c of L){
-    if(c.own&&!c.frei){if(CARS[c.kind].flug){if(!c.ai?.pol)G.fliege(c,dt)}else fahre(c,dt)}
+    if(c.own&&!c.frei){if(CARS[c.kind].flug){if(!c.ai?.pol)G.fliege(c,dt)}else if(!CARS[c.kind].boot){fahre(c,dt);if(c.y<-.3)G.nass(c,dt)}}
     else if(!c.frei&&c.n){const n=c.n;n.x+=n.vx*dt;n.z+=n.vz*dt;n.h+=n.w*dt;const k=Math.min(1,dt*9);if(hyp(n.x-c.x,n.z-c.z)>9){c.x=n.x;c.z=n.z;c.h=n.h}c.x=lerp(c.x,n.x,k);c.z=lerp(c.z,n.z,k);c.h+=wd(c.h,n.h)*k;c.vx=n.vx;c.vz=n.vz;c.w=n.w;c.y=CARS[c.kind].flug?lerp(c.y,n.y,k):lerp(c.y,boden(c.x,c.z,Math.max(c.y,n.y||0)),k);c.steer=lerp(c.steer,n.st,k);c.rot+=vF(c)/modell(c.kind).R*dt;if(CARS[c.kind].flug)c.spin+=dt*(c.drv?26:0)}
+    if(CARS[c.kind].boot)G.boot(c,dt);else if(c.kind=='sattelzug')G.nachlauf(c,dt);
     if(c.boomT&&G.t>c.boomT&&!c.wreck&&c.own){c.wreck=1;c.boomT=0;c.wT=G.t;const d=c.drv;c.ai=null;c.siren=0;boom(c.x,c.y+.4,c.z,c.kind=='panzer'?9:6.5,62,c.boomVon);if(d&&d.t=='me')G.ichSchaden(400,'Autoexplosion');c.drv=null;c.vx+=rnd(-2,2);c.w+=rnd(-1.5,1.5)}
     if(c.hp<c.max*.4&&!c.wreck||c.wreck&&G.t-c.wT<14){c.rt=(c.rt||0)-dt;if(c.rt<0){c.rt=c.hp<=0?.05:.14;const o=c.L*.36,x=c.x+Math.sin(c.h)*o,z=c.z+Math.cos(c.h)*o;rauch(x,c.y+.9,z,.5,c.hp<c.max*.2?.07:.3);if(c.hp<=0)G.fx.push({x:x+rnd(-.4,.4),y:c.y+.8,z:z+rnd(-.4,.4),vx:0,vy:rnd(1.5,3),vz:0,g:-1,l:.5,s:.55,gr:-.4,c:[3,1.1,.2],a:.8,k:0,r:rnd(6)})}}
-    if(c.slip>3.2&&c.own&&!CARS[c.kind].flug&&!c.wreck){const S=Math.sin(c.h),K=Math.cos(c.h),b=-c.L*.3;for(const s of[1,-1]){const x=c.x+S*b+K*s*c.W*.4,z=c.z+K*b-S*s*c.W*.4,q=s>0?'sL':'sR',o=c[q];if(o&&hyp(o[0]-x,o[1]-z)<2.5){if(hyp(o[0]-x,o[1]-z)>.25){G.E.skid(o[0],o[1],x,z,.12,cl(c.slip*.07,.15,.55),boden(x,z,c.y)+.035);c[q]=[x,z]}}else c[q]=[x,z];if(Math.random()<dt*14)rauch(x,c.y+.15,z,.35,.75,.8,.22)}}else{c.sL=c.sR=null}
+    if(c.slip>3.2&&c.own&&!CARS[c.kind].flug&&!CARS[c.kind].boot&&!c.wreck){const S=Math.sin(c.h),K=Math.cos(c.h),b=-c.L*.3;for(const s of[1,-1]){const x=c.x+S*b+K*s*c.W*.4,z=c.z+K*b-S*s*c.W*.4,q=s>0?'sL':'sR',o=c[q];if(o&&hyp(o[0]-x,o[1]-z)<2.5){if(hyp(o[0]-x,o[1]-z)>.25){G.E.skid(o[0],o[1],x,z,.12,cl(c.slip*.07,.15,.55),boden(x,z,c.y)+.035);c[q]=[x,z]}}else c[q]=[x,z];if(Math.random()<dt*14)rauch(x,c.y+.15,z,.35,.75,.8,.22)}}else{c.sL=c.sR=null}
     for(const s of['doorL','doorR'])if(c[s]>0&&!c[s+'T'])c[s]=Math.max(0,c[s]-dt*3.2)}
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(CARS[a.kind].flug||CARS[b.kind].flug||(!a.own&&!b.own)||(a.frei&&b.frei))continue;autoGegenAuto(a,b)}
   for(const p of W.props)if(p.um){if(p.fall<1.5){p.fall=Math.min(1.5,p.fall+dt*4);p.x+=p.vx*dt*.35;p.z+=p.vz*dt*.35;p.vx*=.94;p.vz*=.94}if(p.wasser&&G.t-p.wasser<25){for(let i=0;i<2;i++)G.fx.push({x:p.x,y:.4,z:p.z,vx:rnd(-.8,.8),vy:rnd(6,9),vz:rnd(-.8,.8),g:9,l:1.2,s:.16,gr:.3,c:[.7,.85,.95],a:.45,k:0,r:0})}if(G.t-p.um>70&&hyp(p.x-G.cam.x,p.z-G.cam.z)>120){Object.assign(p,p.o0);p.um=0;p.wasser=0;p.fall=0}}else if(!p.o0)p.o0={x:p.x,z:p.z}}
