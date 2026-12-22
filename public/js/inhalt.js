@@ -3,7 +3,7 @@ import {G,cl,lerp,wd,rnd,hyp,pick,dist,look} from './state.js';
 import {M4,MB,MAT} from './engine.js';
 import {CARS,WAFFEN,KOEPFE} from './models.js';
 import {modell,FARBE} from './draw.js';
-import {W,hoehe,boden,stoss,frei,grenze,PLAN,N,P,mitte,imNetz,wiese,nah,RA} from './world.js';
+import {aussen,W,hoehe,boden,stoss,frei,grenze,PLAN,N,P,mitte,imNetz,wiese,nah,RA} from './world.js';
 import {neuesAuto,schaden,vF,rauch} from './physik.js';
 import {neuerPed,geheZu} from './ki.js';
 import {umlackiert,blitzTreffer} from './fahndung.js';
@@ -69,7 +69,7 @@ export function dekoZeichne(E,dt){const c=G.cam,n=E.env.night;
   const s=G.me.stat.pakete||[];W.pakete.forEach((p,i)=>{if(s.includes(i))return;const e=hyp(p.x-c.x,p.z-c.z);if(e>95)return;const y=(p.y||0)+.85;M4.trs(m1,p.x,y+Math.sin(G.t*2+i)*.1,p.z,G.t*1.8);E.add(me.kappe,m1);E.part(p.x,y,p.z,.9,1,.75,.25,.25,1)});
   if(G.me.schirm){const m=G.me;M4.trs(m1,m.x,m.y,m.z,m.h);E.add(me.schirm,m1)}
   if(G.regen>.02&&!G.drin){const n=420*G.regen|0;for(let i=0;i<n;i++){const a=rasen(i,1)*6.28,r=1.2+rasen(i,2)*17,h=(rasen(i,3)*13-(G.t*15+i*.37))%13;const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,y=c.y+(h<0?h+13:h)-5;if(y<.1)continue;M4.trs(m1,x,y,z,0,0,.07);E.add(me.tropf,m1,.55,.62,.7)}}}
-G.istGras=istGras;function istGras(x,z){if(!imNetz(x,z))return wiese(x,z)&&boden(x,z)>.1&&Math.abs(x)<RA+41&&(Math.abs(x)>RA+5||Math.abs(z)>RA+5);const i=Math.floor(x/P+N/2),j=Math.floor(z/P+N/2),t=PLAN[j]?.[i];if(!t||!'PUFRV'.includes(t))return false;const u=x-mitte(i),v=z-mitte(j);if(Math.abs(u)>24.6||Math.abs(v)>24.6)return false;if(t=='P'&&(Math.abs(Math.abs(u)-Math.abs(v))<2.3||hyp(u,v)<9))return false;if(t=='F'&&Math.abs(u)<20.5&&v>-21.5&&v<5.5)return false;if('RV'.includes(t)&&Math.abs(v)>9)return false;for(const c of nah(x,z))if(c.y0<1&&x>c.x0-.4&&x<c.x1+.4&&z>c.z0-.4&&z<c.z1+.4)return false;return true}
+G.istGras=istGras;function istGras(x,z){if(!imNetz(x,z))return wiese(x,z)&&boden(x,z)>.1&&aussen(x,z)<41&&(Math.abs(x)>RA+5||Math.abs(z)>RA+5);const i=Math.floor(x/P+N/2),j=Math.floor(z/P+N/2),t=PLAN[j]?.[i];if(!t||!'PUFRV'.includes(t))return false;const u=x-mitte(i),v=z-mitte(j);if(Math.abs(u)>24.6||Math.abs(v)>24.6)return false;if(t=='P'&&(Math.abs(Math.abs(u)-Math.abs(v))<2.3||hyp(u,v)<9))return false;if(t=='F'&&Math.abs(u)<20.5&&v>-21.5&&v<5.5)return false;if('RV'.includes(t)&&Math.abs(v)>9)return false;for(const c of nah(x,z))if(c.y0<1&&x>c.x0-.4&&x<c.x1+.4&&z>c.z0-.4&&z<c.z1+.4)return false;return true}
 
 // ---------- Blitzer ----------
 let blT=0;export function blitzSchritt(){const m=G.me,c=m.car;if(!c||c.y>2||G.t<blT)return;const v=hyp(c.vx,c.vz)*3.6;if(v<105)return;for(let i=0;i<W.blitzer.length;i++){const b=W.blitzer[i];if(Math.abs(m.x-b.x)>16||Math.abs(m.z-b.z)>16)continue;const q=(m.x-b.x)*b.dx+(m.z-b.z)*b.dz,r=(m.x-b.x)*b.dz-(m.z-b.z)*b.dx;if(Math.abs(q)>v*.012+1.5||Math.abs(r)>b.r||v<b.max+5)continue;blT=G.t+3;G.blitz={x:b.px,y:2.6,z:b.pz,t:G.t};const B=m.stat.blitz||(m.stat.blitz={}),alt=B[i]||0,k=Math.round(v);let t;if(k>alt){B[i]=k;t=`${alt?'Neuer Rekord hier':'Neues Foto'}, ${Object.keys(B).length} von ${W.blitzer.length} Blitzern`}else t=`Dein Rekord hier: ${alt} km/h`;G.hud.meldung(`Geblitzt mit ${k} km/h`,t,3);blitzTreffer(c);return}}

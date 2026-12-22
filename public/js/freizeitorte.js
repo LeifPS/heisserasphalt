@@ -7,7 +7,7 @@ import './umland.js';
 const H=.15,PI=Math.PI;
 // Liste für Karte und Minikarte: o = Name in W.orte
 export const FREIZEIT=[
-  {o:'angel0',n:'Angelsteg Seebacher See',art:'angel'},{o:'angel1',n:'Angelsteg Waldsee',art:'angel'},{o:'angel2',n:'Angelsteg Großer Nordsee',art:'angel'},{o:'angel3',n:'Seebrücke Fischbach',art:'angel'},{o:'angel4',n:'Seebrücke Hauptstadt',art:'angel'},
+  {o:'angel0',n:'Angelsteg Seebacher See',art:'angel'},{o:'angel1',n:'Angelsteg Waldsee',art:'angel'},{o:'angel2',n:'Angelsteg Großer Nordsee',art:'angel'},{o:'angel3',n:'Seebrücke Fischbach',art:'angel'},{o:'angel4',n:'Seebrücke Asterburg',art:'angel'},
   {o:'bergAuf',n:'Bergrennen Hochkopf',art:'berg'},{o:'bergAb',n:'Abfahrt Hochkopf',art:'berg'},
   {o:'schirm',n:'Fallschirmspringen Heide',art:'schirm'},{o:'base',n:'Absprung vom Sendemast',art:'schirm'},
   {o:'schiess',n:'Schießstand Kiefernau',art:'schuss'},{o:'schlepp',n:'Abschleppdienst Lindenau',art:'schlepp'}];

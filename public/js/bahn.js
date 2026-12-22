@@ -6,7 +6,7 @@ import {G,cl,lerp,hyp,rnd} from './state.js';
 import {W,kol,EXTRA,GL as GLAS} from './world.js';
 import {GL,gleisP,UEB,KN,KA,aufStrasse} from './land.js';
 import {schaden,funken} from './physik.js';
-GL.st.forEach((s,i)=>SCHILDER.push(['bhf'+i,s.n=='Hauptstadt'?'Hauptstadt Hbf':s.n,'#123a8c','#fff',420,66]));
+GL.st.forEach((s,i)=>SCHILDER.push(['bhf'+i,s.n=='Asterburg'?'Asterburg Hbf':s.n,'#123a8c','#fff',420,66]));
 SCHILDER.push(['re1','RE 1','#d8281e','#fff',160,66],['bahnhof','BAHNHOF','#123a8c','#fff',420,80]);
 // ---------- Fahrplan ----------
 const VM=32,AB=.85,HALT=17,WENDE=26,SP=2.2;export const ZL=38,NZ=4;

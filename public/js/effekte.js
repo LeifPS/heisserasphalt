@@ -36,7 +36,7 @@ float shadow(vec3 w,vec3 n){
 vec3 env(vec3 r){vec3 c=skyCol(vec3(r.x,abs(r.y),r.z));float b=smoothstep(.02,-.10,r.y-.10*step(.1,sin(r.x*9.)*sin(r.z*7.)));
  return mix(c,uHor*.30+vec3(.012),b);}
 void main(){
- vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.&&vM!=13&&vM!=17)N=-N;int f=int(vT.a+.5);
+ vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.&&vM!=13&&vM!=17)N=-N;if(vM==13&&N.y<0.)N=-N;int f=int(vT.a+.5);
  vec2 P=abs(N.y)>.4?vW.xz:vec2(vW.x+vW.z,vW.y);vec4 d=texture(uN,P*.23),e=texture(uN,P*.031);float m=texture(uN,vW.xz*.0021).g,wo=texture(uN,vW.xz*.0009+uTime*.0011).g;
  vec3 c=vC.rgb,em=vec3(0);float gl=.0,sp=.06,mt=0.,al=1.;
  if(vM==1){ // Fassade mit Fenstern: vU = Fensterspalte / Stockwerk
@@ -64,7 +64,7 @@ void main(){
  else if(vM==11||vM==15){bool on=(f&4)!=0;float ph=fract(uTime*1.9+(vM==15?.5:0.));float k=on?step(ph,.5)*(.5+.5*step(.5,fract(ph*8.))):.0;vec3 q=vM==11?vec3(.04,.22,1.):vec3(1.,.05,.03);c=q*.4;gl=.3;em=q*k*7.;}
  else if(vM==12||vM==16){vec4 t=texture(uAt,vU);if(t.a<.5)discard;c=pow(t.rgb,vec3(2.2));gl=.05;if(vM==16)em=c*(.25+uNight*1.8);}
  else if(vM==13){float g=smoothstep(.02,.12,c.g-max(c.r,c.b)),k=clamp(m*1.5-.45+(e.g-.5)*1.1,0.,1.);
-  c=mix(c*.8,mix(vec3(.044,.078,.022),vec3(.138,.130,.052),k)*(.35+2.*c.g),g*.88)*vT.rgb*(.42+.62*d.r+.5*e.r)*mix(.6,1.,smoothstep(-.8,-.35,vW.y));}
+  c=mix(c*.8,mix(vec3(.058,.102,.027),vec3(.148,.142,.055),k)*(.35+2.*c.g),g*.88)*vT.rgb*(.42+.62*d.r+.5*e.r)*mix(.6,1.,smoothstep(-.8,-.35,vW.y));}
  else if(vM==17){c*=(.62+.75*d.r)*vT.rgb;sp=.1;}
  else if(vM==18){c*=.5+.7*d.a;sp=.1;}
  else if(vM==19)em=c*.10;

@@ -34,7 +34,7 @@ export const VORORTE=[
   {n:'Nordholm',x:-1500,z:-2640,art:'hafen',plan:['fRo','RUT']},
   {n:'Talheim',x:-1950,z:-1700,art:'berg',plan:['cR','tM','Rt']},
   {n:'Möwenholm',x:-2230,z:1860,art:'strand',plan:['Yf','RV']},
-  {n:'Kronhafen',x:-4420,z:250,art:'stadt',west:1,plan:['hkSDaH','PDzDSW','kDZDNk','aSyDkk','JCEPkI','hTOSFI']},
+  {n:'Kronhafen',x:-4456,z:250,art:'stadt',west:1,plan:['.ak..k.','..kSDaH','kPDzDSW','.kDZDNk','.aSyDkk','kJCEPkI','a.TOSFI','....a..']},
   {n:'Sandbucht',x:-4680,z:900,art:'strand',west:1,plan:['VhNR','oYPo']},
   {n:'Dürrbach',x:-5560,z:-235,art:'wueste',west:1,plan:['mwl','lTw']},
   {n:'Silberstein',x:-6000,z:-180,art:'geist',west:1,plan:['vx','.v']},
@@ -111,13 +111,14 @@ weg('land',[TORE[1],[-340,-219],TK,[-520,-330],[-600,-520],[-672,-640],LI.K(2,1)
 weg('land',[LI.K(0,1),[-980,-664],[-1040,-800],[-1080,-960],WA.K(2,1)]);
 weg('land',[WA.K(0,2),[-1370,-930],[-1450,-770],[-1500,-600],[-1570,-520],MA.K(5,2)]);
 weg('land',[ASL.P1,ASL.F(0,170),[-740,-230],[-830,-360],[-888,-440],LI.K(0,3)]);
-weg('land',[TORE[7],[-390,226],[-480,380],[-500,560],[-590,700],SE.K(2,0)]);
-weg('land',[SE.K(0,0),[-860,834],[-980,960],[-1140,1050],[-1300,1068],SO.K(3,1)]);
+const JL=kn(-480,380),JA=kn(-1850,540),JF=kn(-3140,180);
+weg('land',[TORE[7],[-390,226],JL]);weg('land',[JL,[-500,560],[-590,700],SE.K(2,0)]);
+const SW2=kn(-870,845);weg('land',[SE.K(0,0),SW2]);weg('land',[SW2,[-980,960],[-1140,1050],[-1300,1068],SO.K(3,1)]);
 weg('land',[ASS.P1,[-1850,1030],[-1720,1064],SO.K(0,1)]);
 weg('land',[SO.K(1,2),[-1600,1146],[-1760,1120],[-1960,1112],IB,[-2460,1010],[-2700,860],[-2776,806],AL.K(1,4)]);
 weg('land',[AL.K(1,0),[-2776,420],[-2700,370],[-2580,430],[-2440,560],[-2390,680],ASA.P1]);
 weg('land',[ASX.P1,ASX.F(0,146),[-2712,-330],[-2772,-376],[-2880,-392],[-2985,-392],FI.K(3,2)]);
-weg('land',[AL.K(0,1),[-2930,540],[-3080,420],[-3140,180],[-3230,-60],[-3212,-230],FI.K(1,3)]);
+weg('land',[AL.K(0,1),[-2930,540],[-3080,420],JF]);weg('land',[JF,[-3230,-60],[-3212,-230],FI.K(1,3)]);
 weg('land',[MA.K(0,2),[-2070,-510],[-2230,-560],[-2420,-560],[-2560,-680],[-2632,-770],GR.K(1,2)]);
 weg('land',[GR.K(0,1),[-2790,-896],[-2900,-780],[-2990,-650],[-3110,-600],FI.K(2,0)]);
 weg('land',[MA.K(1,0),[-1912,-720],[-1980,-770],R0]);
@@ -126,6 +127,10 @@ weg('land',[ASF.P1,FL],{privat:1});
 weg('land',[AL.K(2,2),[-2640,628],BU],{privat:1});
 weg('land',[ASO.P2,LI.K(2,0)]);
 weg('land',[ASO.P1,ASO.F(0,135),MO.K(0,1)]);
+// Jede Abfahrt führt auf beiden Seiten weiter
+weg('land',[ASL.P2,[-650,270],[-570,340],JL]);weg('land',[ASF.P2,[-985,655],[-930,740],SW2]);
+weg('land',[ASM.P2,[-1745,130],[-1760,330],JA]);weg('land',[ASS.P2,[-1880,650],JA]);weg('land',[ASA.P2,[-2040,600],[-1950,545],JA]);
+weg('land',[ASX.P2,[-2870,60],[-2960,150],JF]);
 const MK=kn(-396,-430);weg('land',[MO.K(1,2),[-388,-770],[-404,-600],MK,[-392,-330],TK]);weg('land',[MK,[-430,-462],E5]);
 // Norden
 weg('land',[MO.K(0,0),[-466,-1090],[-478,-1230],[-470,-1320],KI.K(1,2)]);
@@ -148,12 +153,12 @@ weg('land',[MB,[-2945,-1190],KS],{privat:1});
 {const n0=KA.length;weg('land',[IB,[-2204,1200],[-2212,1300],[-2224,1500],[-2230,1640],IN.K(1,0)],{bruecke:1,see:1});const k=KA[n0];hoehen(k,[[0,0],[70/k.l,0],[200/k.l,HOCH+1],[380/k.l,HOCH+1],[520/k.l,0],[1,0]])}
 // ---------- Westland ----------
 weg('land',[AL.K(0,3),[-2960,704],[-3080,722],[-3240,734],[-3440,740],[-3700,742],[-3960,742],[-4100,740],KN_SB()]);brueckeH(KA[KA.length-1],[[-3130,0],[-3430,17],[-3930,17],[-4172,0]],{name:'Rote Brücke',pyl:[-3850,-3580]});
-weg('land',[KN_SB(),[-4282,690],[-4300,590],KR.K(5,6)]);weg('land',[KN_SB(),[-4310,800],[-4420,868],[-4490,892],SU.K(4,1)]);
-weg('land',[KR.K(2,6),[-4500,560],[-4560,650],[-4650,740],SU.K(2,0)]);
-weg('land',[ASK.P1,KR.K(3,0)]);weg('land',[KR.K(6,3),[-4170,250],kn(-4110,250)],{privat:1});
+weg('land',[KN_SB(),[-4282,690],[-4300,590],KR.K(6,7)]);weg('land',[KN_SB(),[-4310,800],[-4420,868],[-4490,892],SU.K(4,1)]);
+weg('land',[KR.K(3,7),[-4500,560],[-4560,650],[-4650,740],SU.K(2,0)]);
+weg('land',[ASK.P1,KR.K(4,1)]);weg('land',[KR.K(7,4),[-4170,250],kn(-4110,250)],{privat:1});
 const SZ=kn(-5000,110),FA=kn(-5150,486),FB=kn(-5420,478),WS=kn(-5850,880),KP=kn(-5380,1190),CN=kn(-5560,-500),CE=kn(-5130,-1836),D1=kn(-5590,-1440),D2=kn(-5790,-1462),QU=kn(-4800,-770),SB2=kn(-5178,-986),LT=kn(-5330,1330),LN=kn(-4246,-2060),VP=kn(-5966,-1560);
 Object.assign(OT,{KP,LT,LN,VP,D1,D2,SB2,CN});
-weg('land',[KR.K(0,3),[-4760,236],[-4880,176],SZ]);weg('land',[ASR.P2,[-4966,-10],SZ]);
+weg('land',[KR.K(1,4),[-4760,236],[-4880,176],SZ]);weg('land',[ASR.P2,[-4966,-10],SZ]);
 weg('land',[SZ,[-5040,260],[-5090,400],FA]);weg('land',[FA,[-5280,470],FB]);
 weg('land',[W0,DU.K(3,1)]);weg('land',[DU.K(2,2),[-5510,-40],[-5545,140],[-5500,330],FB]);
 weg('land',[FB,[-5540,540],[-5600,690],[-5720,810],WS]);
@@ -221,7 +226,7 @@ const gz=new Map();GL.p.forEach((p,i)=>{const q=zk(p[0],p[1]);(gz.get(q)||gz.set
 export function gleisD(x,z){let b=99;const X=Math.floor(x/Z),Y=Math.floor(z/Z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=gz.get((X+i)*1000+Y+j);if(L)for(const n of L){const p=GL.p[n],q=GL.p[Math.min(GL.p.length-1,n+1)],ux=q[0]-p[0],uz=q[1]-p[1],l=ux*ux+uz*uz||1,t=Math.max(0,Math.min(1,((x-p[0])*ux+(z-p[1])*uz)/l)),d=Math.hypot(p[0]+ux*t-x,p[1]+uz*t-z);if(d<b)b=d}}return b}
 const naheS=(x,z)=>{let b=0,d=1e9;GL.p.forEach((p,i)=>{const e=Math.hypot(p[0]-x,p[1]-z);if(e<d){d=e;b=i}});return GL.S[b]};
 // seite: auf welcher Seite der Bahnsteig für die Straße liegt (nur für den Vorplatz)
-for(const[n,x,z,seite]of[['Fischbach',-3070,-497,1],['Marienthal',-1740,-262,-1],['Hauptstadt',-340,-164,1],['Kiefernau',-338,-1440,1],['Neustadt',-680,-1905,1],['Nordholm',-1328,-2640,1]])GL.st.push({n,s:Math.max(48,Math.min(GL.L-48,naheS(x,z))),seite});
+for(const[n,x,z,seite]of[['Fischbach',-3070,-497,1],['Marienthal',-1740,-262,-1],['Asterburg',-340,-164,1],['Kiefernau',-338,-1440,1],['Neustadt',-680,-1905,1],['Nordholm',-1328,-2640,1]])GL.st.push({n,s:Math.max(48,Math.min(GL.L-48,naheS(x,z))),seite});
 // Bahnübergänge
 export const UEB=[];for(const k of KA)for(let i=1;i<k.p.length;i++){const a=k.p[i-1],b=k.p[i];if(gleisD((a[0]+b[0])/2,(a[1]+b[1])/2)>9)continue;for(let j=1;j<GL.p.length;j++){const c=GL.p[j-1],d=GL.p[j],r0=b[0]-a[0],r1=b[1]-a[1],s0=d[0]-c[0],s1=d[1]-c[1],D=r0*s1-r1*s0;if(Math.abs(D)<1e-6)continue;const t=((c[0]-a[0])*s1-(c[1]-a[1])*s0)/D,u=((c[0]-a[0])*r1-(c[1]-a[1])*r0)/D;if(t<0||t>=1||u<0||u>=1)continue;const l=Math.hypot(r0,r1);UEB.push({x:a[0]+r0*t,z:a[1]+r1*t,s:GL.S[j-1]+u*(GL.S[j]-GL.S[j-1]),k:k.id,dx:r0/l,dz:r1/l,y:k.h?.[i]??.2,zu:0})}}
 // ---------- Gebirge: Höhenraster (10 m). Straßen liegen auf einem eingeebneten Streifen ----------
