@@ -17,7 +17,7 @@ export class Raum{
   nachricht(id,roh){const s=this.leute.get(id);if(!s||typeof roh!='string'||roh.length>24000)return;const jetzt=Date.now();if(jetzt-s.t>1000){s.t=jetzt;s.n=0}if(++s.n>120)return;
     let m;try{m=JSON.parse(roh)}catch{return}if(!m||typeof m!='object')return;
     if(m.t=='s'){if(!sauberS(m))return;m.von=id;this.alle(m,id)}
-    else if(m.t=='e'&&ERLAUBT.has(m.k)){if(m.k=='tot')m.von2=String(m.von||'').slice(0,24);m.von=id;if(m.k=='spot'&&Number.isInteger(m.s)&&m.s>=0&&m.s<2000)this.weg.set(m.s,jetzt);if(m.to!==undefined){const z=this.leute.get(m.to);if(z)try{z.v.send(JSON.stringify(m))}catch{}}else this.alle(m,id)}
+    else if(m.t=='e'&&ERLAUBT.has(m.k)){if(m.k=='tot')m.von2=String(m.von||'').slice(0,24);m.von=id;if(m.k=='spot'&&Number.isInteger(m.s)&&m.s>=0&&m.s<9000)this.weg.set(m.s,jetzt);if(m.to!==undefined){const z=this.leute.get(m.to);if(z)try{z.v.send(JSON.stringify(m))}catch{}}else this.alle(m,id)}
     else if(m.t=='nimm'&&typeof m.id=='string'&&m.id.length<24){const a=this.sperre.get(m.id);if(a&&a.id!=id&&jetzt-a.t<1500)s.v.send(JSON.stringify({t:'nein',id:m.id}));else{this.sperre.set(m.id,{id,t:jetzt});if(this.sperre.size>400)this.sperre.delete(this.sperre.keys().next().value);this.alle({t:'gehoert',id:m.id,wer:id})}}}
 }
 // Stand eines Spielers prüfen, bevor er an alle geht

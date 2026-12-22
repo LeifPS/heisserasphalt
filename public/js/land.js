@@ -4,10 +4,18 @@ export const P=72,RW=14,HB=29,CITY=288,RA=295;
 export const LW={x0:-3560,x1:-250,zn:-3140,zs:2260};                     // grober Rahmen
 const w3=(t,a,b,c)=>Math.sin(t*.0031+a)*70+Math.sin(t*.0083+b)*34+Math.sin(t*.021+c)*13;
 export const INSEL={x:-2230,z:1860,r:285,n:'Möwenholm'};const nord=x=>-2960+w3(x,.6,2.1,.3)+Math.max(0,-x-2750)**1.5*.018+Math.max(0,x+900)*.42,sued=x=>1330+w3(x,3.1,.4,1.7)-Math.max(0,-x-2650)**1.5*.02-Math.max(0,x+1000)*.40,west=z=>-3420+w3(z,1.2,4.4,2.2)+(Math.max(0,z)/900)**4*60+Math.max(0,-z-2350)**1.5*.022,ost=z=>{const s=Math.min(1,Math.max(0,(Math.abs(z)-540)/160));return Math.min(-172,LW.x1+s*(45+w3(z,.2,3.3,5.1)*.75))};
+// ---------- Westland: zweites Festland jenseits der Meerenge. Küste = Vieleck plus Rauschen ----------
+export const LWW={x0:-6480,x1:-3840,zn:-2460,zs:1620};
+export const WK=[[-4110,-2070],[-4010,-1820],[-4080,-1560],[-3985,-1280],[-4060,-1010],[-3980,-760],[-4050,-470],[-3990,-190],[-4064,0],[-4064,520],[-3985,640],[-3980,900],[-4090,1080],[-4270,1200],[-4430,1160],[-4560,1064],[-4790,1056],[-4930,1130],[-5040,1330],[-5240,1450],[-5480,1400],[-5700,1240],[-5900,1180],[-6130,1010],[-6260,720],[-6180,420],[-6290,120],[-6320,-260],[-6200,-600],[-6290,-980],[-6220,-1400],[-6050,-1760],[-5780,-1980],[-5500,-2000],[-5250,-2130],[-4980,-2090],[-4760,-2210],[-4500,-2280],[-4260,-2210]];
+// Kaimauern und Seebrücken: Rechtecke, die bis übers Wasser begehbar und befahrbar sind
+export const KAI=[[-4190,44,-4004,476],[-4722,1040,-4694,1236],[-4790,1236,-4626,1322]];
+export const aufKai=(x,z,m=0)=>x<-3690&&KAI.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m);
+function westland(x,z){let d=1e12,c=false;for(let i=0,j=WK.length-1;i<WK.length;j=i++){const[a,b]=WK[i],[e,f]=WK[j],ux=e-a,uz=f-b,t=Math.max(0,Math.min(1,((x-a)*ux+(z-b)*uz)/(ux*ux+uz*uz))),q=(a+ux*t-x)**2+(b+uz*t-z)**2;if(q<d)d=q;if((b>z)!=(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}
+  const h=Math.min(1,Math.max(0,(Math.max(Math.abs(x+4064)-90,Math.abs(z-255)-240))/120)),r=(c?-1:1)*Math.sqrt(d)+h*(20*Math.sin(x*.0113+z*.0171)+11*Math.sin(x*.031-z*.027)+5*Math.sin(x*.07+z*.061));return aufKai(x,z)?Math.min(r,40):r}
 // Meter außerhalb des Umlands (negativ = innen)
 const inselRand=w=>INSEL.r*(1+.13*Math.sin(w*2+.7)+.08*Math.sin(w*3+2)+.03*Math.sin(w*7));
-export const kueste=(x,z)=>{const a=Math.max(west(z)-x,x-ost(z),nord(x)-z,z-sued(x));if(z<1300)return a;const dx=x-INSEL.x,dz=z-INSEL.z;return Math.min(a,Math.hypot(dx,dz)-inselRand(Math.atan2(dx,dz)))};
-export const SEEN=[{x:-800,z:600,r:105,n:'Seebacher See'},{x:-2060,z:430,r:120,n:'Moorsee'},{x:-1390,z:-560,r:62,n:'Waldsee'},{x:-1480,z:-2190,r:135,n:'Großer Nordsee'},{x:-640,z:-2330,r:80,n:'Krähensee'}];
+export const kueste=(x,z)=>{const a=Math.max(west(z)-x,x-ost(z),nord(x)-z,z-sued(x));if(x<-3690)return Math.min(a,westland(x,z));if(z<1300)return a;const dx=x-INSEL.x,dz=z-INSEL.z;return Math.min(a,Math.hypot(dx,dz)-inselRand(Math.atan2(dx,dz)))};
+export const SEEN=[{x:-800,z:600,r:105,n:'Seebacher See'},{x:-2060,z:430,r:120,n:'Moorsee'},{x:-1390,z:-560,r:62,n:'Waldsee'},{x:-1480,z:-2190,r:135,n:'Großer Nordsee'},{x:-640,z:-2330,r:80,n:'Krähensee'},{x:-4270,z:-1330,r:72,n:'Kellersee',west:1},{x:-5110,z:-500,r:46,n:'Oase',west:1}];
 export const seeTiefe=(x,z)=>{let t=0;for(const s of SEEN){const w=Math.atan2(x-s.x,z-s.z),r=seeRand(s,w)-Math.hypot(x-s.x,z-s.z);if(r>t)t=r}return t};
 export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.04*Math.sin(w*7));
 // ---------- Orte: eigene Raster, '.' = kein Block ----------
@@ -25,7 +33,13 @@ export const VORORTE=[
   {n:'Kiefernau',x:-470,z:-1450,art:'dorf',plan:['Rb','hU']},
   {n:'Nordholm',x:-1500,z:-2640,art:'hafen',plan:['fRo','RUT']},
   {n:'Talheim',x:-1950,z:-1700,art:'berg',plan:['cR','tM','Rt']},
-  {n:'Möwenholm',x:-2230,z:1860,art:'strand',plan:['Yf','RV']}].map((v,id)=>({...v,id,ni:v.plan[0].length,nj:v.plan.length}));
+  {n:'Möwenholm',x:-2230,z:1860,art:'strand',plan:['Yf','RV']},
+  {n:'Kronhafen',x:-4420,z:250,art:'stadt',west:1,plan:['hkSDaH','PDzDSW','kDZDNk','aSyDkk','JCEPkI','hTOSFI']},
+  {n:'Sandbucht',x:-4680,z:900,art:'strand',west:1,plan:['VhNR','oYPo']},
+  {n:'Dürrbach',x:-5560,z:-235,art:'wueste',west:1,plan:['mwl','lTw']},
+  {n:'Silberstein',x:-6000,z:-180,art:'geist',west:1,plan:['vx','.v']},
+  {n:'Rebental',x:-4480,z:-1000,art:'wein',west:1,plan:['uR','Mt','qu']},
+  {n:'Klippenau',x:-4700,z:-1960,art:'hafen',west:1,plan:['fUi','.Rf']}].map((v,id)=>({...v,id,ni:v.plan[0].length,nj:v.plan.length}));
 export const vkx=(v,i)=>v.x+(i-v.ni/2)*P,vkz=(v,j)=>v.z+(j-v.nj/2)*P;                    // Kreuzung
 export const vmx=(v,i)=>vkx(v,i)+P/2,vmz=(v,j)=>vkz(v,j)+P/2;                              // Blockmitte
 export const zelle=(v,i,j)=>i>=0&&j>=0&&i<v.ni&&j<v.nj&&v.plan[j][i]!='.';
@@ -46,8 +60,8 @@ export const TORE={};                                           // Stadtkreuzung
 for(const j of[1,4,7])TORE[j]=kn(-CITY,(j-4)*P,{tor:j});
 for(const v of VORORTE){v.k={};const da=(i,j)=>[0,-1].some(a=>[0,-1].some(b=>zelle(v,i+a,j+b)));for(let j=0;j<=v.nj;j++)for(let i=0;i<=v.ni;i++)if(da(i,j))v.k[i+','+j]=kn(vkx(v,i),vkz(v,j),{ort:v.id});const K=v.K=(i,j)=>v.k[i+','+j];
   for(let j=0;j<=v.nj;j++)for(let i=0;i<=v.ni;i++){if(zelle(v,i,j)||zelle(v,i,j-1))ka(K(i,j),K(i+1,j),linie(K(i,j),K(i+1,j)),'ort');if(zelle(v,i,j)||zelle(v,i-1,j))ka(K(i,j),K(i,j+1),linie(K(i,j),K(i,j+1)),'ort')}}
-const[MA,LI,SE,FI,GR,WA,SO,AL,MO,NE,KI,NO,TA,IN]=VORORTE;
-const E0=kn(-440,-6),W0=kn(-2950,-290),R0=kn(-2060,-800),R1=kn(-2330,-1030),FL=kn(-1326,404),BU=kn(-2560,668),TK=kn(-400,-236),E5=kn(-462,-500),E6=kn(-1750,-1640),PA=kn(-2520,-1900),GI=kn(-2610,-2140),MB=kn(-2900,-1250),KS=kn(-3012,-1100),IB=kn(-2200,1120);
+const[MA,LI,SE,FI,GR,WA,SO,AL,MO,NE,KI,NO,TA,IN,KR,SU,DU,GS,RE,KL]=VORORTE;
+const E0=kn(-440,-6),W0=kn(-5325,-235),R0=kn(-2060,-800),R1=kn(-2330,-1030),FL=kn(-1326,404),BU=kn(-2560,668),TK=kn(-400,-236),E5=kn(-462,-500),E6=kn(-1750,-1640),PA=kn(-2520,-1900),GI=kn(-2610,-2140),MB=kn(-2900,-1250),KS=kn(-3012,-1100),IB=kn(-2200,1120);
 // ---------- Autobahnen mit Kreuzen ----------
 // Erst die Linie, dann Schnittstellen eintragen, zum Schluss in Kanten zerlegen
 function bau(nr,Q){const P=[Q[0],...linienzug(Q).flat()],S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
@@ -64,6 +78,7 @@ function hoehen(k,H){let l=0;k.h=k.p.map((p,i)=>{if(i)l+=Math.hypot(p[0]-k.p[i-1
 const anteil=(Q,punkt)=>{const p=[Q[0],...linienzug(Q).flat()];let l=0,b=0,d=1e9;p.forEach((q,i)=>{if(i)l+=Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]);const e=Math.hypot(q[0]-punkt[0],q[1]-punkt[1]);if(e<d){d=e;b=l}});return b/l};
 export const AUSF=[];                                           // Ausfahrten für die Beschilderung {knoten, dx, dz, ziel}
 const RAMPEN=[];
+let sbK;function KN_SB(){return sbK??=kn(-4200,744)}
 // Autobahndreieck: B beginnt 190 m neben A. Zwei Rampen rechts herum, eine Schleife und ein Bogen über die Brücke
 function dreieck(A,s0,seite,B,anfang,ziele){const F=rahmen(A,s0,seite),g=rahmen(A,s0,seite),q=A.auf(s0),gr=(-q.dz*seite[0]+q.dx*seite[1])>=0?1:-1;
   const c={a1:schnitt(A,s0-gr*200),a2:schnitt(A,s0+gr*200),f1:schnitt(A,s0+gr*118),f2:schnitt(A,s0-gr*262)};
@@ -77,15 +92,18 @@ function dreieck(A,s0,seite,B,anfang,ziele){const F=rahmen(A,s0,seite),g=rahmen(
 function anschluss(A,s0,seite,ziel){const F=rahmen(A,s0,seite),q=A.auf(s0),gr=(-q.dz*seite[0]+q.dx*seite[1])>=0?1:-1,W=165,T=118,P1=kn(...F(0,T),{as:1}),P2=kn(...F(0,-T),{as:1}),c={n1:schnitt(A,s0-gr*W),n2:schnitt(A,s0+gr*W)};
   RAMPEN.push(()=>{const br=[F(0,T),F(0,60),F(0,0),F(0,-60),F(0,-T)],k=ka(P1,P2,[br[0],...linienzug(br).flat()],'land',{bruecke:1});hoehen(k,[[0,0],[.40,HOCH],[.60,HOCH],[1,0]]);
     for(const e of[1,-1]){const X=e>0?P1:P2,v=e>0?c.n1:c.n2,b=e>0?c.n2:c.n1;rampe(v.id,X,[F(-e*W,e*8.6),F(-e*105,e*14),F(-e*64,e*38),F(-e*34,e*76),F(-e*7,e*(T-8))]);rampe(X,b.id,[F(e*7,e*(T-8)),F(e*34,e*76),F(e*64,e*38),F(e*105,e*14),F(e*W,e*8.6)]);const p=A.auf(v.s);AUSF.push({k:v.id,dx:p.dx*gr*e,dz:p.dz*gr*e,z:ziel})}});return{P1,P2,F}}
-const A99=bau('A 99',[at(E0),[-610,44],[-770,62],[-930,10],[-1090,-110],[-1330,-196],[-1580,-184],[-1764,-124],[-1930,-20],[-2090,40],[-2250,70],[-2420,30],[-2700,-100],at(W0)]);
+const A99=bau('A 99',[at(E0),[-610,44],[-770,62],[-930,10],[-1090,-110],[-1330,-196],[-1580,-184],[-1764,-124],[-1930,-20],[-2090,40],[-2250,70],[-2420,30],[-2700,-100],[-2840,-176],[-2970,-216],[-3110,-222],[-3260,-200],[-3440,-180],[-3700,-172],[-3980,-170],[-4180,-172],[-4400,-162],[-4580,-140],[-4760,-150],[-4960,-190],[-5150,-226],at(W0)]);
 const sJ1=A99.nah(-1372,-198),sJ3=A99.nah(-2235,70),SUED=[0,1],F1=rahmen(A99,sJ1,SUED),F3=rahmen(A99,sJ3,SUED);
 const N1=kn(...F1(0,190),{glatt:1}),N3=kn(...F3(0,190),{glatt:1});
 const A7=bau('A 7',[at(N1),F1(0,240),F1(0,300),[-1335,210],[-1210,330],[-1135,480],[-1230,680],[-1400,810],[-1600,893],[-1820,893],[-2050,850],[-2215,740],[-2268,580],[-2240,410],F3(0,250),at(N3)]);
 dreieck(A99,sJ1,SUED,A7,()=>N1,['a7']);dreieck(A99,sJ3,SUED,A7,()=>N3,['a7']);
-const ASL=anschluss(A99,A99.nah(-690,56),[0,-1],'Lindenau'),ASM=anschluss(A99,A99.nah(-1830,-88),[0,-1],'Marienthal'),ASF=anschluss(A7,A7.nah(-1138,560),[-1,-.4],'Flug'),ASS=anschluss(A7,A7.nah(-1900,882),[0,1],'Sonnenstrand'),ASA=anschluss(A7,A7.nah(-2222,728),[-1,0],'Altenburg');
+const ASL=anschluss(A99,A99.nah(-690,56),[0,-1],'Lindenau'),ASM=anschluss(A99,A99.nah(-1830,-88),[0,-1],'Marienthal'),ASF=anschluss(A7,A7.nah(-1138,560),[-1,-.4],'Flug'),ASS=anschluss(A7,A7.nah(-1900,882),[0,1],'Sonnenstrand'),ASA=anschluss(A7,A7.nah(-2222,728),[-1,0],'Altenburg'),ASX=anschluss(A99,A99.nah(-2790,-150),[0,-1],'Fischbach'),ASK=anschluss(A99,A99.nah(-4420,-160),[0,1],'Kronhafen'),ASR=anschluss(A99,A99.nah(-4930,-184),[0,-1],'Rebental');
 const A5=bau('A 5',[at(E5),[-530,-640],[-600,-760],[-645,-860],[-655,-1000],[-655,-1150],[-705,-1320],[-825,-1450],[-1000,-1505],[-1250,-1530],[-1500,-1600],[-1630,-1635],at(E6)]);
 const ASO=anschluss(A5,A5.nah(-645,-860),[1,0],'Möwitz'),ASN=anschluss(A5,A5.nah(-1020,-1506),[0,-1],'Neustadt');
 fertig(A99,E0,W0);fertig(A7,N1,N3);fertig(A5,E5,E6);for(const f of RAMPEN)f();
+// Höhen einer Brücke: Stützstellen [x-Wert, Höhe] entlang der Kante
+function brueckeH(k,H,o){Object.assign(k,{bruecke:1,see:1,hoch:1,...o});let l=0;const S=k.p.map((p,i)=>i?l+=Math.hypot(p[0]-k.p[i-1][0],p[1]-k.p[i-1][1]):0),T=H.map(([x,h])=>{let b=0,d=1e9;k.p.forEach((p,i)=>{const e=Math.abs(p[0]-x);if(e<d){d=e;b=i}});return[S[b]/l,h]});if(T[0][0]>T[T.length-1][0])T.reverse();hoehen(k,[[0,0],...T,[1,0]])}
+const NB=KA.find(k=>k.typ=='bahn'&&k.p.some(p=>Math.abs(p[0]+3700)<9));brueckeH(NB,[[-3035,0],[-3440,18],[-3990,18],[-4175,6.5],[-4205,4]],{name:'Westbrücke',pyl:[-3860,-3590]});
 export const OT={E0,W0,R0,R1,FL,BU,N1,N3,E5,E6,PA,GI,KS};
 // Landstraßen
 weg('land',[TORE[4],E0]);
@@ -98,7 +116,7 @@ weg('land',[SE.K(0,0),[-860,834],[-980,960],[-1140,1050],[-1300,1068],SO.K(3,1)]
 weg('land',[ASS.P1,[-1850,1030],[-1720,1064],SO.K(0,1)]);
 weg('land',[SO.K(1,2),[-1600,1146],[-1760,1120],[-1960,1112],IB,[-2460,1010],[-2700,860],[-2776,806],AL.K(1,4)]);
 weg('land',[AL.K(1,0),[-2776,420],[-2700,370],[-2580,430],[-2440,560],[-2390,680],ASA.P1]);
-weg('land',[W0,[-3010,-350],FI.K(3,2)]);
+weg('land',[ASX.P1,ASX.F(0,146),[-2712,-330],[-2772,-376],[-2880,-392],[-2985,-392],FI.K(3,2)]);
 weg('land',[AL.K(0,1),[-2930,540],[-3080,420],[-3140,180],[-3230,-60],[-3212,-230],FI.K(1,3)]);
 weg('land',[MA.K(0,2),[-2070,-510],[-2230,-560],[-2420,-560],[-2560,-680],[-2632,-770],GR.K(1,2)]);
 weg('land',[GR.K(0,1),[-2790,-896],[-2900,-780],[-2990,-650],[-3110,-600],FI.K(2,0)]);
@@ -128,8 +146,32 @@ weg('land',[MB,[-2850,-1120],[-2780,-1020],GR.K(0,0)]);
 weg('land',[MB,[-2945,-1190],KS],{privat:1});
 // Inselbrücke
 {const n0=KA.length;weg('land',[IB,[-2204,1200],[-2212,1300],[-2224,1500],[-2230,1640],IN.K(1,0)],{bruecke:1,see:1});const k=KA[n0];hoehen(k,[[0,0],[70/k.l,0],[200/k.l,HOCH+1],[380/k.l,HOCH+1],[520/k.l,0],[1,0]])}
+// ---------- Westland ----------
+weg('land',[AL.K(0,3),[-2960,704],[-3080,722],[-3240,734],[-3440,740],[-3700,742],[-3960,742],[-4100,740],KN_SB()]);brueckeH(KA[KA.length-1],[[-3130,0],[-3430,17],[-3930,17],[-4172,0]],{name:'Rote Brücke',pyl:[-3850,-3580]});
+weg('land',[KN_SB(),[-4282,690],[-4300,590],KR.K(5,6)]);weg('land',[KN_SB(),[-4310,800],[-4420,868],[-4490,892],SU.K(4,1)]);
+weg('land',[KR.K(2,6),[-4500,560],[-4560,650],[-4650,740],SU.K(2,0)]);
+weg('land',[ASK.P1,KR.K(3,0)]);weg('land',[KR.K(6,3),[-4170,250],kn(-4110,250)],{privat:1});
+const SZ=kn(-5000,110),FA=kn(-5150,486),FB=kn(-5420,478),WS=kn(-5850,880),KP=kn(-5380,1190),CN=kn(-5560,-500),CE=kn(-5130,-1836),D1=kn(-5590,-1440),D2=kn(-5790,-1462),QU=kn(-4800,-770),SB2=kn(-5178,-986),LT=kn(-5330,1330),LN=kn(-4246,-2060),VP=kn(-5966,-1560);
+Object.assign(OT,{KP,LT,LN,VP,D1,D2,SB2,CN});
+weg('land',[KR.K(0,3),[-4760,236],[-4880,176],SZ]);weg('land',[ASR.P2,[-4966,-10],SZ]);
+weg('land',[SZ,[-5040,260],[-5090,400],FA]);weg('land',[FA,[-5280,470],FB]);
+weg('land',[W0,DU.K(3,1)]);weg('land',[DU.K(2,2),[-5510,-40],[-5545,140],[-5500,330],FB]);
+weg('land',[FB,[-5540,540],[-5600,690],[-5720,810],WS]);
+weg('land',[DU.K(0,1),[-5760,-256],[-5850,-226],GS.K(2,1)]);weg('land',[GS.K(1,2),[-6040,20],[-6060,200],[-6030,380],[-6060,560],[-6000,760],WS]);
+weg('land',[WS,[-5720,1030],[-5550,1110],KP]);weg('land',[KP,[-5220,1168],[-5090,1050],[-4960,936],SU.K(0,1)]);weg('land',[KP,[-5360,1262],LT],{privat:1});
+weg('land',[ASR.P1,[-4920,-420],[-4860,-600],QU]);weg('land',[QU,[-4700,-880],[-4620,-920],RE.K(0,2)]);
+weg('land',[QU,[-4920,-850],[-5040,-960],SB2],{privat:1});
+weg('land',[RE.K(2,2),[-4300,-900],[-4190,-740],[-4160,-560],[-4230,-400],[-4360,-330],ASK.P2]);
+weg('land',[RE.K(1,0),[-4440,-1230],[-4370,-1420],[-4420,-1590],[-4540,-1720],[-4600,-1800],KL.K(2,2)]);
+weg('land',[KL.K(3,1),[-4500,-1980],[-4390,-2060],LN],{privat:1});weg('land',[KL.K(0,1),[-4920,-1940],[-5030,-1880],CE]);
+weg('land',[DU.K(1,0),[-5586,-400],CN]);
+berg([[CN,0],[-5470,-640,0],[-5510,-770,2],[-5640,-860,4],[-5690,-970,6],[-5620,-1090,10],[-5480,-1130,17],[-5380,-1200,25],[-5390,-1310,33],[-5500,-1390,40],[D1,42]]);
+{weg('land',[D1,[-5690,-1470],D2],{bruecke:1,damm:1});const k=KA[KA.length-1];k.h=k.p.map(()=>42.2)}
+berg([[D2,42],[-5890,-1500,43],[VP,46]]);
+berg([[VP,46],[-5970,-1680,46],[-5880,-1770,42],[-5740,-1810,34],[-5580,-1826,24],[-5420,-1850,12],[-5270,-1850,2],[CE,0]]);
 // Rennstrecke
 weg('renn',[R0,[-1935,-818],[-1846,-900],[-1868,-1010],[-1960,-1030],[-2010,-960],[-2090,-940],[-2130,-1030],[-2080,-1120],[-2180,-1160],[-2290,-1130],R1,[-2240,-960],[-2210,-890],[-2300,-850],[-2270,-780],[-2170,-776]],{rund:1,privat:1});
+for(const k of KA){const x=k.p[0][0],y=k.p[k.p.length-1][0];if(x<-3690||y<-3690)k.west=1}
 export const andere=(k,a)=>KA[k].a==a?KA[k].b:KA[k].a;
 // Übergang Autobahn – Landstraße
 export const ENDEN=KN.filter(q=>q.e.filter(e=>KA[e].typ=='bahn').length==1&&q.e.some(e=>KA[e].typ=='land'));
@@ -156,7 +198,10 @@ export function fahrbahn(x,z,y=.2){let best=0;const X=Math.floor(x/Z),Y=Math.flo
 export const aufStrasse=(x,z,mehr=0)=>{const s=strasse(x,z);return!!s&&s.d<BREIT[KA[s.k].typ]+.8+mehr};
 // befestigte Plätze (Landebahn, Raststätte, Fahrerlager)
 export const BASIS=[-3216,-1186,-3006,-986],PLATZ=[[-1730,352,-1330,392],[-1540,392,-1330,424],[-2140,-800,-1980,-760],BASIS];
-export const aufPlatz=(x,z,m=0)=>PLATZ.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m);
+// Westland: Wüstenflugplatz, Vorfeld, Solarpark, Autokino, Steinbruchsohle
+export const WPLATZ=[[-5480,540,-4960,584],[-5230,584,-5010,640],[-5176,494,-5124,540],[-4910,370,-4700,610],[-5760,-420,-5660,-340]];
+const PLATZA=[...PLATZ,...WPLATZ];
+export const aufPlatz=(x,z,m=0)=>PLATZA.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m);
 // nächste Kante, auch weit weg
 export function naechsteKante(x,z){const s=strasse(x,z);if(s)return s;let bd=1e9,b=null;for(const k of KA)for(let i=0;i<k.p.length;i+=2){const d=Math.hypot(k.p[i][0]-x,k.p[i][1]-z);if(d<bd){bd=d;b={d,k:k.id,i}}}return b}
 export function knotenBei(x,z){let bd=1e9,b=0;for(const k of KN){const d=Math.hypot(k.x-x,k.z-z);if(d<bd){bd=d;b=k.id}}return b}
@@ -185,5 +230,31 @@ export const BG={x0:-3260,z0:-2800,nx:122,nz:132,m:10};BG.x1=BG.x0+BG.nx*BG.m;BG
   const natur=(x,z)=>{let h=0;for(const[a,b,H,r]of gip){const d=((x-a)**2+(z-b)**2)/(r*r);h=Math.max(h,H*Math.exp(-d*1.15))+Math.min(h,H*Math.exp(-d*1.15))*.35}h+=(Math.abs(Math.sin(x*.021+z*.009))*9+Math.abs(Math.sin(z*.027-x*.012+1))*8+Math.sin(x*.06)*Math.sin(z*.055)*3)*Math.min(1,h/45);const e=Math.min(x-BG.x0,BG.x1-x,z-BG.z0,BG.z1-z)/150,k=(-kueste(x,z)-46)/110;return h*glatt(Math.min(e,k,1))};
   for(let j=0;j<=BG.nz;j++)for(let i=0;i<=BG.nx;i++){const x=BG.x0+i*BG.m,z=BG.z0+j*BG.m;let h=natur(x,z),sw=0,sh=0,dm=1e9;const X=Math.floor(x/Z),Y=Math.floor(z/Z);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const L=PZ.get((X+a)*1000+Y+b);if(L)for(const p of L){const d=Math.hypot(p[0]-x,p[1]-z);if(d<dm)dm=d;const w=1/(Math.max(.8,d-15)**3);sw+=w;sh+=w*p[2]}}
     if(sw){const t=glatt((dm-19)/44);h=h*t+Math.max(0,sh/sw)*(1-t)}const g=Math.hypot(x-KN[GI].x,z-KN[GI].z);if(g<74)h=h*glatt((g-34)/40)+163.7*(1-glatt((g-34)/40));BH[j*(BG.nx+1)+i]=h<.05?0:h}}
-export function bergH(x,z){const u=(x-BG.x0)/BG.m,v=(z-BG.z0)/BG.m;if(u<0||v<0||u>=BG.nx||v>=BG.nz)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=BG.nx+1,h0=BH[j*n+i],h1=BH[j*n+i+1],h2=BH[(j+1)*n+i+1],h3=BH[(j+1)*n+i];return a>b?h0+(h1-h0)*a+(h2-h1)*b:h0+(h2-h3)*a+(h3-h0)*b}
-export const inBerg=(x,z)=>x>BG.x0&&x<BG.x1&&z>BG.z0&&z<BG.z1;
+// ---------- Weitere Raster im Westland: Canyon mit Staudamm, Tafelberge, Meteoritenkrater ----------
+export const STAUSEE={x:-5690,z:-1610,rx:128,rz:104,y:39.4},BRUCH={x:-5200,z:-1010},KRATER={x:-5240,z:140,r:66};
+const glatt=t=>t<=0?0:t>=1?1:t*t*(3-2*t),STUFEN=[0,11,24,39,55,72,90];
+// Schichtstufen: flache Absätze, dazwischen steile Wände
+const stufig=h=>{let i=0;while(i<STUFEN.length-2&&h>STUFEN[i+1])i++;const a=STUFEN[i],b=STUFEN[i+1],t=(h-a)/(b-a);return a+(b-a)*(t<.55?t*.22:.121+glatt((t-.55)/.4)*.879)};
+const streckeD=(x,z,L)=>{let d=1e9;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],ux=b[0]-a[0],uz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*ux+(z-a[1])*uz)/(ux*ux+uz*uz)));d=Math.min(d,Math.hypot(a[0]+ux*t-x,a[1]+uz*t-z))}return d};
+export const TAL=[[-5690,-1474],[-5722,-1340],[-5770,-1200],[-5736,-1070],[-5690,-970]];
+const welle=(x,z)=>.5+.27*Math.sin(x*.0102+z*.0061+1)+.2*Math.sin(z*.0131-x*.0072+2.2)+.13*Math.sin(x*.023+z*.019)+.08*Math.sin(x*.047-z*.039);
+const canyon=(x,z)=>{const r=1-Math.abs(Math.sin(x*.0074+z*.0031+.6)+.55*Math.sin(z*.0107-x*.0028))*.9;let h=78*glatt(welle(x,z)*1.35-.12)*(1-.75*glatt(r*2.1-.9));const s=STAUSEE,e=Math.hypot((x-s.x)/s.rx,(z-s.z)/s.rz)*(1+.07*Math.sin(Math.atan2(x-s.x,z-s.z)*3+1));if(z<-1466+(x>-5600||x<-5780?70:0))h=Math.max(h,52*glatt((1.75-e)/.35));return h},
+  see=(x,z)=>{const s=STAUSEE;return Math.hypot((x-s.x)/s.rx,(z-s.z)/s.rz)*(1+.07*Math.sin(Math.atan2(x-s.x,z-s.z)*3+1))};
+const raster=(x0,z0,x1,z1,m,natur,o={})=>{const g={x0,z0,nx:Math.round((x1-x0)/m),nz:Math.round((z1-z0)/m),m,...o};g.x1=x1;g.z1=z1;g.h=new Float32Array((g.nx+1)*(g.nz+1));const PZ=new Map();for(const k of KA)if(k.typ!='ort'&&!k.damm)k.p.forEach((p,i)=>{if(p[0]<x0-70||p[0]>x1+70||p[1]<z0-70||p[1]>z1+70)return;const q=zk(p[0],p[1]);(PZ.get(q)||PZ.set(q,[]).get(q)).push([p[0],p[1],(k.h?.[i]??.2)-.5])});
+  for(let j=0;j<=g.nz;j++)for(let i=0;i<=g.nx;i++){const x=x0+i*m,z=z0+j*m,rand=glatt(Math.min(Math.min(x-x0,x1-x,z-z0,z1-z)/(o.rand||110),(-kueste(x,z)-30)/90,1));let h=natur(x,z)*rand,sw=0,sh=0,dm=1e9;const X=Math.floor(x/Z),Y=Math.floor(z/Z);for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const L=PZ.get((X+a)*1000+Y+b);if(L)for(const p of L){const d=Math.hypot(p[0]-x,p[1]-z);if(d<dm)dm=d;const w=1/(Math.max(.8,d-15)**3);sw+=w;sh+=w*p[2]}}
+    if(sw){const t=glatt((dm-18)/40);h=h*t+Math.max(0,sh/sw)*(1-t)}if(o.stufig)h+=(stufig(h)-h)*glatt((dm-20)/12);if(o.nach)h=o.nach(x,z,h,dm);g.h[j*(g.nx+1)+i]=h<.05?0:h}return g};
+export const CANYON=raster(-6190,-1960,-4990,-560,10,canyon,{stufig:1,nach(x,z,h,dm){const e=see(x,z),frei=glatt((dm-20)/14);
+  if(z<-1452){if(e<1.12)h=Math.min(h,h+(38.6-h)*frei*glatt((1.12-e)/.1));else if(e<1.5)h=Math.max(h,43.5)}
+  if(z>-1470){const d=streckeD(x,z,TAL);h=Math.min(h,Math.max(3.2,h+(3.2-h)*frei*glatt((74-d)/46)))}
+  // Steinbruch: Abbausohlen in den Tafelberg geschnitten
+  const b=Math.hypot(x-BRUCH.x,z-BRUCH.z);if(b<150){const s=b<44?1:b<60?13:b<76?25:b<92?37:47,off=x>BRUCH.x&&Math.abs(z-BRUCH.z-26)<30;if(b>44&&b<150&&!off&&dm>24)h=b<92?s:Math.max(h,47*glatt((150-b)/40));else if(b<=44)h=0}return h}});
+export const TAFEL=raster(-5985,20,-5585,640,10,(x,z)=>{let h=0;for(const[a,b,H,r]of[[-5760,120,62,78],[-5840,300,74,92],[-5700,430,48,60],[-5890,500,38,56],[-5880,130,26,40]]){const d=Math.hypot(x-a,(z-b)*.85)*(1+.12*Math.sin(Math.atan2(x-a,z-b)*4+a));h=Math.max(h,H*(d<r*.62?1:glatt((r-d)/(r*.3))*.8+.2*glatt((r*1.6-d)/(r*.98))))}return h},{rand:40});
+export const LOCHR=raster(-5370,10,-5110,270,10,(x,z)=>{const d=Math.hypot(x-KRATER.x,z-KRATER.z)/KRATER.r*(1+.05*Math.sin(Math.atan2(x-KRATER.x,z-KRATER.z)*5));return d<1?15*glatt((d-.42)/.55):15*glatt((1.85-d)/.85)},{rand:12});
+// Die Raster überschneiden sich nicht
+const kuppen=L=>(x,z)=>{let h=0;for(const[a,b,H,r]of L)h+=H*Math.exp(-(((x-a)**2+(z-b)**2)/(r*r))*1.4);return h+Math.min(1,h/6)*(Math.sin(x*.031+z*.017)+Math.sin(z*.043-x*.022))*1.1};
+export const HUEGEL=[raster(-4960,-1540,-4580,-1120,10,kuppen([[-4830,-1400,27,95],[-4690,-1260,21,80],[-4870,-1230,17,75],[-4680,-1440,15,70]]),{rand:70}),raster(-4380,-1240,-4030,-980,10,kuppen([[-4210,-1110,23,90],[-4300,-1160,12,60],[-4130,-1050,15,70]]),{rand:60}),raster(-4290,820,-4020,1140,10,kuppen([[-4170,980,26,90],[-4100,900,15,60],[-4230,1070,12,55]]),{rand:60})];
+export const RASTER=[BG,CANYON,TAFEL,LOCHR,...HUEGEL];
+const inR=(g,x,z)=>x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1;
+export function rasterH(g,x,z){const u=(x-g.x0)/g.m,v=(z-g.z0)/g.m;if(u<0||v<0||u>=g.nx||v>=g.nz)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=g.nx+1,H=g.h,h0=H[j*n+i],h1=H[j*n+i+1],h2=H[(j+1)*n+i+1],h3=H[(j+1)*n+i];return a>b?h0+(h1-h0)*a+(h2-h1)*b:h0+(h2-h3)*a+(h3-h0)*b}
+export const bergH=(x,z)=>{if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<RASTER.length;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
+export const inBerg=(x,z)=>RASTER.some(g=>inR(g,x,z));

@@ -19,6 +19,7 @@ import './dorf.js';
 import {bahnSchritt,bahnZeichne} from './bahn.js';
 import {fortSchritt} from './gebiet.js';
 import './umland.js';
+import './westland.js';
 import {busSchritt,busZeichne} from './bus.js';
 import {SPERREN} from './taktik.js';
 import {kennzeichen} from './fahndung.js';

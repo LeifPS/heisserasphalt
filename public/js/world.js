@@ -140,16 +140,16 @@ export function bauStadt(E){
   for(let i=0;i<10;i++){const z0=ZN+(2*A+NORD)*i/10,z1=ZN+(2*A+NORD)*(i+1)/10;fl(-A-42,z0,-A-4,z1,.15,'#6f9a4a',M.GRAS);fl(A+4,z0,A+42,z1,.15,'#6f9a4a',M.GRAS)}
   fl(-A-42,A+4,A+42,A+42,.15,'#6f9a4a',M.GRAS);fl(-A-42,ZN-42,A+42,ZN,.15,'#6f9a4a',M.GRAS);fl(-A-4,ZN,A+4,-A-4,.15,'#6f9a4a',M.GRAS);
   band(42,.15,76,-1.55,'#dcc896',M.GRAS);E.mesh(u,{stat:1,noShadow:1});E.land=[A,A+NORD];
-  const w=new MB(),Q=7000;w.poly([[-Q,-.75,-Q],[Q,-.75,-Q],[Q,-.75,Q],[-Q,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1});
-  const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,mx=-1650+Math.sin(a)*d*3150,mz=-430+Math.cos(a)*d*3400;be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
+  const w=new MB(),Q=7000;w.poly([[-Q-3200,-.75,-Q],[Q-3200,-.75,-Q],[Q-3200,-.75,Q],[-Q-3200,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1});
+  const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,q=(()=>{let f=1;for(;;f+=.03){const x=-3000+Math.sin(a)*d*3700*f,z=-430+Math.cos(a)*d*3000*f;if(aussen(x,z)>R+170||f>1.7)return[x,z]}})(),mx=q[0],mz=q[1];be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
   // Blöcke
   const block=W.block=(t,bx,bz,seed)=>{const mb=new MB(),n0=W.park.length,alt={...W.orte},r=rng(seed),h=HB,c=1.2;const O=(a,y)=>[[-a+c,y,-a],[a-c,y,-a],[a,y,-a+c],[a,y,a-c],[a-c,y,a],[-a+c,y,a],[-a,y,a-c],[-a,y,-a+c]];
     const ring=(A,B,c,m)=>{for(let n=0;n<8;n++)mb.poly([A[n],A[(n+1)%8],B[(n+1)%8],B[n]],c,m)},q0=y=>[[-25,y,-25],[25,y,-25],[25,y,-25],[25,y,25],[25,y,25],[-25,y,25],[-25,y,25],[-25,y,-25]];ring(O(h,G0),O(h-.35,G0),'#bdbab1',0);ring(O(h-.35,G0),q0(G0),'#918e87',M.ASPHALT);if('DHWC'.includes(t))mb.poly([[-25,G0,-25],[25,G0,-25],[25,G0,25],[-25,G0,25]],'#8f8c85',M.ASPHALT);const a=O(h,0),q=O(h,G0);for(let n=0;n<8;n++)mb.poly([a[n],a[(n+1)%8],q[(n+1)%8],q[n]],'#bdbab1');if('RVS'.includes(t))mb.poly([[-25,G0+.008,-25],[25,G0+.008,-25],[25,G0+.008,25],[-25,G0+.008,25]],t=='S'?'#9a958a':'#6f9f4c',t=='S'?M.ASPHALT:M.GRAS);
     const k=new Bau(mb,bx,bz,r);BLOCK[t](k);
     // Gehweg-Ausstattung
-    for(let s=0;s<4;s++)k.at(0,0,s,()=>{for(const x of[-18,6])k.prop('laterne',x,28,-Math.PI/2);const v=r();if('SDKWZXENC4HMea'.includes(t)){k.prop('muell',-9,27.4);if(v<.5)k.prop('hydrant',12,28);if(v>.7)k.prop('briefkasten',-4,27.6,Math.PI);if(v<.25)k.prop('telefon',21,27,0);else if(v<.4)k.prop('automat',16,26.2,0);}else if(v<.5)k.prop('hydrant',-24,28);
-      if(!'IGLUW13QYJ25gbcoM'.includes(t))for(const x of[-12,0,16])if(r()<.55)k.baum(x+.01,27.6,'RV'.includes(t)?0:2);
-      for(const x of[-17,-10.5,-4,2.5,9,15.5])if(r()<('DZC'.includes(t)?.18:'gcbo'.includes(t)?.08:.36)){const[a,b]=k.w(x,HB+1.15);W.park.push({x:a,z:b,h:k.t[2]*Math.PI/2-Math.PI/2})}});
+    for(let s=0;s<4;s++)k.at(0,0,s,()=>{if(!'vx'.includes(t))for(const x of[-18,6])k.prop('laterne',x,28,-Math.PI/2);const v=r();if('SDKWZXENC4HMea'.includes(t)){k.prop('muell',-9,27.4);if(v<.5)k.prop('hydrant',12,28);if(v>.7)k.prop('briefkasten',-4,27.6,Math.PI);if(v<.25)k.prop('telefon',21,27,0);else if(v<.4)k.prop('automat',16,26.2,0);}else if(v<.5)k.prop('hydrant',-24,28);
+      if(!'IGLUW13QYJ25gbcoMvxlwm'.includes(t))for(const x of[-12,0,16])if(r()<.55)k.baum(x+.01,27.6,'RV'.includes(t)?0:2);
+      for(const x of[-17,-10.5,-4,2.5,9,15.5])if(r()<('DZC'.includes(t)?.18:'gcbovx'.includes(t)?.08:.36)){const[a,b]=k.w(x,HB+1.15);W.park.push({x:a,z:b,h:k.t[2]*Math.PI/2-Math.PI/2})}});
     const m=mb.data();m.vb&&(()=>{const f=new Float32Array(m.vb);for(let n=0;n<f.length;n+=7){f[n]+=bx;f[n+2]+=bz}})();E.mesh(m,{stat:1});for(let q=n0;q<W.park.length;q++)W.park[q].zo=t;if(bx<-RA){for(const n in W.orte)if(W.orte[n]!=alt[n])(W.neben[n]=W.neben[n]||[]).push(W.orte[n]);W.orte=alt}};
   PLAN.forEach((z,j)=>[...z].forEach((t,i)=>block(t,mitte(i),mitte(j),i*97+j*31+5)));
   // Ampeln und Straßenschilder

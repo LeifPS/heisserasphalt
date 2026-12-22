@@ -247,4 +247,9 @@ export const BAEUME=[
   (b,r)=>{b.cyl(0,.9,0,.17,.12,1.8,'#5a4030',0,7);for(let i=0;i<4;i++)b.cyl(0,1.9+i*.95,0,1.45-i*.3,.12,1.5,i&1?'#2f6a48':'#28603f',M.LAUB,8)},
   (b,r)=>{b.cyl(0,1.6,0,.15,.1,3.2,'#d9d5c8',0,7);b.ball(0,4.3,0,1.05,1.9,1.05,BL[3],M.LAUB,8,{jit:.25,rnd:r});b.ball(.2,3,.2,.8,.8,.8,BL[1],M.LAUB,7,{jit:.25,rnd:r})},
   (b,r)=>{for(let i=0;i<7;i++)b.at(Math.sin(i*.18)*.25*i*.3,.4+i*.72,0,0,()=>b.cyl(0,0,0,.17-.01*i,.14-.01*i,.76,i&1?'#8a6a48':'#7a5c3c',0,8));for(let i=0;i<8;i++)b.at(.62,5.2,0,i*.785,()=>{b.box(0,.12,.85,.42,.05,1.3,'#4c9a4a',M.LAUB,{rx:.15,top:.8});b.box(0,-.28,1.95,.32,.05,1.2,'#3f8a42',M.LAUB,{rx:.65,top:.7})})},
-  (b,r)=>{b.ball(0,.5,0,.8,.6,.7,BL[2],M.LAUB,8,{jit:.3,rnd:r})}];
+  (b,r)=>{b.ball(0,.5,0,.8,.6,.7,BL[2],M.LAUB,8,{jit:.3,rnd:r})},
+  // Westland: Kaktus, Dornbusch, Zypresse, Olivenbaum
+  (b,r)=>{const c='#5f7f45',n=r()<.5;b.cyl(0,1.9,0,.3,.26,3.8,c,M.LAUB,8).ball(0,3.8,0,.26,.24,.26,c,M.LAUB,8);for(const s of n?[1,-1]:[1]){const y=1.3+r()*.8,h=1.1+r()*.8;b.cyl(s*.55,y,0,.17,.17,.75,c,M.LAUB,7,'x').cyl(s*.9,y+h/2,0,.19,.16,h+.2,'#6a8c4c',M.LAUB,7).ball(s*.9,y+h+.1,0,.16,.16,.16,'#6a8c4c',M.LAUB,6)}},
+  (b,r)=>{for(let i=0;i<9;i++){const w=i*2.4,q=.5+r()*.5;b.poly([[Math.sin(w)*.1,0,Math.cos(w)*.1],[Math.sin(w+.5)*q,.5+r()*.5,Math.cos(w+.5)*q],[Math.sin(w-.4)*q,.35+r()*.4,Math.cos(w-.4)*q]],i&1?'#8f8a52':'#a59a5e',M.LAUB)}},
+  (b,r)=>{b.cyl(0,.5,0,.16,.14,1,'#6a4a30',0,6).cyl(0,2.4,0,.5,.72,3,'#3f6238',M.LAUB,8).cyl(0,5.7,0,.72,.04,3.8,'#385a33',M.LAUB,8)},
+  (b,r)=>{b.cyl(.1,.8,0,.24,.13,1.7,'#7a6a52',0,6);b.ball(0,2.4,0,1.5,.95,1.4,'#7f8f5c',M.LAUB,8,{jit:.3,rnd:r});b.ball(.8,2.1,.3,.9,.7,.9,'#8d9b68',M.LAUB,7,{jit:.3,rnd:r})}];
