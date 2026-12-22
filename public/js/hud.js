@@ -1,4 +1,5 @@
 // Anzeige: Geld, Sterne, Waffe, Minikarte, Meldungen, Laden, Stadtplan
+import {SUCHKREIS} from './polizei.js';
 import {G,hyp,cl,wd} from './state.js';
 import {MB} from './engine.js';
 import {WAFFEN,WFOLGE,WMODELL,CARS} from './models.js';
@@ -43,7 +44,7 @@ export function macheHud(){const K=karte(1536),mini=$('mini'),mg=mini.getContext
       const a=G.ang,h=$('hin');h.hidden=!a||!!G.menu;if(a){if(h.children[1].textContent!=a.t)h.children[1].textContent=a.t;h.className=a.rot?'r':'';h.children[2].style.width=a.halt&&G.haltT?cl(G.haltT/a.halt,0,1)*100+'%':'0'}
       namen();mT-=dt;if(mT<0){mT=.045;miniMal();if(G.menu=='karte')H.karteMal()}}};
   function weg(){const z=G.ziel||G.marke,m=G.me;if(!z)return null;const L=[[m.x,m.z]],q=v=>cl(Math.round((v+N*P/2)/P),0,N);let i=q(m.x),j=q(m.z);const a=q(z.x),b=q(z.z);if(hyp(m.x-z.x,m.z-z.z)>50){for(let k=0;k<20;k++){L.push([knoten(i),knoten(j)]);if(i==a&&j==b)break;if(Math.abs(a-i)>Math.abs(b-j))i+=Math.sign(a-i);else j+=Math.sign(b-j)}}L.push([z.x,z.z]);return L}
-  function zeichen(g,s,rot){const m=G.me,L=weg();if(L){g.strokeStyle='#ff4fc3';g.lineWidth=5*s;g.lineJoin='round';g.globalAlpha=.85;g.beginPath();L.forEach(p=>g.lineTo(...p));g.stroke();g.globalAlpha=1}
+  function zeichen(g,s,rot){const m=G.me,L=weg();if(G.sterne&&!G.gesehen&&G.unge>1.2&&G.letzte){g.fillStyle='rgba(255,81,54,.22)';g.strokeStyle='#ff5136';g.lineWidth=2.5*s;g.beginPath();g.arc(G.letzte.x,G.letzte.z,SUCHKREIS[G.sterne],0,7);g.fill();g.stroke()}if(L){g.strokeStyle='#ff4fc3';g.lineWidth=5*s;g.lineJoin='round';g.globalAlpha=.85;g.beginPath();L.forEach(p=>g.lineTo(...p));g.stroke();g.globalAlpha=1}
     const pu=(x,z,c,t,r=9)=>{if(rot!=null&&G.miniR){const d=hyp(x-m.x,z-m.z);if(d>G.miniR){x=m.x+(x-m.x)/d*G.miniR;z=m.z+(z-m.z)/d*G.miniR}}g.save();g.translate(x,z);g.rotate(-rot);g.scale(s,s);g.fillStyle='#0b2a30';g.beginPath();g.arc(0,0,r+2.5,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,7);g.fill();if(t){g.fillStyle='#10262b';g.font='900 13px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,1)}g.restore()};
     const O=W.orte;pu(O.laden.x,O.laden.z,'#ff7a5a','W');pu(O.garage.x,O.garage.z,'#b9c4c8','G');pu(O.klinik.x,O.klinik.z,'#ff8a8a','+');pu(O.tresor.x,O.tresor.z,'#ffd24a','$');pu(O.lack.x,O.lack.z,'#8be05a','L');pu(O.autohaus.x,O.autohaus.z,'#7ab8ff','A');pu(O.kleidung.x,O.kleidung.z,'#ff9ad0','M');for(const k in GESCH){const o=O[k];if(o&&(!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR))pu(o.x,o.z,G.me.stat.besitz?.includes(k)?'#7ed957':'#9aa7ab','€',7)}if(!G.job)for(const k in JOBS){const o=O[JOBS[k].o];if(!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR*2.2)pu(o.x,o.z,JOBS[k].f,JOBS[k].z)}
     for(const c of G.cars.values())if(c.ai?.pol==1&&!c.wreck||!c.own&&c.siren)pu(c.x,c.z,(G.t*3|0)&1?'#4a8cff':'#ff4a4a','',c.kind=='heli'||c.kind=='panzer'?8:5);for(const p of G.peds.values())if((p.typ=='cop'||p.typ=='swat')&&!p.tot)pu(p.x,p.z,'#4a8cff','',3);
