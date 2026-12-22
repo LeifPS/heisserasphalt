@@ -1,16 +1,12 @@
 // Anzeige: Geld, Sterne, Waffe, Minikarte, Meldungen, Laden, Stadtplan
-import {SUCHKREIS} from './polizei.js';
 import {kennzeichen,passt} from './fahndung.js';
-import {SPERREN} from './taktik.js';
-import {G,hyp,cl,wd} from './state.js';
+import {G,hyp,cl} from './state.js';
 import {MB} from './engine.js';
 import {WAFFEN,WFOLGE,WMODELL,CARS} from './models.js';
-import {W,N,P,knoten,karte} from './world.js';
-import {karteGross} from './umland.js';
-import {KN,KA,WEITER,zst,zEnde,kosten,naechster,vonKnoten,TORE,naechsteKante,draussen} from './land.js';
-import {JOBS,LADEN} from './jobs.js';
+import {macheKarte,weite} from './karte.js';
+import {LADEN} from './jobs.js';
 import {vF} from './physik.js';
-import {GESCH} from './inhalt.js';import {SPEC,KOEPFE} from './models.js';
+import {SPEC,KOEPFE} from './models.js';
 import {waffeJetzt} from './spieler.js';
 const $=i=>document.getElementById(i),icons={};
 // Seitenansicht eines Waffenmodells als Bild
@@ -19,7 +15,7 @@ export function bild(cv,w){const g=cv.getContext('2d');g.clearRect(0,0,cv.width,
 // Seitenansicht eines Autos, Figur als kleine Zeichnung
 export function autoBild(cv,k,farbe){const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);const m=SPEC[k](),T=[],R=parseInt(farbe.slice(1,3),16)/255,Gr=parseInt(farbe.slice(3,5),16)/255,B=parseInt(farbe.slice(5,7),16)/255,s=Math.min((cv.width-10)/m.L,(cv.height-8)/(m.H+.15)),ox=cv.width/2,oy=cv.height-5;const nimm=(mb,p,ly=0)=>{if(!mb)return;const d=mb.vb?mb:mb.data(),f=new Float32Array(d.vb),u=new Uint8Array(d.vb),n=new Int8Array(d.vb);for(let i=0;i<d.ib.length;i+=3){const a=[d.ib[i],d.ib[i+1],d.ib[i+2]],x=(f[a[0]*7]+f[a[1]*7]+f[a[2]*7])/3+p[0];if(x<0)continue;const o=a[0]*28,q=u[o+19],l=.62+.3*Math.abs(n[o+12]/127)+.35*Math.max(0,n[o+13]/127);let c=[u[o+16],u[o+17],u[o+18]];if(q==2)c=[c[0]*R,c[1]*Gr,c[2]*B];if(q==6)c=[70,95,110];T.push([x+ly,a.map(v=>[ox-(f[v*7+2]+p[2])*s,oy-(f[v*7+1]+p[1])*s]),`rgb(${c.map(v=>Math.min(255,(v+14)*l)|0)})`])}};nimm(m.body,[0,0,0]);nimm(m.glass,[0,0,0],-.02);for(const d of m.doors||[])if(d.s>0){nimm(d.m,d.p);nimm(d.g,d.p,-.02)}(m.wheels||[]).forEach((w,i)=>{if(w[0]>=0)nimm(m.wheel4?m.wheel4[i]:m.wheel,w,.05)});if(m.rotor)nimm(m.rotor.m,m.rotor.p,3);T.sort((a,b)=>a[0]-b[0]);for(const[,p,c]of T){g.fillStyle=g.strokeStyle=c;g.beginPath();p.forEach(q=>g.lineTo(...q));g.closePath();g.fill();g.stroke()}}
 function figurBild(cv,k){const g=cv.getContext('2d'),s=cv.height/110,x=cv.width/2,R=(a,b,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x+a*s,b*s,w*s,h*s,3*s);g.fill()};g.clearRect(0,0,cv.width,cv.height);R(-11,66,10,42,k.rumpf==6?k.haut:k.unten);R(1,66,10,42,k.rumpf==6?k.haut:k.unten);if(k.rumpf==6){g.fillStyle=k.oben;g.beginPath();g.moveTo(x-13*s,60*s);g.lineTo(x+13*s,60*s);g.lineTo(x+20*s,90*s);g.lineTo(x-20*s,90*s);g.fill()}const ar=k.rumpf==0||k.rumpf==6?k.haut:k.oben;R(-24,34,9,34,ar);R(15,34,9,34,ar);R(-15,33,30,36,k.oben);if(k.rumpf==1)R(-2,33,4,36,'#e8e8e8');if(k.rumpf==2){R(-5,33,10,18,'#f2f2f2');R(-1.5,34,3,16,'#a02430')}if(k.rumpf==3){R(-9,54,18,10,'#0002');R(-9,30,18,6,'#0003')}const[h,a]=KOEPFE[k.kopf];if(a==2)R(-12,6,24,32,h);R(-9,8,18,23,k.haut);R(-10,4,20,8,h);if(a==4){g.fillStyle=h;g.beginPath();g.arc(x,3*s,5*s,0,7);g.fill()}if(a==3)R(-10,9,28,4,h);R(-5.5,17,3,4,'#222');R(2.5,17,3,4,'#222')}
-export function macheHud(){const K=karte(1536),GK=karteGross(),AN={x:GK.ox,z:GK.oz,h:GK.S},mini=$('mini'),mg=mini.getContext('2d');let hb0='',mT=0,geldA=0,melT=0,lw=null,ls='',lk='',lst='',ende='';
+export function macheHud(){const KT=macheKarte();let hb0='',geldA=0,melT=0,lw=null,ls='',lk='',lst='',ende='';
   $('sterne').innerHTML='<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>'.repeat(5);const st=[...$('sterne').children].reverse();
   const H={
     funk(t){const e=$('funk');e.lastChild.textContent=t;e.classList.add('an');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('an'),5200)},
@@ -34,9 +30,9 @@ export function macheHud(){const K=karte(1536),GK=karteGross(),AN={x:GK.ox,z:GK.
     laden(){H.menue('Waffen Krause','„Bar auf die Hand, keine Fragen.“',LADEN)},
     menue(t,u,l){G.menu='laden';H.liste2=l;document.exitPointerLock?.();$('laden').hidden=false;$('lt').textContent=t;$('lu').textContent=u;H.regal()},
     regal(){const w=$('wa');w.textContent='';$('lg').textContent=G.me.geld+' $';for(const a of H.liste2()){const b=document.createElement('button'),c=document.createElement('canvas');c.width=320;c.height=110;a.mal?a.mal(c):a.car?autoBild(c,a.car,CARS[a.car].f[0]):a.ped?figurBild(c,a.ped):bild(c,a.w||a.id);const n=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');n.textContent=a.n;s.textContent=a.i;e.textContent=a.gratis||(a.mun?'Munition ':'')+a.p+' $';b.append(c,n,s,e);b.id='kauf-'+a.id;b.disabled=a.aus||G.me.geld<a.p;if(G.me.geld<a.p)b.className='zt';b.onclick=()=>{if(G.me.geld<a.p)return;G.me.geld-=a.p;G.ton?.kasse();H.geld(-a.p);a.f();if(G.menu)H.regal();else document.getElementById('welt').click()};w.append(b)}},
-    karteAuf(){G.menu='karte';const d=draussen(G.me.x,G.me.z);AN.h=d?900:473;AN.x=d?cl(G.me.x,GK.ox-GK.S+900,GK.ox+GK.S-900):0;AN.z=d?cl(G.me.z,GK.oz-GK.S+900,GK.oz+GK.S-900):-100;document.exitPointerLock?.();$('karte').hidden=false;H.karteMal()},
+    karteAuf(){KT.auf()},
     zu(){$('laden').hidden=$('karte').hidden=true;G.menu=null},
-    karteMal(){const c=$('gk'),g=c.getContext('2d'),f=c.width/(2*AN.h),q=c.width/2;g.fillStyle='#2a6f8a';g.fillRect(0,0,c.width,c.height);g.save();g.translate(q,q);g.scale(f,f);g.translate(-AN.x,-AN.z);grund(g);zeichen(g,1/f*1.5,0);g.restore()},
+    karteMal(){KT.mal()},karte:KT,
     update(dt){const m=G.me;if(!m)return;
       geldA+=(m.geld-geldA)*Math.min(1,dt*9);const g=Math.abs(m.geld-geldA)<1?m.geld:Math.round(geldA);if($('geld').textContent!=g+' $')$('geld').textContent=g+' $';
       const s=G.sterne+'|'+(G.sterne&&!G.gesehen&&G.unge>1.2);if(s!=ls){ls=s;[...$('sterne').children].forEach((e,i)=>e.classList.toggle('an',5-i<=G.sterne));$('sterne').classList.toggle('weg',s.endsWith('true'))}
@@ -47,30 +43,9 @@ export function macheHud(){const K=karte(1536),GK=karteGross(),AN={x:GK.ox,z:GK.
       $('fk').hidden=!!(c&&(G.cam.mode==2&&WAFFEN[w].nah||WAFFEN[w].nah&&c.kind!='panzer'))||m.tot||m.steigt;$('fk').classList.toggle('z',!!G.zielt);$('zf').hidden=!(G.zielt&&WAFFEN[m.waffe].zoom);
       if(G.t>melT)$('mel').classList.remove('an');$('fest').hidden=!(G.fest>.15&&!m.tot);$('fest').lastElementChild.firstChild.style.width=cl(G.fest/1.9,0,1)*100+'%';
       const a=G.ang,h=$('hin');h.hidden=!a||!!G.menu;if(a){{const t=a.f2?a.t+'   ·   F: Bus rauben':a.t;if(h.children[1].textContent!=t)h.children[1].textContent=t}h.className=a.rot?'r':'';h.children[2].style.width=a.halt&&G.haltT?cl(G.haltT/a.halt,0,1)*100+'%':'0'}
-      namen();mT-=dt;if(mT<0){mT=.045;miniMal();if(G.menu=='karte')H.karteMal()}}};
-  // Weg über das Umland: beste Kombination aus Einstieg, Straßennetz und Ausstieg
-  // Start: Kante in beide Richtungen (Autobahn nur in Fahrtrichtung) oder Stadttore. Ziel: Kante oder Stadttore
-  const strecke=(k,i,j)=>i<=j?KA[k].p.slice(i,j+1):KA[k].p.slice(j,i+1).reverse();
-  function weg(){const z=G.ziel||G.marke,m=G.me;if(!z)return null;if(!draussen(m.x,m.z)&&!draussen(z.x,z.z))return stadtPfad(m,z);const A=[],B=[];
-    if(draussen(m.x,m.z)){const s=naechsteKante(m.x,m.z),k=KA[s.k],n=k.p.length-1,p=k.p[Math.max(0,s.i-1)],q=k.p[Math.min(n,s.i+1)],c=m.car,h=c?Math.sin(c.h)*(q[0]-p[0])+Math.cos(c.h)*(q[1]-p[1]):0;for(const r of[1,-1]){if(k.ein&&r<0||c&&k.typ=='bahn'&&h*r<0)continue;A.push({s:zst(k.id,r),c:k.l/k.v*10*(r>0?1-s.i/n:s.i/n),p:strecke(k.id,s.i,r>0?n:0),k:s})}}
-    else for(const t in TORE)for(const e of KN[TORE[t]].e){const k=KA[e],r=k.a==TORE[t]?1:-1,T=KN[TORE[t]];A.push({s:zst(e,r),c:(Math.abs(m.x-T.x)+Math.abs(m.z-T.z))/1.2+k.l/k.v*10,p:[...stadtPfad(m,T),...strecke(e,r>0?0:k.p.length-1,r>0?k.p.length-1:0)]})}
-    if(draussen(z.x,z.z)){const s=naechsteKante(z.x,z.z),k=KA[s.k],n=k.p.length-1,c=k.l/k.v*10;for(const a of A)if(a.s>>1==s.k){const vor=a.s&1?-1:1,von=a.k?a.k.i:vor>0?0:n;if((s.i-von)*vor>=0)return[...(a.k?[[m.x,m.z]]:a.p.slice(0,-(n+1))),...strecke(s.k,von,s.i),[z.x,z.z]]}B.push({n:k.a,c:c*s.i/n,p:strecke(s.k,0,s.i)});if(!k.ein)B.push({n:k.b,c:c*(1-s.i/n),p:strecke(s.k,n,s.i)})}
-    else for(const t in TORE){const T=KN[TORE[t]];B.push({n:T.id,c:(Math.abs(z.x-T.x)+Math.abs(z.z-T.z))/1.2,p:stadtPfad(T,z)})}
-    let best=1e9,R=null;for(const a of A)for(const b of B){const c=a.c+b.c+kosten(a.s,b.n);if(c<best){best=c;R=[a,b]}}if(!R)return null;const[a,b]=R,L=[[m.x,m.z],...a.p];let s=a.s,i=0;while(zEnde(s)!=b.n&&i++<90){s=naechster(s,b.n);if(s<0)break;const k=KA[s>>1];L.push(...(s&1?[...k.p].reverse():k.p))}L.push(...b.p,[z.x,z.z]);return L}
-  function stadtPfad(m,z){const L=[[m.x,m.z]],q=v=>cl(Math.round((v+N*P/2)/P),0,N);let i=q(m.x),j=q(m.z);const a=q(z.x),b=q(z.z);if(hyp(m.x-z.x,m.z-z.z)>50){for(let k=0;k<20;k++){L.push([knoten(i),knoten(j)]);if(i==a&&j==b)break;if(Math.abs(a-i)>Math.abs(b-j))i+=Math.sign(a-i);else j+=Math.sign(b-j)}}L.push([z.x,z.z]);return L}
-  function zeichen(g,s,rot){const m=G.me,L=weg();if(G.sterne&&!G.gesehen&&G.unge>1.2&&G.letzte){g.fillStyle='rgba(255,81,54,.22)';g.strokeStyle='#ff5136';g.lineWidth=2.5*s;g.beginPath();g.arc(G.letzte.x,G.letzte.z,SUCHKREIS[G.sterne],0,7);g.fill();g.stroke()}if(L){g.strokeStyle='#ff4fc3';g.lineWidth=5*s;g.lineJoin='round';g.globalAlpha=.85;g.beginPath();L.forEach(p=>g.lineTo(...p));g.stroke();g.globalAlpha=1}
-    const pu=(x,z,c,t,r=9)=>{if(rot!=null&&G.miniR){const d=hyp(x-m.x,z-m.z);if(d>G.miniR){x=m.x+(x-m.x)/d*G.miniR;z=m.z+(z-m.z)/d*G.miniR}}g.save();g.translate(x,z);g.rotate(-rot);g.scale(s,s);g.fillStyle='#0b2a30';g.beginPath();g.arc(0,0,r+2.5,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,7);g.fill();if(t){g.fillStyle='#10262b';g.font='900 13px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,1)}g.restore()};
-    const O=W.orte;const nahe=o=>!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR*2.2;for(const[n,f,t]of[['laden','#ff7a5a','W'],['garage','#b9c4c8','G'],['klinik','#ff8a8a','+'],['lack','#8be05a','L'],['kleidung','#ff9ad0','M']])for(const o of W.alle[n])if(!G.miniR||o==O[n])pu(o.x,o.z,f,t);for(const o of W.kassen)if(nahe(o))pu(o.x,o.z,'#e8d8a0','',5);pu(O.tresor.x,O.tresor.z,'#ffd24a','$');if(!G.job)pu(O.plan.x,O.plan.z,'#ff8a3a','Ü');pu(O.autohaus.x,O.autohaus.z,'#7ab8ff','A');for(const k in GESCH){const o=O[k];if(o&&(!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR))pu(o.x,o.z,G.me.stat.besitz?.includes(k)?'#7ed957':'#9aa7ab','€',7)}if(!G.job)for(const k in JOBS){const o=O[JOBS[k].o];if(!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR*2.2)pu(o.x,o.z,JOBS[k].f,JOBS[k].z)}
-    for(const c of G.cars.values())if(c.ai?.pol==1&&!c.wreck||!c.own&&c.siren)pu(c.x,c.z,(G.t*3|0)&1?'#4a8cff':'#ff4a4a','',c.kind=='heli'||c.kind=='panzer'?8:5);for(const q of SPERREN)if(!q.weg)pu(q.x,q.z,'#ff5136','!',8);for(const p of G.peds.values())if((p.typ=='cop'||p.typ=='swat')&&!p.tot)pu(p.x,p.z,'#4a8cff','',3);
-    for(const q of G.spieler.values())pu(q.x,q.z,q.farbe,'',6);const z=G.ziel||G.marke;if(z)pu(z.x,z.z,'#ff4fc3','',7);
-    g.save();g.translate(m.x,m.z);g.rotate(Math.atan2(Math.sin(m.h),-Math.cos(m.h)));g.scale(s,s);g.fillStyle='#fff1d6';g.strokeStyle='#0b2a30';g.lineWidth=3;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.stroke();g.fill();g.restore()}
+      namen();KT.schritt(dt)}};
   // Steckbrief unter den Sternen: was die Polizei über dich weiß und was davon noch stimmt
   function steckbrief(){const S=G.steck,e=$('steck');if(!G.sterne||!S.kleid&&!S.auto&&!S.waffe){if(lst){lst='';e.classList.remove('an')}return}const Z=[];if(S.kleid)Z.push(['Kleidung',S.kleid.oben,passt.kleid()]);if(S.auto)Z.push([CARS[S.auto.kind].n,typeof S.auto.color=='string'?S.auto.color:'#888',passt.auto()]);if(S.waffe)Z.push([WAFFEN[S.waffe].n,'#c9ced2',passt.waffe()]);const frei=Z.every(z=>!z[2]),k=JSON.stringify([Z,G.sterne>2]);if(k==lst)return;lst=k;e.classList.add('an');e.innerHTML='<b>Gesucht</b>'+Z.map(z=>`<div class="${z[2]?'':'weg'}"><i style="background:${z[1]}"></i>${z[0]}</div>`).join('')+`<small>${frei?'Nichts passt mehr. Bleib unauffällig.':G.sterne>2?'Warten reicht nicht. Ändere, was noch stimmt.':'Durchgestrichen erkennt dich niemand mehr.'}</small>`}
-  // Untergrund: große Karte, im Stadtgebiet das schärfere Stadtbild
-  function grund(g){g.drawImage(GK.cv,GK.ox-GK.S,GK.oz-GK.S,2*GK.S,2*GK.S);g.save();g.beginPath();g.rect(-295,-495,632,790);g.clip();g.drawImage(K.cv,-K.S,K.oz-K.S,2*K.S,2*K.S);g.restore()}
-  function miniMal(){const m=G.me,c=mini.width,v=m.car?Math.abs(vF(m.car)):0,f=2.5-Math.min(1.0,v*.03);const y=G.cam.yaw,rot=-Math.atan2(Math.sin(y),-Math.cos(y));mg.save();mg.clearRect(0,0,c,c);mg.beginPath();mg.arc(c/2,c/2,c/2,0,7);mg.clip();mg.fillStyle='#2a6f8a';mg.fillRect(0,0,c,c);mg.translate(c/2,c/2);mg.rotate(rot);mg.scale(f,f);mg.translate(-m.x,-m.z);grund(mg);G.miniR=(c/2-16)/f;zeichen(mg,1.35/f,rot);G.miniR=0;mg.restore()}
   const nb=$('namen'),el=[];function namen(){let n=0;const zeig=(x,y,z,t,c,hp,kl)=>{const p=G.E.project(x,y,z);if(!p||p[0]<-.05||p[0]>1.05)return;let e=el[n];if(!e){e=el[n]=document.createElement('div');e.append(document.createTextNode(''),document.createElement('i'));nb.append(e)}n++;e.hidden=false;e.className=kl;e.style.left=p[0]*100+'%';e.style.top=p[1]*100+'%';e.style.color=c;if(e.firstChild.data!=t)e.firstChild.data=t;e.lastChild.style.display=hp==null?'none':'';if(hp!=null)e.lastChild.style.width=hp*.5+'px'};
-    for(const s of G.spieler.values()){const d=hyp(s.x-G.cam.x,s.z-G.cam.z);if(d<70&&s.da&&!s.tot)zeig(s.x,s.y+(s.car?2.4:2.15),s.z,s.name,s.farbe,s.hp,'nm')}const z=G.ziel;if(z){const d=hyp(z.x-G.me.x,z.z-G.me.z);if(d>14)zeig(z.x,4.5,z.z,Math.round(d)+' m','#ffb3e6',null,'mk')}for(let i=n;i<el.length;i++)el[i].hidden=true}
-  $('gk').addEventListener('wheel',e=>{e.preventDefault();const b=$('gk').getBoundingClientRect(),u=(e.clientX-b.left)/b.width-.5,v=(e.clientY-b.top)/b.height-.5,h=cl(AN.h*(e.deltaY>0?1.25:.8),150,GK.S),d=2*(AN.h-h);AN.x=cl(AN.x+u*d,GK.ox-GK.S+h,GK.ox+GK.S-h);AN.z=cl(AN.z+v*d,GK.oz-GK.S+h,GK.oz+GK.S-h);AN.h=h;H.karteMal()},{passive:false});
-  $('gk').onclick=e=>{const c=$('gk'),b=c.getBoundingClientRect(),x=((e.clientX-b.left)/b.width-.5)*2*AN.h+AN.x,z=((e.clientY-b.top)/b.height-.5)*2*AN.h+AN.z;G.marke=G.marke&&hyp(G.marke.x-x,G.marke.z-z)<AN.h*.035?null:{x,z,r:5};H.karteMal()};
+    for(const s of G.spieler.values()){const d=hyp(s.x-G.cam.x,s.z-G.cam.z);if(d<70&&s.da&&!s.tot)zeig(s.x,s.y+(s.car?2.4:2.15),s.z,s.name,s.farbe,s.hp,'nm')}const z=G.ziel||G.marke;if(z){const d=hyp(z.x-G.me.x,z.z-G.me.z);if(d>14)zeig(z.x,4.5,z.z,d<995?Math.round(d)+' m':weite(d),'#ffb3e6',null,'mk')}for(let i=n;i<el.length;i++)el[i].hidden=true}
   return H}
