@@ -164,7 +164,7 @@ export function bauStadt(E){
   for(const f of EXTRA)f(E,rr);
   // Bäume je Art als Varianten bündeln
   W.baumM=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return E.mesh(b)}));
-  for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135||a<-A&&gleisD(a,b)<11||a<-A&&aufStrasse(a,b,4))continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
+  for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135||a<-A&&gleisD(a,b)<11||W.orte.jobBus&&Math.hypot(a+314,b-W.orte.jobBus.z+10)<26||a<-A&&aufStrasse(a,b,4))continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
   // feste Bäume in statische Pakete je Viertel legen
   const T=new Map();for(const t of W.baum){const k=Math.floor(t[0]/120)+','+Math.floor(t[1]/120);(T.get(k)||T.set(k,[]).get(k)).push(t)}
   const src=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return b.data()}));

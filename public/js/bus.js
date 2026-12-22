@@ -1,5 +1,5 @@
 // Buslinien: feste Wege mit Haltestellen. Weit weg fährt ein Bus nur nach Fahrplan (G.uhr), in der Nähe wird daraus ein echtes Auto.
-import {MB,M4} from './engine.js';
+import {MB,M4,MAT} from './engine.js';
 import {decal,SCHILDER,CARS} from './models.js';
 import {G,cl,hyp,rnd,pick} from './state.js';
 import {W,EXTRA,knoten,nah} from './world.js';
@@ -37,7 +37,7 @@ EXTRA.push(E=>{const c=new MB(),da=[];LINIEN.forEach((l,i)=>{bauLinie(l);l.i=i;f
   // Anzeige außen am Bus
   SCH=LINIEN.map((l,i)=>{const b=new MB(),H=10.6/2;decal(b,'linie'+i,0,2.86,H+.05,2.2,{licht:1});decal(b,'linie'+i,0,2.86,-H-.05,2.2,{ry:Math.PI,licht:1});for(const s of[1,-1])decal(b,'linie'+i,s*1.27,2.88,2.4,2.4,{ry:s*Math.PI/2,licht:1});return E.mesh(b,{noShadow:1})});
   // Busbahnhof am Hauptbahnhof
-  const o=W.orte.bhf2;W.orte.jobBus={x:-312,z:o.z+13};W.park.push({x:-316,z:o.z-4,h:0,fest:'bus'});
+  const o=W.orte.bhf2;W.orte.jobBus={x:-312,z:o.z+13};W.park.push({x:-316,z:o.z-4,h:0,fest:'bus'});{const b=new MB();b.poly([[-321,.165,o.z-18],[-295,.165,o.z-18],[-295,.165,o.z+18],[-321,.165,o.z+18]],'#6c6d6f',MAT.ASPHALT);E.mesh(b,{stat:1,noShadow:1})}
 });
 export const linieVon=c=>{const m=/^b(\d)-/.exec(c.id);return m&&c.kind=='bus'?LINIEN[+m[1]]:null};
 // ---------- Jeder Schritt: Busse in der Nähe aufstellen ----------
@@ -50,7 +50,7 @@ export function busSchritt(dt){bT-=dt;if(bT>0)return;bT=.4;const m=G.me,E=G.E;
 export function naechster(c){const l=linieVon(c);if(!l)return null;let b=0,d=1e9;if(c.ai?.linie!=null)b=(c.ai.idx-c.ai.pfad.length+l.p.length)%l.p.length;else l.p.forEach((p,i)=>{const e=hyp(p.x-c.x,p.z-c.z);if(e<d){d=e;b=i}});for(let i=0;i<l.p.length;i++){const p=l.p[(b+i)%l.p.length];if(p.bus!=null)return l.S[p.bus].n}return null}
 const ziel=(l,c)=>{if(l.ring)return'Ringlinie';const n=l.H.length-1;let b=c.ai?.linie!=null?c.ai.idx:0;for(let i=0;i<l.p.length;i++){const q=l.p[(b+i)%l.p.length].bus;if(q===0||q===n)return l.S[q].n}return l.n};
 // ---------- Mitfahren ----------
-export const nahBus=()=>{const m=G.me;for(const c of G.cars.values()){if(c.kind!='bus'||c.drv?.t!='npc'||!linieVon(c)||c.wreck||hyp(c.vx,c.vz)>1.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),x=m.x-c.x,z=m.z-c.z;if(Math.abs(x*K-z*S)<3.6&&Math.abs(x*S+z*K)<6.4)return c}return null};
+export const nahBus=()=>{const m=G.me;for(const c of G.cars.values()){if(c.kind!='bus'||c.drv?.t!='npc'||!linieVon(c)||c.wreck||hyp(c.vx,c.vz)>1.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),x=m.x-c.x,z=m.z-c.z;const r=z*S-x*K;if(r>-2.6&&r<7.6&&Math.abs(x*S+z*K)<6.6)return c}return null};
 export function busAngebot(){const c=nahBus();if(!c)return null;const l=linieVon(c),m=G.me;return{t:`Linie ${l.nr} mitfahren: ${ziel(l,c)} (2 $)`,j:1,f2:()=>G.einsteigen(c),f:()=>{if(m.geld<2){G.hud.meldung('Kein Ticket','Die Fahrt kostet 2 $.',2);return}G.geld(-2);G.ton?.tuer(m.x,m.z);G.hud.meldung('Linie '+l.nr,'Nächster Halt: '+naechster(c),2.6);m.fahrt={bus:c,k:c,schritt(F){if(!G.cars.has(c.id)||c.wreck||c.hp<=0||c.drv?.t!='npc'){raus(F);return}m.x=c.x;m.z=c.z;m.y=c.y;m.h=c.h;m.v=0;m.vy=0;const n=naechster(c);if(n!=F.n){if(F.n)G.hud.meldung('Nächster Halt',n,2.2);F.n=n}},raus(F){return hyp(c.vx,c.vz)<1.5?{t:'Aussteigen',f:()=>raus(F)}:{t:'Nächster Halt: '+(F.n||''),f:()=>G.hud.meldung('Halt gewünscht','',1)}}}}}}
 function raus(){const m=G.me,c=m.fahrt?.bus;if(!c)return;const S=Math.sin(c.h),K=Math.cos(c.h),o=-(c.W/2+1);m.x=c.x+K*o+S*3.4;m.z=c.z-S*o+K*3.4;m.y=(c.y||0)+.15;m.fahrt=null;G.cam.yaw=c.h-.6;G.ton?.tuer(m.x,m.z)}
 // ---------- Busfahrer ----------

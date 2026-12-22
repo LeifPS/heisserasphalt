@@ -39,6 +39,9 @@ Mit einem GitHub-Repo in Cloudflare verbunden, deployt jeder Push auf `main` aut
 | `public/js/land.js`, `umland.js`, `dorf.js` | Umland: Küste, Autobahnen, neun Orte, Rennstrecke, Straßennetz (Prüfung: `node test/land.mjs`) |
 | `public/js/fahndung.js`, `taktik.js` | Kennzeichen, Steckbrief, Einsatzleitung, Sperren |
 | `public/js/coup.js` | Große Überfälle: Planung, Vorbereitung, Ablauf, Mitmachen |
+| `public/js/bahn.js` | Regionalbahn RE 1: Gleise, Bahnhöfe, Schranken, Züge nach Fahrplan |
+| `public/js/bus.js` | Sechs Buslinien, Haltestellen, Mitfahren, Busfahrer-Dienst |
+| `public/js/gebiet.js` | Fort Kessel und Hochkopf mit Sternwarte |
 | `public/js/ki.js`, `polizei.js` | Verkehr, Passanten, Fahndung mit 5 Sternen |
 | `public/js/spieler.js`, `jobs.js` | Laufen, Kamera, Waffen, Aufträge, Laden |
 | `public/js/netz.js` | Multiplayer im Browser |
