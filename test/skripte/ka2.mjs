@@ -1,0 +1,6 @@
+import {auf} from '../spiel.mjs';const A=await auf(8191,{w:1100,h:620});const t0=Date.now();const p=await A.neu('Leif',false);
+console.log(Date.now()-t0,'ms',await p.evaluate(()=>{const L=HA.W;let tri=0;for(const m of HA.E.stat)tri+=m.n/3;return{baum:L.baum.length,col:L.col.length,park:L.park.length,props:L.props.length,tri:tri|0,stat:HA.E.stat.length,neben:Object.fromEntries(Object.entries(L.neben).map(([k,v])=>[k,v.length]))}}));
+await p.evaluate(()=>{HA.dichte=0;document.getElementById('hud').hidden=true;window.flug=(x,y,z,yaw,pi)=>{const E=HA.E,m=HA.me;m.x=x;m.z=z;m.y=y;E.resize();HA.bild(.016);E.farT=-99;E.setCam([x,y,z],[x+Math.sin(yaw)*Math.cos(pi),y+Math.sin(pi),z+Math.cos(yaw)*Math.cos(pi)],1.05,.5);E.render(HA.t,[x,0,z])}});
+let i=0;const L=JSON.parse(process.argv[2]);for(const a of L){await p.evaluate(a=>flug(...a),a);await p.locator('#welt').screenshot({path:`/tmp/k${i++}.png`,timeout:60000})}
+await p.evaluate(async()=>{const c=(await import('/js/umland.js')).karteGross(1500).cv;c.id='gk2';c.style='position:fixed;left:0;top:0;z-index:99';document.body.append(c)});await p.setViewportSize({width:1500,height:1500});await p.locator('#gk2').screenshot({path:'/tmp/karte.png'});
+await A.ende();

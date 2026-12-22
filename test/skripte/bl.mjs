@@ -1,0 +1,3 @@
+import {auf} from '../spiel.mjs';const A=await auf(8195);const p=await A.neu('L',false);
+await p.evaluate(async()=>{window.BS=(await import('/js/inhalt.js')).blitzSchritt});
+console.log(await p.evaluate(()=>{HA.dichte=0;const b=HA.W.blitzer[0],c=[...HA.cars.values()].find(c=>c.kind=='limousine')||[...HA.cars.values()][0];c.own=true;c.frei=false;c.ai=null;c.drv={t:'me'};HA.me.car=c;const v=(b.max+40)/3.6,g=HA.me.geld;c.x=b.x-b.dx*8;c.z=b.z-b.dz*8;c.y=.2;c.h=Math.atan2(b.dx,b.dz);c.vx=b.dx*v;c.vz=b.dz*v;HA.me.x=b.x;HA.me.z=b.z;window.BS();return[g,HA.me.geld,document.getElementById('mel').textContent,Object.keys(HA.me.stat.blitz||{}).length]}));await A.ende();
