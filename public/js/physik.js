@@ -8,7 +8,7 @@ export function neuesAuto(o){const d=CARS[o.kind],c={id:o.id||neueId('c'),kind:o
   const m=modell(c.kind);c.L=m.L;c.W=m.W;c.r=Math.min(m.W*.52,1.25);const n=Math.max(2,Math.round((m.L-2*c.r)/(c.r*1.5))+1);c.off=[];for(let i=0;i<n;i++)c.off.push(-m.L/2+c.r+(m.L-2*c.r)*i/(n-1));G.cars.set(c.id,c);return c}
 export const vF=c=>c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);
 // Ein Zeitschritt für ein eigenes Auto; c.th -1..1, c.st -1..1 (links +), c.hb Handbremse
-export function fahre(c,dt){const d=CARS[c.kind],s=Math.sin(c.h),k=Math.cos(c.h);let f=c.vx*s+c.vz*k,l=c.vx*k-c.vz*s;const kaputt=c.hp<=0;const th=kaputt?0:c.th,gras=(wiese(c.x,c.z)?(d.zwei?.7:.8):1)*(c.platt?.46:1);if(c.platt&&Math.abs(f)>7&&Math.random()<dt*22)funken(c.x+rnd(-.8,.8),(c.y||0)+.08,c.z+rnd(-.8,.8),1);
+export function fahre(c,dt){const d=CARS[c.kind],s=Math.sin(c.h),k=Math.cos(c.h);let f=c.vx*s+c.vz*k,l=c.vx*k-c.vz*s;const kaputt=c.hp<=0||c.emp>G.t;const th=kaputt?0:c.th,gras=(wiese(c.x,c.z)?(d.zwei?.7:.8):1)*(c.platt?.46:1);if(c.platt&&Math.abs(f)>7&&Math.random()<dt*22)funken(c.x+rnd(-.8,.8),(c.y||0)+.08,c.z+rnd(-.8,.8),1);
   const af=Math.abs(f),mx=lerp(.62,.13,cl(af/42,0,1));c.steer+=cl(c.st*mx-c.steer,-dt*(3.4-af*.03),dt*(3.4-af*.03));
   let a=0;c.brake=0;if(th>0){if(f<-.5){a=16;c.brake=1}else a=d.a*th*Math.max(0,1-(f/(d.v*gras))**2)*(c.boost||1)}else if(th<0){if(f>.6){a=-17*-th;c.brake=1}else a=-d.a*.6*-th*Math.max(0,1-(f/12)**2)}
   f+=a*dt;f-=f*(.035+(1-gras)*.4)*dt;if(!th)f-=Math.sign(f)*Math.min(Math.abs(f),(kaputt?5:1.6)*dt);if(c.hb){f-=Math.sign(f)*Math.min(Math.abs(f),9*dt);c.brake=1}

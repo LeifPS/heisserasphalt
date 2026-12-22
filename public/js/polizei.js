@@ -11,9 +11,9 @@ import {taktik,LAGE,SPERREN,vorbei,funk} from './taktik.js';
 const STUFE=[0,10,45,115,220,360],R=[[0,1],[1,0],[0,-1],[-1,0]];
 G.sterne=0;G.hitze=0;G.unge=0;
 // Sieht oder hört es jemand? Schüsse sind weiter zu hören als ein aufgebrochenes Auto zu sehen
-function zeuge(){const m=G.me,r=G.t-(G.schussT??-99)<2?75:32;if(G.sterne&&G.gesehen)return true;
-  for(const q of G.peds.values())if(!q.tot&&dist(q,m)<r&&(r>32||dist(q,m)<9||frei(q.x,q.y+1.6,q.z,m.x,m.y+1.4,m.z)))return true;
-  for(const c of G.cars.values())if(c.drv&&c.drv.t!='me'&&c!=m.car&&dist(c,m)<Math.max(38,r))return true;return false}
+function zeuge(){const m=G.me,r=G.t-(G.schussT??-99)<2?75:G.wutR?14:32;if(G.sterne&&G.gesehen)return true;
+  for(const q of G.peds.values())if(!q.tot&&!(G.wutR&&q.liegt>G.t)&&dist(q,m)<r&&(r>32||dist(q,m)<9||frei(q.x,q.y+1.6,q.z,m.x,m.y+1.4,m.z)))return true;
+  for(const c of G.cars.values())if(c.drv&&c.drv.t!='me'&&c!=m.car&&dist(c,m)<(G.wutR?14:Math.max(38,r)))return true;return false}
 // p = Schwere, was = Text, min = so viele Sterne gibt es mindestens, o.laut = fällt auch ohne Zeugen auf,
 // o.funk = ohne Zeugen erst nach so vielen Sekunden, o.leiche = kann später entdeckt werden
 const spaeter=[],leichen=[];let lT=0;
@@ -72,7 +72,7 @@ function jagd(c,dt,Z,s,ges){const m=G.me,ai=c.ai,d=hyp(Z.x-c.x,Z.z-c.z),f=vF(c),
 // Besatzung steigt aus
 function aussteigen(c){const ai=c.ai;ai.halt=G.t;ai.kT=ai.naheT=ai.n=0;c.doorLT=c.doorRT=0;c.doorL=c.doorR=1.1;const S=Math.sin(c.h),K=Math.cos(c.h),sw=c.kind=='swat';for(let i=0;i<ai.crew;i++){const q=i&1?-1:1,b=sw?-c.L/2-1+(i>>1)*-.8:.3,l=sw?q*.7:q*(c.W/2+.7);neuerPed({y:c.y,typ:sw?'swat':'cop',x:c.x+S*b+K*l,z:c.z+K*b-S*l,h:c.h,hp:sw?130:75,waffe:sw?'gewehr':'pistole',extra:{auto:c.id,st:'cop',sT:rnd(.4,1.2)}})}}
 export function panzerSchuss(c,von){const S=Math.sin(c.aim),K=Math.cos(c.aim),x=c.x+S*5.6,z=c.z+K*5.6,y=c.y+1.8;let dy=0;if(von=='pol'){const m=G.me,d=hyp(m.x-x,m.z-z);dy=(m.y+.7-y)/d}else dy=cl(c.nick||0,-.2,.35);G.proj.push({x,y,z,dx:S,dy,dz:K,v:85,von,r:7,d:von=='pol'?70:230,l:3,ohne:c});for(let i=0;i<9;i++)rauch(x+S*i*.2,y,z+K*i*.2,.6,.5,1,.4);G.ton?.boom(x,z,.6);G.blitz={x,y,z,t:G.t};c.vx-=S*1.2;c.vz-=K*1.2}
-function heli(c,dt,Z,s,ges){c.spin+=dt*28;const ai=c.ai,m=G.me;if(c.hp<=0){c.y-=dt*(6+(G.t-(ai.ab||(ai.ab=G.t)))*7);c.h+=dt*5;c.x+=c.vx*dt;c.z+=c.vz*dt;rauch(c.x,c.y+1,c.z,1,.06,1.6);c.boomT=0;if(c.y<=hoehe(c.x,c.z,c.y)+.6){c.boomT=.01}return}
+function heli(c,dt,Z,s,ges){if(c.emp>G.t&&c.hp>0)return G.lahmFlug(c,dt);c.spin+=dt*28;const ai=c.ai,m=G.me;if(c.hp<=0){c.y-=dt*(6+(G.t-(ai.ab||(ai.ab=G.t)))*7);c.h+=dt*5;c.x+=c.vx*dt;c.z+=c.vz*dt;rauch(c.x,c.y+1,c.z,1,.06,1.6);c.boomT=0;if(c.y<=hoehe(c.x,c.z,c.y)+.6){c.boomT=.01}return}
   if(!s||ai.pol==2){c.y+=dt*6;c.x+=Math.sin(c.h)*20*dt;c.z+=Math.cos(c.h)*20*dt;if(c.y>90)G.cars.delete(c.id);return}
   // Nach gut 80 Sekunden muss er tanken, der nächste kommt erst später
   ai.tank=(ai.tank??rnd(75,95))-dt;if(ai.tank<0&&!luft){ai.pol=2;G.heliT=G.t+rnd(28,40);G.hud?.meldung('Der Helikopter dreht ab','Er muss tanken. Das ist deine Chance.',2.6);return}
