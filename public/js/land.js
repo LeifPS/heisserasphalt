@@ -187,3 +187,9 @@ export const BG={x0:-3260,z0:-2800,nx:122,nz:132,m:10};BG.x1=BG.x0+BG.nx*BG.m;BG
     if(sw){const t=glatt((dm-19)/44);h=h*t+Math.max(0,sh/sw)*(1-t)}const g=Math.hypot(x-KN[GI].x,z-KN[GI].z);if(g<74)h=h*glatt((g-34)/40)+163.7*(1-glatt((g-34)/40));BH[j*(BG.nx+1)+i]=h<.05?0:h}}
 export function bergH(x,z){const u=(x-BG.x0)/BG.m,v=(z-BG.z0)/BG.m;if(u<0||v<0||u>=BG.nx||v>=BG.nz)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=BG.nx+1,h0=BH[j*n+i],h1=BH[j*n+i+1],h2=BH[(j+1)*n+i+1],h3=BH[(j+1)*n+i];return a>b?h0+(h1-h0)*a+(h2-h1)*b:h0+(h2-h3)*a+(h3-h0)*b}
 export const inBerg=(x,z)=>x>BG.x0&&x<BG.x1&&z>BG.z0&&z<BG.z1;
+// ---------- Für die Verfolgung: Lage auf dem Netz, durchgehende Autobahnen, Lücken in der Mittelleitplanke ----------
+// alle Kanten im Umkreis mit ihrem nächsten Stützpunkt: Map Kante -> [Abstand², Index]
+export function kantenNah(x,z){const M=new Map(),X=Math.floor(x/Z),Y=Math.floor(z/Z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=zell.get((X+i)*1000+Y+j);if(L)for(const q of L){const d=(q[0]-x)**2+(q[1]-z)**2,a=M.get(q[2]);if(!a||d<a[0])M.set(q[2],[d,q[3]])}}return M}
+export const BAHNEN={};for(const k of KA){k.S=[0];for(let i=1;i<k.p.length;i++)k.S.push(k.S[i-1]+Math.hypot(k.p[i][0]-k.p[i-1][0],k.p[i][1]-k.p[i-1][1]));if(k.typ=='bahn'){const B=BAHNEN[k.nr]??={L:0,k:[],luecken:[]};k.s0=B.L;B.L+=k.l;B.k.push(k)}}
+// Betriebsüberfahrten: etwa alle 450 m ist die Mittelleitplanke 28 m weit offen (umland.js lässt sie bei ENDEN weg)
+for(const nr in BAHNEN){const B=BAHNEN[nr];let l=-200;for(const k of B.k)for(let i=1;i<k.p.length-1;i++){const s=k.s0+k.S[i],[x,z]=k.p[i];if(s-l<450||s<120||s>B.L-120||KA.some(q=>q.nr!=nr&&q.p.some(p=>Math.hypot(p[0]-x,p[1]-z)<42)))continue;l=s;B.luecken.push({s,x,z});ENDEN.push({x,z,luecke:1})}}
