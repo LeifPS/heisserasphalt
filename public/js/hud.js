@@ -1,5 +1,6 @@
 // Anzeige: Geld, Sterne, Waffe, Minikarte, Meldungen, Laden, Stadtplan
 import {SUCHKREIS} from './polizei.js';
+import {SPERREN} from './taktik.js';
 import {G,hyp,cl,wd} from './state.js';
 import {MB} from './engine.js';
 import {WAFFEN,WFOLGE,WMODELL,CARS} from './models.js';
@@ -20,6 +21,7 @@ function figurBild(cv,k){const g=cv.getContext('2d'),s=cv.height/110,x=cv.width/
 export function macheHud(){const K=karte(1536),GK=karteGross(2048),AN={x:GK.ox,z:GK.oz,h:GK.S},mini=$('mini'),mg=mini.getContext('2d');let hb0='',mT=0,geldA=0,melT=0,lw=null,ls='',ende='';
   $('sterne').innerHTML='<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>'.repeat(5);const st=[...$('sterne').children].reverse();
   const H={
+    funk(t){const e=$('funk');e.lastChild.textContent=t;e.classList.add('an');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('an'),5200)},
     meldung(a,b,s=3){$('mel').firstChild.textContent=a;$('mel').lastChild.textContent=b||'';$('mel').classList.add('an');melT=G.t+s},
     geld(n){if(!n)return;$('gp').textContent=(n>0?'+':'−')+Math.abs(n)+' $';$('gp').style.color=n>0?'#b8f28a':'#ff9a86';$('gp').classList.add('an');clearTimeout(H.gt);H.gt=setTimeout(()=>$('gp').classList.remove('an'),1600)},
     stern(n,w){const e=st[5-n]||st[0];const q=[...$('sterne').children][5-n];q?.classList.add('neu');setTimeout(()=>q?.classList.remove('neu'),260);const T=['','Die Polizei sucht dich','Verstärkung ist unterwegs','Der Helikopter kommt','SWAT rückt aus','Sie schicken den Panzer'];H.meldung(w,T[n],2.2)},
@@ -54,7 +56,7 @@ export function macheHud(){const K=karte(1536),GK=karteGross(2048),AN={x:GK.ox,z
   function zeichen(g,s,rot){const m=G.me,L=weg();if(G.sterne&&!G.gesehen&&G.unge>1.2&&G.letzte){g.fillStyle='rgba(255,81,54,.22)';g.strokeStyle='#ff5136';g.lineWidth=2.5*s;g.beginPath();g.arc(G.letzte.x,G.letzte.z,SUCHKREIS[G.sterne],0,7);g.fill();g.stroke()}if(L){g.strokeStyle='#ff4fc3';g.lineWidth=5*s;g.lineJoin='round';g.globalAlpha=.85;g.beginPath();L.forEach(p=>g.lineTo(...p));g.stroke();g.globalAlpha=1}
     const pu=(x,z,c,t,r=9)=>{if(rot!=null&&G.miniR){const d=hyp(x-m.x,z-m.z);if(d>G.miniR){x=m.x+(x-m.x)/d*G.miniR;z=m.z+(z-m.z)/d*G.miniR}}g.save();g.translate(x,z);g.rotate(-rot);g.scale(s,s);g.fillStyle='#0b2a30';g.beginPath();g.arc(0,0,r+2.5,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,7);g.fill();if(t){g.fillStyle='#10262b';g.font='900 13px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,1)}g.restore()};
     const O=W.orte;pu(O.laden.x,O.laden.z,'#ff7a5a','W');pu(O.garage.x,O.garage.z,'#b9c4c8','G');pu(O.klinik.x,O.klinik.z,'#ff8a8a','+');pu(O.tresor.x,O.tresor.z,'#ffd24a','$');pu(O.lack.x,O.lack.z,'#8be05a','L');pu(O.autohaus.x,O.autohaus.z,'#7ab8ff','A');pu(O.kleidung.x,O.kleidung.z,'#ff9ad0','M');for(const k in GESCH){const o=O[k];if(o&&(!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR))pu(o.x,o.z,G.me.stat.besitz?.includes(k)?'#7ed957':'#9aa7ab','€',7)}if(!G.job)for(const k in JOBS){const o=O[JOBS[k].o];if(!G.miniR||hyp(o.x-m.x,o.z-m.z)<G.miniR*2.2)pu(o.x,o.z,JOBS[k].f,JOBS[k].z)}
-    for(const c of G.cars.values())if(c.ai?.pol==1&&!c.wreck||!c.own&&c.siren)pu(c.x,c.z,(G.t*3|0)&1?'#4a8cff':'#ff4a4a','',c.kind=='heli'||c.kind=='panzer'?8:5);for(const p of G.peds.values())if((p.typ=='cop'||p.typ=='swat')&&!p.tot)pu(p.x,p.z,'#4a8cff','',3);
+    for(const c of G.cars.values())if(c.ai?.pol==1&&!c.wreck||!c.own&&c.siren)pu(c.x,c.z,(G.t*3|0)&1?'#4a8cff':'#ff4a4a','',c.kind=='heli'||c.kind=='panzer'?8:5);for(const q of SPERREN)if(!q.weg)pu(q.x,q.z,'#ff5136','!',8);for(const p of G.peds.values())if((p.typ=='cop'||p.typ=='swat')&&!p.tot)pu(p.x,p.z,'#4a8cff','',3);
     for(const q of G.spieler.values())pu(q.x,q.z,q.farbe,'',6);const z=G.ziel||G.marke;if(z)pu(z.x,z.z,'#ff4fc3','',7);
     g.save();g.translate(m.x,m.z);g.rotate(Math.atan2(Math.sin(m.h),-Math.cos(m.h)));g.scale(s,s);g.fillStyle='#fff1d6';g.strokeStyle='#0b2a30';g.lineWidth=3;g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(0,5);g.lineTo(-9,10);g.closePath();g.stroke();g.fill();g.restore()}
   // Untergrund: große Karte, im Stadtgebiet das schärfere Stadtbild

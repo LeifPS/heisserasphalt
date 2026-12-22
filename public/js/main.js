@@ -15,6 +15,7 @@ import './fahrzeuge.js';
 import './orte.js';
 import './haeuser.js';
 import './umland.js';
+import {SPERREN} from './taktik.js';
 import {macheRadio,SENDER} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
@@ -70,6 +71,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const p of W.props){const d=hyp(p.x-ex,p.z-ez);if(d>170||d>25&&!E.vis(p.x,3,p.z,5))continue;const f=p.um?p.fall:0;if(f){M4.trs(m1,p.x,p.y+.05,p.z,p.rv,f);M4.trs(m2,0,0,0,p.ry-p.rv);M4.mul(m1,m1,m2);drawPropM(p.k,m1)}else drawProp(p.k,p.x,p.y,p.z,p.ry);
     if(p.k=='ampel'&&!p.um&&d<130){const a=ampel(p.i,p.j,p.ns),S=Math.sin(p.ry),K=Math.cos(p.ry);const F=[[1,.05,.03],[1,.55,.05],[.05,1,.35]];const pt=(x,y,z,r)=>{for(let i=0;i<3;i++){const on=a==i,k=on?1:.13;M4.trs(m1,p.x+x*K+z*S,p.y+y+(1-i)*r*2.4,p.z-x*S+z*K,p.ry,0,0,r*1.8,r*1.8,.04);E.add(wuerfel,m1,F[i][0]*k+.02,F[i][1]*k+.02,F[i][2]*k+.02);if(on&&d<90)E.part(p.x+x*K+(z+.1)*S,p.y+y+(1-i)*r*2.4,p.z-x*S+(z+.1)*K,r*4,...F[i].map(v=>v*.7),.5+n*.4,1)}};pt(-3,4.4,.155,.115);pt(0,2.6,.23,.08)}
     else if(p.k=='laterne'&&!p.um&&n>.15&&d<150){const S=Math.sin(p.ry),K=Math.cos(p.ry),x=p.x+1.4*K,z=p.z-1.4*S;E.part(x,p.y+5.6,z,1.5,1,.75,.42,.55*n,1);if(d<62)LICHT.push([d,x,p.y+5.2,z])}}
+  for(const n of G.nagel)if(hyp(n.x-ex,n.z-ez)<150)drawProp('nagelband',n.x,n.y,n.z,n.h);for(const q of SPERREN)for(const h of q.huetchen)if(hyp(h.x-ex,h.z-ez)<150)drawProp('huetchen',h.x,boden(h.x,h.z),h.z,0);
   LICHT.sort((a,b)=>a[0]-b[0]);for(const l of LICHT.slice(0,6))E.light(l[1],l[2],l[3],17,2.5*n,1.75*n,.95*n);LICHT.length=0;for(const l of W.lichter)if(hyp(l[0]-ex,l[2]-ez)<60)E.light(...l.slice(0,7));
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-ex,v.z-ez)<45){if(v.tisch)waffeLiegt(v);else waffeAt(v.w,v.x,v.y,v.z,v.h,1.25)}
   for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);const eig=k==m.car,X=drawCar(k,eig?0:d);const mo=modell(k.kind);
