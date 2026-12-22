@@ -2,7 +2,7 @@
 import {Engine,MB,M4,MAT} from './engine.js';
 import {makeAtlas,CARS,WAFFEN,WFOLGE} from './models.js';
 import {initDraw,drawCar,drawPed,drawProp,drawPropM,drawWaffe,waffeAt,modell,FARBE} from './draw.js';
-import {bauStadt,W,boden,frei,knoten,strahl} from './world.js';
+import {bauStadt,W,boden,frei,knoten,strahl,ortWahl} from './world.js';
 import {G,cl,lerp,rnd,hyp,look,dist,TAU} from './state.js';
 import {neuesAuto,autosSchritt,boom,vF} from './physik.js';
 import {kiFahrer,pedSchritt,nachschub,ampel} from './ki.js';
@@ -14,10 +14,11 @@ import {macheTon} from './ton.js';
 import './fahrzeuge.js';
 import './orte.js';
 import './haeuser.js';
+import './dorf.js';
 import './umland.js';
 import {SPERREN} from './taktik.js';
 import {macheRadio,SENDER} from './radio.js';
-import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
+import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,JSON.stringify(v))}catch{}};
@@ -97,13 +98,13 @@ const LICHT=[];
 function waffeLiegt(v){M4.trs(m1,v.x,v.y,v.z,v.h,0,Math.PI/2,1.25);drawWaffe(v.w,m1)}
 // ---------- Schleife ----------
 export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);G.t+=dt;G.uhr=performance.now()/1000+G.uhrD+(G.uhrV||0);
-  const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0)kiFahrer(c,dt);else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
+  const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0){if(!c.ai.warte)kiFahrer(c,dt)}else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
   polizeiSchritt(dt);for(let i=0;i<n;i++){spielerSchritt(h);autosSchritt(h);projSchritt(h)}
   for(const p of G.peds.values()){pedSchritt(p,dt);if(!p.own||p.tot||p.liegt>G.t)continue;for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>5||Math.abs(c.z-p.z)>5||c.kind=='heli'||Math.abs((c.y||0)-(p.y||0))>1.6)continue;const v=hyp(c.vx,c.vz);if(v<4.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx*S+dz*K)<c.L/2+.4&&Math.abs(dx*K-dz*S)<c.W/2+.32){if(G.t-(p.ueT||0)<.6)continue;p.ueT=G.t;G.ton?.schlag(p.x,p.z);G.pedSchaden(p,v*v*.42,c==G.me.car?'ich':null,c.vx*.75+rnd(-1,1),c.vz*.75+rnd(-1,1));if(c==G.me.car){c.vx*=.96;c.vz*=.96}}}}
-  jobSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();nachschub(dt);mitspielerSchritt(dt);sende(dt);
+  jobSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
-let sp=0,fm=16,fz=0,orb=0;
+let owT=0,sp=0,fm=16,fz=0,orb=0;
 export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{orb+=dt*.04;const r=150;k={eye:[Math.sin(orb+2.3)*r-40,62,Math.cos(orb+2.3)*r-40],at:[-40,14,-40],fov:.9,near:.5};G.cam.x=k.eye[0];G.cam.y=k.eye[1];G.cam.z=k.eye[2]}
   E.setCam(k.eye,k.at,k.fov,k.near);zeichne(dt);G.rot=Math.max(0,(G.rot||0)-dt*1.1);E.fx=[Math.min(.5,(G.rot||0)+(G.me.hp<28&&!G.me.tot?.25+.12*Math.sin(G.t*5):0)),G.me.tot?.85:0,0];E.render(G.t,laeuft?[G.me.x,0,G.me.z]:[-40,0,-40]);if(laeuft){G.hud.update(dt);G.ton?.schritt(dt);const c=G.me.car,cl0=W.orte.club;G.drin=!G.me.car&&strahl(G.cam.x,G.cam.y+.3,G.cam.z,0,1,0,30)<29;if(G.radio){const an=c&&!c.wreck&&!G.stumm?(G.sender??0):-1;if(an!==G.radioI){G.radioI=an;G.radio.setze(an)}G.radio.clubNaehe(cl(1-hyp(cl0.x-G.me.x,cl0.z-9-G.me.z)/38,0,1));G.radio.schritt()}}}
 // Im Hintergrund-Tab läuft die Welt für die Mitspieler weiter
