@@ -156,6 +156,7 @@ export function fahrbahn(x,z,y=.2){let best=0;const X=Math.floor(x/Z),Y=Math.flo
 export const aufStrasse=(x,z,mehr=0)=>{const s=strasse(x,z);return!!s&&s.d<BREIT[KA[s.k].typ]+.8+mehr};
 // befestigte Plätze (Landebahn, Raststätte, Fahrerlager)
 export const BASIS=[-3216,-1186,-3006,-986],PLATZ=[[-1730,352,-1330,392],[-1540,392,-1330,424],[-2140,-800,-1980,-760],BASIS];
+export const SPERR=[];                                          // Kreise [x,z,r], in denen keine Höfe und Felder entstehen
 export const aufPlatz=(x,z,m=0)=>PLATZ.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m);
 // nächste Kante, auch weit weg
 export function naechsteKante(x,z){const s=strasse(x,z);if(s)return s;let bd=1e9,b=null;for(const k of KA)for(let i=0;i<k.p.length;i+=2){const d=Math.hypot(k.p[i][0]-x,k.p[i][1]-z);if(d<bd){bd=d;b={d,k:k.id,i}}}return b}
