@@ -40,9 +40,9 @@ export function rauch(x,y,z,s=.6,c=.3,l=1.6,a=.45){G.fx.push({x:x+rnd(-.2,.2),y,
 export function boomFX(x,y,z,r=7){G.ton?.boom(x,z);for(let i=0;i<26;i++){const a=rnd(6.28),q=rnd(.3,1);G.fx.push({x,y:y+.5,z,vx:Math.cos(a)*q*r*1.1,vy:rnd(1,r*1.1),vz:Math.sin(a)*q*r*1.1,g:3,l:rnd(.35,.8),s:rnd(.6,1.5),gr:2.4,c:[3.2,rnd(.8,1.7),.25],a:.9,k:0,r:rnd(6),dr:3.5})}for(let i=0;i<14;i++)G.fx.push({x:x+rnd(-1.5,1.5),y:y+rnd(.5,2),z:z+rnd(-1.5,1.5),vx:rnd(-2,2),vy:rnd(2,5),vz:rnd(-2,2),g:-.3,l:rnd(1.6,3.2),s:1.2,gr:1.8,c:[.09,.085,.08],a:.7,k:0,r:rnd(6),dr:1});funken(x,y+.5,z,24);G.blitz={x,y:y+2,z,t:G.t};const m=G.me;if(m){const d=hyp(m.x-x,m.z-z);G.wackel=Math.max(G.wackel||0,cl(1.3-d/45,0,1))}}
 export function boom(x,y,z,r,dmg,von){boomFX(x,y,z,r);G.netz?.ev({k:'boom',x:+x.toFixed(1),y:+y.toFixed(1),z:+z.toFixed(1),r});
   for(const c of G.cars.values()){const d=hyp(c.x-x,c.z-z,(c.y||0)-y)-c.L*.3;if(d<r&&c.hp>0){const f=1-Math.max(0,d)/r;schaden(c,dmg*f*1.15*(c.kind=='panzer'?1.6:1),von);if(c.own&&!CARS[c.kind].flug){const m=CARS[c.kind].m,q=hyp(c.x-x,c.z-z)||1;c.vx+=(c.x-x)/q*9*f/m;c.vz+=(c.z-z)/q*9*f/m;c.w+=rnd(-2,2)*f/m}}}
-  for(const p of G.peds.values()){const d=hyp(p.x-x,p.z-z);if(d<r&&!p.tot)G.pedSchaden(p,dmg*(1-d/r)*1.3,von,(p.x-x)/(d||1)*9,(p.z-z)/(d||1)*9)}
-  for(const s of G.spieler.values()){const d=hyp(s.x-x,s.z-z);if(d<r&&!s.tot)G.netz?.ev({k:'hit',to:s.id,d:Math.round(dmg*(1-d/r)*(s.car?.4:.8)),w:'boom'})}
-  const m=G.me;if(m&&!m.tot){const d=hyp(m.x-x,m.z-z);if(d<r)G.ichSchaden(dmg*(1-d/r)*(m.car?.35:.8),'Explosion')}
+  for(const p of G.peds.values()){const d=hyp(p.x-x,p.z-z,(p.y||0)-y);if(d<r&&!p.tot)G.pedSchaden(p,dmg*(1-d/r)*1.3,von,(p.x-x)/(d||1)*9,(p.z-z)/(d||1)*9)}
+  for(const s of G.spieler.values()){const d=hyp(s.x-x,s.z-z,(s.y||0)-y);if(d<r&&!s.tot)G.netz?.ev({k:'hit',to:s.id,d:Math.round(dmg*(1-d/r)*(s.car?.4:.8)),w:'boom'})}
+  const m=G.me;if(m&&!m.tot){const d=hyp(m.x-x,m.z-z,(m.y||0)-y);if(d<r)G.ichSchaden(dmg*(1-d/r)*(m.car?.35:.8),'Explosion')}
   for(const p of W.props)if(!p.um&&hyp(p.x-x,p.z-z)<r*.8){p.um=G.t;p.rv=Math.atan2(p.x-x,p.z-z);p.vx=(p.x-x);p.vz=(p.z-z);p.fall=0;if(p.k=='hydrant')p.wasser=G.t}
   if(von=='ich')G.verbrechen?.(30,'Explosion')}
 // Alle Autos bewegen
