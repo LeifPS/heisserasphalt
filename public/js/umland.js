@@ -3,6 +3,7 @@ import {MB,MAT as M} from './engine.js';
 import {decal,SCHILDER} from './models.js';
 import {W,Bau,BAU,EXTRA,kol,nah,rng,karte,NORD,aussen,G0,GL} from './world.js';
 import {traktor} from './dorf.js';
+import {felder} from './natur.js';
 import {P,HB,RA,LW,SEEN,seeRand,seeTiefe,kueste,VORORTE,vkx,vkz,vmx,vmz,vorort,zelle,KN,KA,AUSF,ENDEN,OT,PLATZ,SPERR,BREIT,strasse,aufStrasse,aufPlatz,andere,naechsteKante,gleisD,bergH,inBerg,BG,BASIS,INSEL,GL as GLEIS,gleisP} from './land.js';
 const blau=['#0d3f8a','#fff'],gelb=['#ffd21a','#111'];
 SCHILDER.push(['aStadt','Stadtmitte',...blau],['a99','A 99',...blau],['a7','A 7',...blau],['a5','A 5',...blau],['aRast','Rasthof Moorsee',...blau],['aFlug','Flugplatz Heide',...blau],['oStadt','Stadtmitte',...gelb],['ringH','NORDHEIDE-RING','#b81f2d','#fff'],['startziel','START / ZIEL','#15161a','#fff'],['heide','FLUGPLATZ HEIDE','#1d3a5a','#fff'],['burg','BURG ALTENSTEIN','#5a4a3a','#ffe9c0']);for(const v of VORORTE)SCHILDER.push(['a'+v.id,v.n,...blau],['o'+v.id,v.n,...gelb]);
@@ -34,13 +35,16 @@ EXTRA.push(E=>{
       for(let i=0;i<nx-1;i++){const x0=X[i],x1=X[i+1],mx=(x0+x1)/2,mz=(z0+z1)/2,a=A[j*nx+i],b=A[j*nx+i+1],c=A[(j+1)*nx+i+1],d=A[(j+1)*nx+i];if(Math.min(a,b,c,d)>84||x0>=-RA-4&&(Math.abs(mz+NORD/2)<RA+NORD/2+42||kueste(mx,mz)>84)||inLoch(mx,mz)||inBerg(mx,mz)){zu(x0);continue}
         if(Math.max(a,b,c,d)>42){zu(x0);const o=(a+b+c+d)/4;g.poly([[x0,y(a),z0],[x1,y(b),z0],[x1,y(c),z1],[x0,y(d),z1]],o<43?GRUEN:o<49?'#b9b070':'#dcc896',M.GRAS);continue}
         const f=farbe(mx,mz);if(s&&(s.c!=f||x0-s.x>300))zu(x0);if(!s)s={x:x0,c:f}}zu(X[nx-1]);if(g.i.length>60000){E.mesh(g,{stat:1,noShadow:1});g=new MB()}}
-    for(const s of SEEN)if(!s.west){const R=(e,yy,c,m)=>{const L=[];for(let i=0;i<56;i++){const w=i/56*6.2832,r=seeRand(s,w)+e;L.push([s.x+Math.sin(w)*r,yy,s.z+Math.cos(w)*r])}for(let i=0;i<56;i++)g.poly([[s.x,yy,s.z],L[i],L[(i+1)%56]],c,m)};R(6,H+.02,'#cdb987',M.GRAS);R(0,H+.06,'#2a7f9a',M.WASSER)}
+    for(const s of SEEN)if(!s.west){const R=(e,yy,c,m,g)=>{const L=[];for(let i=0;i<56;i++){const w=i/56*6.2832,r=seeRand(s,w)+e;L.push([s.x+Math.sin(w)*r,yy,s.z+Math.cos(w)*r])}for(let i=0;i<56;i++)g.poly([[s.x,yy,s.z],L[i],L[(i+1)%56]],c,m)};R(6,H+.02,'#cdb987',M.GRAS,g);const wa=new MB();R(0,H+.06,'#2a7f9a',M.WASSER,wa);E.mesh(wa,{stat:1,noShadow:1,wasser:1})}felder(FELDER);
     E.mesh(g,{stat:1,noShadow:1})}
   // Gebirge: 10-m-Raster in Stücken, Farbe nach Höhe und Steigung
-  {const C=22,Y=(x,z)=>{const o=aussen(x,z);return o<42?H+bergH(x,z):Math.max(-1.7,H-(o-42)*.05)};for(let J=0;J<BG.nz;J+=C)for(let I=0;I<BG.nx;I+=C){const g=new MB();for(let j=J;j<Math.min(BG.nz,J+C);j++)for(let i=I;i<Math.min(BG.nx,I+C);i++){const x=BG.x0+i*10,z=BG.z0+j*10;if(aussen(x+5,z+5)>84||inLoch(x+5,z+5))continue;const a=Y(x,z),b=Y(x+10,z),c=Y(x+10,z+10),d=Y(x,z+10),h=(a+b+c+d)/4,s=(Math.max(a,b,c,d)-Math.min(a,b,c,d))/10,q=rr(),o=aussen(x+5,z+5);
-      const f=o>49?'#dcc896':h>142+q*8?(s>1.1?'#a9adb2':'#eef2f5'):s>.72?(q<.5?'#8b857b':'#7d776e'):h>112?(q<.5?'#9a9a86':'#8d8f7c'):h>70?(q<.5?'#6f8a4c':'#7a8f55'):h>.6?(q<.5?'#648f46':'#6b9649'):GRUEN;const m=s>.72||h>112?0:M.GRAS;
+  {const C=22,Y=(x,z)=>{const o=aussen(x,z);return o<42?H+bergH(x,z):Math.max(-1.7,H-(o-42)*.05)};
+    // weiche Normalen und Farbverlauf: Wiese, Alm, Geröll, Fels, Schnee
+    const st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),FA=['#6f9a4a','#76904e','#8f8d74','#857d72','#eef2f5','#dcc896'].map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))),ecke=(g,x,y,z)=>{const nx=Y(x-10,z)-Y(x+10,z),nz=Y(x,z-10)-Y(x,z+10),s=Math.hypot(nx,nz)/20,h=y-H,w=Math.sin(x*.031+z*.017)*Math.sin(z*.027-x*.011)*.5+Math.sin(x*.09+1)*Math.sin(z*.083)*.25;let c=mix(FA[0],FA[1],st(25,85,h+w*30));c=mix(c,FA[2],st(88,122,h+w*26));c=mix(c,FA[3],st(.48,.80,s+w*.12));c=mix(c,FA[4],st(128,150,h+w*22)*(1-st(.75,1.25,s)));if(kueste(x,z)>49)c=FA[5];return g.v([x,y,z],[nx,20,nz],c,M.GRAS)};
+    for(let J=0;J<BG.nz;J+=C)for(let I=0;I<BG.nx;I+=C){const g=new MB();for(let j=J;j<Math.min(BG.nz,J+C);j++)for(let i=I;i<Math.min(BG.nx,I+C);i++){const x=BG.x0+i*10,z=BG.z0+j*10;if(aussen(x+5,z+5)>84||inLoch(x+5,z+5))continue;const a=Y(x,z),b=Y(x+10,z),c=Y(x+10,z+10),d=Y(x,z+10),h=(a+b+c+d)/4,s=(Math.max(a,b,c,d)-Math.min(a,b,c,d))/10,q=rr(),o=aussen(x+5,z+5);
+      const f=[[x,a,z],[x+10,b,z],[x+10,c,z+10],[x,d,z+10]].map(p=>ecke(g,...p));
       // gleiche Diagonale wie bergH
-      g.poly([[x,a,z],[x+10,b,z],[x+10,c,z+10]],f,m);g.poly([[x,a,z],[x+10,c,z+10],[x,d,z+10]],f,m)}if(g.i.length)E.mesh(g,{stat:1,noShadow:1})}}
+      g.i.push(f[0],f[1],f[2],f[0],f[2],f[3])}if(g.i.length)E.mesh(g,{stat:1,noShadow:1})}}
   // ---------- Straßen ----------
   const knick=(k,i)=>{const p=k.p[i],[dx,dz]=tangente(k,i);return{x:p[0],z:p[1],nx:-dz,nz:dx,y:k.h?k.h[i]:HS}},naheAbf=()=>false,nahRampe=(x,z,r)=>AUSF.some(q=>Math.hypot(KN[q.k].x-x,KN[q.k].z-z)<r)||KA.some(k=>k.typ=='rampe'&&(Math.hypot(k.p[0][0]-x,k.p[0][1]-z)<r||Math.hypot(k.p[k.p.length-1][0]-x,k.p[k.p.length-1][1]-z)<r));
   const BP=[];for(const k of KA)if(k.typ=='bahn')k.p.forEach((p,i)=>{if(!(k.h?.[i]>.5))BP.push(p)});
@@ -49,7 +53,7 @@ EXTRA.push(E=>{
   // Geländer nicht mitten auf eine Nachbarfahrbahn gleicher Höhe setzen
   const ebene=(k,x,z,y)=>KA.some(q=>q!=k&&q.h&&q.p.some((p,i)=>(p[0]-x)**2+(p[1]-z)**2<9&&Math.abs(q.h[i]-y)<1));
   for(const k of KA){if(k.typ=='ort')continue;const b=new MB(),n=k.p.length,bahn=k.typ=='bahn',renn=k.typ=='renn',B0=BREIT[k.typ];
-    const band=(A,B,a0,a1,c,m,d=0,b0=a0,b1=a1)=>b.poly([[A.x+A.nx*a0,A.y+d,A.z+A.nz*a0],[B.x+B.nx*b0,B.y+d,B.z+B.nz*b0],[B.x+B.nx*b1,B.y+d,B.z+B.nz*b1],[A.x+A.nx*a1,A.y+d,A.z+A.nz*a1]],c,m);
+    const band=(A,B,a0,a1,c,m,d=0,b0=a0,b1=a1,u)=>b.poly([[A.x+A.nx*a0,A.y+d,A.z+A.nz*a0],[B.x+B.nx*b0,B.y+d,B.z+B.nz*b0],[B.x+B.nx*b1,B.y+d,B.z+B.nz*b1],[A.x+A.nx*a1,A.y+d,A.z+A.nz*a1]],c,m,u&&[[u[0],0],[u[0],0],[u[1],0],[u[1],0]]);
     // Übergang Autobahn – Landstraße: Fahrbahn wird auf 60 m schmaler
     const nass=(x,z)=>!!k.see&&kueste(x,z)>-12,breite=q=>{if(k.typ!='land')return B0;let w=B0;for(const e of ENDEN)if(e.id==k.a||e.id==k.b)w=Math.max(w,12.5-(12.5-B0)*Math.min(1,Math.hypot(q.x-e.x,q.z-e.z)/60));return w};
     // Brücke oder Damm: unter der Fahrbahn Böschung, über der Autobahn freie Durchfahrt
@@ -64,10 +68,10 @@ EXTRA.push(E=>{
         if(i&&!k.damm&&offen!=(k.hoch&&(k.h[i]+k.h[i-1])/2>2.4||nass((k.p[i][0]+k.p[i-1][0])/2,(k.p[i][1]+k.p[i-1][1])/2)||ueberBahn((k.p[i][0]+k.p[i-1][0])/2,(k.p[i][1]+k.p[i-1][1])/2,18))){const w=B0+.4;b.poly([[A.x-A.nx*w,H,A.z-A.nz*w],[A.x+A.nx*w,H,A.z+A.nz*w],[A.x+A.nx*w,A.y-.05,A.z+A.nz*w],[A.x-A.nx*w,A.y-.05,A.z-A.nz*w]],'#a9a59a')}}}
     let L=0;for(let i=0;i<n-1;i++){let A=knick(k,i),B=knick(k,i+1);const a=innenOrt(A.x,A.z),c=innenOrt(B.x,B.z);if(a&&c)continue;const l=Math.hypot(A.x-B.x,A.z-B.z),mx=(A.x+B.x)/2,mz=(A.z+B.z)/2;
       if(a||c){let u=0,o=1;for(let s=0;s<12;s++){const t=(u+o)/2;innenOrt(A.x+(B.x-A.x)*t,A.z+(B.z-A.z)*t)==a?u=t:o=t}const R={...(a?B:A),x:A.x+(B.x-A.x)*u,z:A.z+(B.z-A.z)*u},dx=(a?-1:1)*(B.x-A.x)/l,dz=(a?-1:1)*(B.z-A.z)/l,T={...R,x:R.x+dx*2.2,z:R.z+dz*2.2},w=B0;b.poly([[R.x+R.nx*w,HS,R.z+R.nz*w],[R.x-R.nx*w,HS,R.z-R.nz*w],[T.x-T.nx*w,.012,T.z-T.nz*w],[T.x+T.nx*w,.012,T.z+T.nz*w]],TEER,AS);if(a)A=R;else B=R}
-      if(bahn){const auf=naheAbf(mx,mz,18),rand=nahRampe(mx,mz,46);for(const s of[1,-1]){band(A,B,s*2.4,s*12.5,TEER,AS);if(!auf)band(A,B,s*3,s*3.2,'#e6e3d6',0,.03);if(!rand)band(A,B,s*11.4,s*11.6,'#e6e3d6',0,.03);if(L%18<9)band(A,B,s*6.55,s*6.7,'#e6e3d6',0,.03)}if(auf||ENDEN.some(q=>Math.hypot(q.x-mx,q.z-mz)<10))band(A,B,-2.4,2.4,TEER,AS)}
+      if(bahn){const auf=naheAbf(mx,mz,18),rand=nahRampe(mx,mz,46);for(const s of[1,-1]){band(A,B,s*2.4,s*12.5,TEER,AS,0,s*2.4,s*12.5,[.8,3.69]);if(!auf)band(A,B,s*3,s*3.2,'#e6e3d6',0,.03);if(!rand)band(A,B,s*11.4,s*11.6,'#e6e3d6',0,.03);if(L%18<9)band(A,B,s*6.55,s*6.7,'#e6e3d6',0,.03)}if(auf||ENDEN.some(q=>Math.hypot(q.x-mx,q.z-mz)<10))band(A,B,-2.4,2.4,TEER,AS)}
       else if(k.typ=='rampe'){band(A,B,-B0,B0,TEER,AS,-.003);for(const e of[1,-1])if(!strasseBahn(A,e*3.3))band(A,B,e*3.2,e*3.34,'#e6e3d6',0,.03)}
       else if(renn){band(A,B,-B0,B0,'#3f4044',AS);const k1=(i%4<2)?'#d8241c':'#f2f0ea';for(const s of[1,-1])band(A,B,s*(B0-.1),s*(B0+.7),k1,0,.02);if(L%16<5)band(A,B,-.07,.07,'#e6e3d6',0,.03)}
-      else{const wA=breite(A),wB=breite(B),RD=naheAbf(mx,mz,15);band(A,B,-wA,wA,TEER,AS,RD?-.004:0,-wB,wB);if(!RD){for(const s of[1,-1])band(A,B,s*(wA-.5),s*(wA-.36),'#e6e3d6',0,.03,s*(wB-.5),s*(wB-.36));if(L%12<6&&!(k.bruecke&&(i<2||i>n-4)))band(A,B,-.07,.07,'#e6e3d6',0,.03)}}
+      else{const wA=breite(A),wB=breite(B),RD=naheAbf(mx,mz,15);band(A,B,-wA,wA,TEER,AS,RD?-.004:0,-wB,wB,wA==5&&wB==5?[2.92,5.08]:null);if(!RD){for(const s of[1,-1])band(A,B,s*(wA-.5),s*(wA-.36),'#e6e3d6',0,.03,s*(wB-.5),s*(wB-.36));if(L%12<6&&!(k.bruecke&&(i<2||i>n-4)))band(A,B,-.07,.07,'#e6e3d6',0,.03)}}
       L+=l;if(b.i.length>30000&&0)break}
     E.mesh(b,{stat:1,noShadow:1});
     // Leitplanken, Leitpfosten, Reifenstapel
