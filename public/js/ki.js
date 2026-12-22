@@ -42,9 +42,9 @@ export function pedSchritt(p,dt){
 export function flucht(p,vor,s=8){if(p.tot||p.typ!='zivil')return;p.st='flucht';p.vor={x:vor.x,z:vor.z};p.bis=G.t+s+rnd(3)}
 export function panik(x,z,r,s=8){for(const p of G.peds.values())if(p.own&&p.st!='kampf'&&hyp(p.x-x,p.z-z)<r)flucht(p,{x,z},s);for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&hyp(c.x-x,c.z-z)<r*.8)c.ai.panik=G.t+s+3}
 // Schaden an Personen; von 'ich' löst Fahndung aus
-G.pedSchaden=(p,d,von,kx=0,kz=0,o={})=>{if(p.tot)return;if(!p.own){G.netz?.ev({k:'phit',to:p.owner,id:p.id,d:Math.round(d),kx:+kx.toFixed(1),kz:+kz.toFixed(1)});if(von=='ich'){G.verbrechen(p.typ=='zivil'?14:30,'Angriff')}return}
+G.pedSchaden=(p,d,von,kx=0,kz=0,o={})=>{if(p.tot)return;if(!p.own){G.netz?.ev({k:'phit',to:p.owner,id:p.id,d:Math.round(d),kx:+kx.toFixed(1),kz:+kz.toFixed(1)});if(von=='ich'){p.meinT=G.t;G.verbrechen(p.typ=='zivil'?14:30,'Angriff')}return}
   p.hp-=d;if(p.typ=='gang')G.gangWut?.(p.x,p.z);const pol=p.typ=='cop'||p.typ=='swat';for(let i=0;i<4;i++)G.fx.push({x:p.x,y:p.y+1.3,z:p.z,vx:rnd(-2,2),vy:rnd(1,3),vz:rnd(-2,2),g:6,l:.45,s:.12,c:pol?[.6,.8,1.4]:[1.5,1.3,.6],a:1,k:2,r:rnd(6)});
-  if(p.hp<=0){p.tot=G.t;p.fd=kx*Math.sin(p.h)+kz*Math.cos(p.h)>0?-1:1;p.kvx=kx;p.kvz=kz;p.st='tot';G.ton?.uff(p.x,p.z);if(von=='ich'){G.verbrechen(pol?48:p.typ=='verk'?40:p.typ=='gang'?9:22,pol?'Polizist ausgeschaltet':'Passant ausgeschaltet');G.beute(p)}G.pedTot?.(p,von)}
+  if(p.hp<=0){p.tot=G.t;p.fd=kx*Math.sin(p.h)+kz*Math.cos(p.h)>0?-1:1;p.kvx=kx;p.kvz=kz;p.st='tot';G.ton?.uff(p.x,p.z);if(von=='ich'){G.mord(p);G.beute(p)}G.pedTot?.(p,von)}
   else{if(hyp(kx,kz)>3.5){p.liegt=G.t+1.6;p.fall=Math.max(p.fall,.35);p.kvx=kx;p.kvz=kz;p.fd=kx*Math.sin(p.h)+kz*Math.cos(p.h)>0?-1:1}if(von=='ich'){G.verbrechen(pol?22:p.typ=='gang'?3:7,'Körperverletzung');if(p.typ=='zivil'){if(p.seed%5==0&&!G.me.car)p.st='kampf';else flucht(p,G.me)}}}};
 
 // ---------- Nachschub ----------

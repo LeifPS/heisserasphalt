@@ -6,12 +6,26 @@ import {neuesAuto,vF,schaden,rauch} from './physik.js';
 import {neuerPed,geheZu,route,neueKi,lenke,drin,spurPkt,kiFahrer} from './ki.js';
 const STUFE=[0,10,45,115,220,360],R=[[0,1],[1,0],[0,-1],[-1,0]];
 G.sterne=0;G.hitze=0;G.unge=0;
-// Wird jemand Zeuge? Kleine Taten zählen nur, wenn jemand in der Nähe ist
-G.verbrechen=(p,was)=>{const m=G.me;if(m.tot)return;let z=p>=20;if(!z)for(const q of G.peds.values())if(!q.tot&&dist(q,m)<32){z=true;break}if(!z)for(const c of G.cars.values())if(c.drv&&c!=m.car&&dist(c,m)<38){z=true;break}if(!z)return;G.hitze=Math.min(480,G.hitze+p);let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(s>G.sterne){G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0};
-export function fahndungWeg(){G.sterne=0;G.hitze=0;G.unge=0;for(const c of G.cars.values())if(c.own&&c.ai?.pol)c.ai.pol=2;for(const p of[...G.peds.values()])if(p.own&&(p.typ=='cop'||p.typ=='swat')&&!p.tot)p.ab=G.t+4}
+// Sieht oder hört es jemand? Schüsse sind weiter zu hören als ein aufgebrochenes Auto zu sehen
+function zeuge(){const m=G.me,r=G.t-(G.schussT??-99)<2?75:32;if(G.sterne&&G.gesehen)return true;
+  for(const q of G.peds.values())if(!q.tot&&dist(q,m)<r&&(r>32||dist(q,m)<9||frei(q.x,q.y+1.6,q.z,m.x,m.y+1.4,m.z)))return true;
+  for(const c of G.cars.values())if(c.drv&&c.drv.t!='me'&&c!=m.car&&dist(c,m)<Math.max(38,r))return true;return false}
+// p = Schwere, was = Text, min = so viele Sterne gibt es mindestens, o.laut = fällt auch ohne Zeugen auf,
+// o.funk = ohne Zeugen erst nach so vielen Sekunden, o.leiche = kann später entdeckt werden
+const spaeter=[],leichen=[];let lT=0;
+G.verbrechen=(p,was,min=0,o={})=>{const m=G.me;if(m.tot)return;if(!o.laut&&!zeuge()){if(o.funk)spaeter.push({t:G.t+o.funk,p,was,min});else if(o.leiche)leichen.push({q:o.leiche,t:G.t,was,min});return}
+  G.hitze=Math.min(480,Math.max(G.hitze+p,STUFE[min]));let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(s>G.sterne){G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0};
+G.mord=q=>{const pol=q.typ=='cop'||q.typ=='swat';if(pol)G.verbrechen(60,'Polizist getötet',3,{funk:9});else if(q.typ=='gang')G.verbrechen(9,'Schießerei');else G.verbrechen(40,q.typ=='verk'?'Verkäufer getötet':'Mord',2,{leiche:q})};
+G.diebstahl=k=>{if(k=='panzer')G.verbrechen(60,'Panzer gestohlen',5,{laut:1});else if(k=='heli')G.verbrechen(60,'Polizeihubschrauber gestohlen',4,{laut:1});else if(CARS[k].flug)G.verbrechen(50,'Hubschrauber gestohlen',3,{funk:25});else G.verbrechen(45,'Polizeifahrzeug gestohlen',3,{funk:12})};
+function entdecken(){for(let i=spaeter.length;i--;)if(G.t>spaeter[i].t){const e=spaeter.splice(i,1)[0];G.verbrechen(e.p,e.was,e.min,{laut:1})}
+  if(G.t<lT)return;lT=G.t+.4;const m=G.me;
+  for(let i=leichen.length;i--;){const l=leichen[i],q=l.q;if(G.t-l.t>60||!G.peds.has(q.id)){leichen.splice(i,1);continue}
+    if(l.finder){if(l.finder.tot||!G.peds.has(l.finder.id)){l.finder=null;continue}if(G.t<l.ruf)continue;leichen.splice(i,1);if(dist(m,q)<120&&!m.tot){G.verbrechen(40,'Leiche gemeldet',l.min,{laut:1});if(!G.gesehen){G.letzte={x:q.x,z:q.z};G.unge=3.1}}continue}
+    if(G.t-l.t>2)for(const p of G.peds.values())if(!p.tot&&p.typ=='zivil'&&dist(p,q)<16&&frei(p.x,p.y+1.6,p.z,q.x,q.y+.6,q.z)){l.finder=p;l.ruf=G.t+5;p.st='flucht';p.vor={x:q.x,z:q.z};p.bis=G.t+9;if(dist(m,q)<120)G.hud?.meldung('Leiche entdeckt','Jemand ruft gerade die Polizei.',3);break}}}
+export function fahndungWeg(){spaeter.length=0;G.sterne=0;G.hitze=0;G.unge=0;for(const c of G.cars.values())if(c.own&&c.ai?.pol)c.ai.pol=2;for(const p of[...G.peds.values()])if(p.own&&(p.typ=='cop'||p.typ=='swat')&&!p.tot)p.ab=G.t+4}
 const SOLL=[[0,0,0,0,0],[1,0,0,0,0],[2,0,0,0,0],[2,1,0,1,0],[2,1,1,1,0],[1,1,2,1,1]]; // Streife, Polizei-SUV, SWAT, Heli, Panzer
 const ART=['polizei','polizeisuv','swat','heli','panzer'];let sT=0;
-export function polizeiSchritt(dt){const m=G.me,s=G.sterne;
+export function polizeiSchritt(dt){entdecken();const m=G.me,s=G.sterne;
   // gesehen?
   let ges=false;if(s&&!m.tot){for(const p of G.peds.values())if(p.own&&!p.tot&&(p.typ=='cop'||p.typ=='swat')&&dist(p,m)<55&&frei(p.x,p.y+1.6,p.z,m.x,m.y+1.3,m.z)){ges=true;break}if(!ges)for(const c of G.cars.values())if(c.own&&c.ai?.pol==1&&c.drv&&dist(c,m)<(c.kind=='heli'?75:60)&&frei(c.x,c.y+(c.kind=='heli'?0:1.4),c.z,m.x,m.y+1.3,m.z)){ges=true;break}
     if(ges){G.unge=0;G.letzte={x:m.x,z:m.z}}else{G.unge+=dt;if(G.unge>9+s*1.6){G.unge=0;G.sterne--;G.hitze=STUFE[G.sterne]+.1;if(!G.sterne){fahndungWeg();G.hud?.meldung('Abgehängt!','Die Polizei hat dich verloren.')}}}}G.gesehen=ges;const Z=G.letzte&&!ges&&G.unge>3?G.letzte:m;
