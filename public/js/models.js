@@ -241,10 +241,32 @@ export const PROPS={
   automat:b=>b.box(0,.95,0,.9,1.9,.7,'#c8241c',0,{ch:.05}).box(-.1,1.15,.355,.58,1.2,.02,'#bfe4f0',M.LAMPE).box(.33,1.1,.36,.14,.4,.02,'#22242a').box(0,.3,.36,.6,.18,.02,'#111'),
   haltestelle:b=>{b.box(0,2.45,0,3.6,.1,1.5,'#3a4048',0,{ch:.02});for(const x of[1.7,-1.7])b.box(x,1.2,-.6,.08,2.4,.08,'#3a4048');b.box(0,1.3,-.68,3.4,1.9,.03,'#9fc0cc',M.METALL).box(0,.5,-.35,2.4,.06,.4,'#9a6a3c').box(2.2,1.4,0,.08,2.8,.08,'#444').box(2.2,2.6,.03,.5,.5,.04,'#f2c21c');return b},
 };
-const BL=['#4f8a3c','#5d9a44','#417a38','#6fa04a'];
+// ---------- Bäume: v = Wuchsform 0..2, fein = Nahmodell mit einzelnen Blättern ----------
+const LF=['#54803a','#618c40','#48733a','#6f9446'],RI='#6a5138',mische=(c,k)=>c.map(v=>Math.max(0,Math.min(255,v*k)));
+// Laubballen: [x,y,z,rx,ry,rz], Normalen zeigen von der Kronenmitte weg, unten und innen dunkler
+function krone(b,r,B,farbe,fein,o={}){let y0=1e9,y1=-1e9,mx=0,mz=0;for(const q of B){y0=Math.min(y0,q[1]-q[4]);y1=Math.max(y1,q[1]+q[4]);mx+=q[0]/B.length;mz+=q[2]/B.length}const my=y0+(y1-y0)*.38,C=farbe.map(c=>rgb(c).map(v=>v*255)),n=o.n||8,k=o.k||4;
+  B.forEach((q,bi)=>{const G=[],c=C[bi%C.length],pt=(a,w,e)=>{const P=[q[0]+Math.sin(a)*Math.cos(w)*q[3]*e,q[1]+Math.cos(a)*q[4]*e,q[2]+Math.sin(a)*Math.sin(w)*q[5]*e],N=[Math.sin(a)*Math.cos(w),Math.cos(a),Math.sin(a)*Math.sin(w)],K=[P[0]-mx,P[1]-my,P[2]-mz],l=Math.hypot(...K)||1;return[P,N.map((v,i)=>v*.55+K[i]/l*.75+(i==1?.12:0)),(.58+.54*Math.max(0,Math.min(1,(P[1]-y0)/(y1-y0))))*(.86+.14*N[1])]};
+    for(let i=0;i<=k;i++){const L=[];for(let j=0;j<n;j++){const[P,N,h]=pt(i/k*Math.PI,(j+(i&1)*.5)/n*Math.PI*2,i&&i<k?.86+r()*.26:1);L.push(b.v(P,N,mische(c,h*(.9+r()*.2)*(fein?.76:1)),M.LAUB))}G.push(L)}
+    for(let i=0;i<k;i++)for(let j=0;j<n;j++){const l=(j+1)%n;if(i)b.i.push(G[i][j],G[i][l],G[i+1][l]);if(i<k-1||1)b.i.push(G[i][j],G[i+1][l],G[i+1][j])}
+    if(fein){const Z=Math.round((o.blatt||95)*q[3]*q[4]);for(let i=0;i<Z;i++){const a=Math.acos(1-1.86*r()),w=r()*6.283,[P,N,h]=pt(a,w,.93+r()*.2),g=(o.g||.21)*(.7+r()*.7),u=r()*6.283,t=[Math.cos(u),(r()-.65)*1.1,Math.sin(u)],s=[-Math.sin(u)*.62,(r()-.5)*.7,Math.cos(u)*.62],F=mische(c,h*(.80+r()*.45)),e=[[-1,0],[.1,-1],[1.15,0],[.1,1]].map(([x,z])=>b.v(P.map((v,i)=>v+t[i]*x*g+s[i]*z*g),N,F,M.LAUB));b.i.push(e[0],e[1],e[2],e[0],e[2],e[3])}}})}
+const stamm=(b,h,r0,r1,c=RI,n=7)=>b.cyl(0,h/2-.05,0,r0,r1,h+.1,c,0,n,'y',0).cyl(0,.12,0,r0*1.45,r0*.98,.3,c,0,n,'y',0),ast=(b,x,y,z,ry,rx,l,r0,c=RI)=>b.at(x,y,z,ry,()=>b.cyl(0,l/2,0,r0,r0*.55,l,c,0,5,'y',0),rx);
+// Nadelbaum: Astkränze mit gezacktem, hängendem Rand
+function kranz(b,r,y,R,h,c,fein,n=9){const C=rgb(c).map(v=>v*255),S=[],o=r()*6,sp=b.v([0,y+h,0],[0,1,0],mische(C,1.12),M.LAUB);for(let i=0;i<n*2;i++){const w=o+i/(n*2)*6.283,q=(i&1?.66:1)*(.9+r()*.2),x=Math.cos(w),z=Math.sin(w);S.push([b.v([x*R*.42,y+h*.45,z*R*.42],[x,.85,z],mische(C,.8),M.LAUB),b.v([x*R*q,y-(i&1?.02:.16)*h-R*.08,z*R*q],[x,.55,z],mische(C,i&1?.58:1.05),M.LAUB)])}const m=b.v([0,y+h*.2,0],[0,-1,0],mische(C,.35),M.LAUB);
+  S.forEach((a,i)=>{const d=S[(i+1)%S.length];b.i.push(sp,a[0],d[0],a[0],a[1],d[1],a[0],d[1],d[0],m,a[1],d[1])});
+  if(fein)for(let i=0;i<n*3;i++){const w=r()*6.283,q=R*(.45+r()*.62),x=Math.cos(w),z=Math.sin(w),Y=y+h*(1-q/R)*.55-R*.03,g=.11+r()*.07,F=mische(C,.8+r()*.5),N=[x,.8,z],l=R*.24;const e=[b.v([x*q-z*g,Y,z*q+x*g],N,F,M.LAUB),b.v([x*q+z*g,Y,z*q-x*g],N,F,M.LAUB),b.v([x*(q+l),Y-l*.55,z*(q+l)],N,F,M.LAUB)];b.i.push(...e)}}
+const palme=(b,r,v,fein)=>{const n=8+v,b0=.16+v*.07,X=i=>Math.sin(i/n*1.5)*i*b0,Y=i=>.35+i*.68;for(let i=0;i<n;i++)b.at(X(i),Y(i),0,0,()=>b.cyl(0,0,0,.19-.011*i,.165-.011*i,.74,i&1?'#8a7050':'#7d6446',0,8,'y',0),0,-Math.atan2(X(i+1)-X(i),.68));const x0=X(n),y0=Y(n)-.3,A=fein?13:10;b.ball(x0,y0-.12,0,.26,.24,.26,'#6a4a2a',0,6);
+  for(let i=0;i<A;i++){const w=i/A*6.283+r()*.3,st=.35+r()*.75,l=2.3+r()*.7,c=Math.cos(w),s=Math.sin(w),C=rgb(i%3?'#5d8f42':'#4c7c3a').map(v=>v*255),K=5,P=[];for(let k=0;k<=K;k++){const t=k/K,q=l*t,y=y0+st*Math.sin(t*2.2)*1.0-t*t*1.75,br=.34*Math.sin(Math.min(1,t*1.15+.12)*3.0)+.02;P.push([x0+c*q,y,s*q,br])}
+    for(let k=0;k<K;k++){const a=P[k],d=P[k+1];for(const e of[1,-1]){const N=[-s*e*.45+c*.2,1,c*e*.45+s*.2],F=mische(C,.72+k*.09),o=[b.v([a[0],a[1],a[2]],N,F,M.LAUB),b.v([d[0],d[1],d[2]],N,F,M.LAUB),b.v([d[0]-s*e*d[3],d[1]-d[3]*.55,d[2]+c*e*d[3]],N,mische(C,.98),M.LAUB),b.v([a[0]-s*e*a[3],a[1]-a[3]*.55,a[2]+c*e*a[3]],N,mische(C,.98),M.LAUB)];b.i.push(o[0],o[1],o[2],o[0],o[2],o[3])}}}};
 export const BAEUME=[
-  (b,r)=>{b.cyl(0,1.2,0,.2,.13,2.5,'#6a4a30',0,7);b.ball(0,3.6,0,1.6,1.4,1.6,BL[0],M.LAUB,8,{jit:.28,rnd:r});b.ball(.7,2.9,.4,1,.85,1,BL[1],M.LAUB,7,{jit:.28,rnd:r});b.ball(-.65,3.1,-.4,1.05,.9,1.05,BL[2],M.LAUB,7,{jit:.28,rnd:r})},
-  (b,r)=>{b.cyl(0,.9,0,.17,.12,1.8,'#5a4030',0,7);for(let i=0;i<4;i++)b.cyl(0,1.9+i*.95,0,1.45-i*.3,.12,1.5,i&1?'#2f6a48':'#28603f',M.LAUB,8)},
-  (b,r)=>{b.cyl(0,1.6,0,.15,.1,3.2,'#d9d5c8',0,7);b.ball(0,4.3,0,1.05,1.9,1.05,BL[3],M.LAUB,8,{jit:.25,rnd:r});b.ball(.2,3,.2,.8,.8,.8,BL[1],M.LAUB,7,{jit:.25,rnd:r})},
-  (b,r)=>{for(let i=0;i<7;i++)b.at(Math.sin(i*.18)*.25*i*.3,.4+i*.72,0,0,()=>b.cyl(0,0,0,.17-.01*i,.14-.01*i,.76,i&1?'#8a6a48':'#7a5c3c',0,8));for(let i=0;i<8;i++)b.at(.62,5.2,0,i*.785,()=>{b.box(0,.12,.85,.42,.05,1.3,'#4c9a4a',M.LAUB,{rx:.15,top:.8});b.box(0,-.28,1.95,.32,.05,1.2,'#3f8a42',M.LAUB,{rx:.65,top:.7})})},
-  (b,r)=>{b.ball(0,.5,0,.8,.6,.7,BL[2],M.LAUB,8,{jit:.3,rnd:r})}];
+  // Laubbaum: rund, ausladend, hoch
+  (b,r,v=0,f=false)=>{const F=[LF[v],LF[(v+1)%4],LF[2]],H=[1.5,1.7,2.1][v];stamm(b,H+1,.2,.13);for(let i=0;i<3;i++)ast(b,0,H*.8+i*.15,0,i*2.1+v,.65,1.4,.075);
+    krone(b,r,v==0?[[0,3.75,0,1.45,1.25,1.45],[.95,3.0,.35,1.0,.85,1.0],[-.8,3.1,-.6,1.05,.9,1.05],[-.25,2.9,.95,.95,.8,.95],[.3,3.15,-1.0,.9,.8,.9]]:v==1?[[0,3.7,0,1.5,1.0,1.5],[1.4,3.2,.2,1.05,.8,1.05],[-1.3,3.25,.4,1.1,.8,1.1],[.2,3.1,1.3,1.05,.75,1.05],[-.2,3.2,-1.35,1.05,.8,1.05]]:[[0,5.1,0,1.0,1.05,1.0],[.45,4.0,.4,1.1,1.05,1.1],[-.55,3.9,-.3,1.1,1.0,1.1],[.1,3.0,-.55,1.0,.8,1.0],[-.2,3.05,.65,.95,.8,.95]],F,f)},
+  // Nadelbaum: Fichte, schlanke Tanne, Kiefer
+  (b,r,v=0,f=false)=>{if(v==2){stamm(b,4.6,.19,.1,'#8a5a3a');for(let i=0;i<4;i++)ast(b,0,2.7+i*.45,0,i*1.7,1.05,1.0,.05,'#8a5a3a');krone(b,r,[[0,4.9,0,1.1,.62,1.1],[.85,4.2,.3,.8,.42,.8],[-.8,4.0,-.25,.85,.42,.85],[.05,3.6,-.85,.7,.36,.7]],['#3f6b45','#4a744a','#375f40'],f,{g:.13,blatt:80});return}
+    stamm(b,1.6,.17,.13,'#5a4532');const n=v?8:7,R0=v?1.15:1.6,Hh=v?5.7:4.9;for(let i=0;i<n;i++){const t=i/n;kranz(b,r,.95+t*Hh*.86,R0*(1-t*.86),Hh/n*1.55,i&1?'#35623f':'#2e5839',f,v?8:9)}},
+  // Birke, Säulenpappel, Ahorn
+  (b,r,v=0,f=false)=>{if(v==1){stamm(b,1.6,.17,.12,'#75695a');krone(b,r,[[0,2.2,0,.62,1.0,.62],[.08,3.5,.05,.74,1.25,.74],[-.05,4.9,0,.60,1.25,.60],[0,6.1,0,.34,.8,.34]],[LF[1],LF[3]],f,{blatt:70});return}const w=!v;stamm(b,3.2,.14,.09,w?'#dcd8cc':RI);if(w)for(let i=0;i<7;i++)b.box(Math.cos(i*2.3)*.11,.5+i*.36,Math.sin(i*2.3)*.11,.09,.05,.09,'#3a3632');for(let i=0;i<3;i++)ast(b,0,1.9+i*.35,0,i*2.4,.55,1.2,.045,w?'#cfcabd':RI);
+    krone(b,r,w?[[0,4.6,0,.85,1.05,.85],[.5,3.7,.25,.75,.85,.75],[-.45,3.6,-.35,.75,.9,.75],[.05,3.0,.5,.6,.65,.6],[.1,3.1,-.6,.55,.6,.55]]:[[0,4.3,0,1.15,1.0,1.15],[.75,3.4,.4,.9,.8,.9],[-.75,3.45,.1,.95,.8,.95],[.1,3.2,-.85,.85,.75,.85]],w?['#7da04c','#8aa852','#6f9446']:[LF[3],LF[0],LF[1]],f)},
+  palme,
+  // Strauch
+  (b,r,v=0,f=false)=>krone(b,r,[[0,.5,0,.75,.55,.65],[.45,.36,.2,.5,.42,.5],[-.4,.38,-.2,.52,.42,.5]],[LF[v],LF[2]],f,{n:7,k:4,blatt:70,g:.12})];

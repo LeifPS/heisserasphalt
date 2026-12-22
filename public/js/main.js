@@ -24,6 +24,7 @@ import {SPERREN} from './taktik.js';
 import {kennzeichen} from './fahndung.js';
 import {macheRadio,SENDER} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
+import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,JSON.stringify(v))}catch{}};
@@ -31,7 +32,7 @@ let E,wuerfel,ring,schein,ampelM,bereit=false,laeuft=false,letzte=0,tz=0;
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),lade=p=>$('lade').firstChild.style.width=p+'%';
 // Klare Meldung statt leerer Fläche. Kein automatischer Neuversuch: wiederholte Abstürze sperren WebGL im ganzen Browser.
 function kaputt(t){G.testStop=true;$('start').hidden=false;$('hud').hidden=true;$('online').disabled=$('solo').disabled=true;$('fehler').textContent=t}
-async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();kaputt('Die Grafik ist abgestürzt, das Spiel wurde angehalten. Starte den Browser neu, bevor du es noch einmal versuchst.')});try{E=G.E=new Engine(cv,G.grafikHoch===true)}catch(e){console.error(e);kaputt(e.message=='WebGL2 fehlt'?'WebGL2 ist gerade nicht verfügbar. Starte den Browser neu und prüfe, ob die Hardwarebeschleunigung eingeschaltet ist.':'Grafikfehler: '+String(e.message).slice(0,300));throw e}
+async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();E?.eff.verloren();kaputt('Die Grafik ist abgestürzt, das Spiel wurde angehalten. Starte den Browser neu, bevor du es noch einmal versuchst.')});try{E=G.E=new Engine(cv,G.grafikHoch===true)}catch(e){console.error(e);kaputt(e.message=='WebGL2 fehlt'?'WebGL2 ist gerade nicht verfügbar. Starte den Browser neu und prüfe, ob die Hardwarebeschleunigung eingeschaltet ist.':'Grafikfehler: '+String(e.message).slice(0,300));throw e}
   lade(15);await pause(20);E.setAtlas(makeAtlas());try{document.fonts?.ready}catch{}initDraw(E);lade(35);await pause(10);bauStadt(E);lade(70);await pause(10);for(const k of['sport','limousine','polizei','kleinwagen','suv']){modell(k);await pause(1)}lade(85);
   let b=new MB();b.box(0,0,0,1,1,1,'#ffffff',MAT.LEUCHT);wuerfel=E.mesh(b,{noShadow:1});b=new MB();for(let i=0;i<28;i++){const a=i/28*TAU,q=(i+1)/28*TAU;b.poly([[Math.cos(a),0,Math.sin(a)],[Math.cos(q),0,Math.sin(q)],[Math.cos(q),1,Math.sin(q)],[Math.cos(a),1,Math.sin(a)]],'#ffffff',MAT.LEUCHT)}ring=E.mesh(b,{noShadow:1});b=new MB();b.box(0,0,0,.16,.02,.09,'#7ac07a').box(0,.012,0,.1,.012,.06,'#d8f0c8');schein=E.mesh(b);
   dekoStart(E);neuerSpieler({geld:lies('geld',150),waffen:lies('waffen',{faust:{mag:1,res:0}}),waffe:'faust',stat:lies('stat',{jobs:0,rennen:0})});G.hud=macheHud();G.uhrD=Date.now()/1000%86400-performance.now()/1000;
@@ -68,7 +69,7 @@ $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').o
 // ---------- Himmel ----------
 const mi=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function himmel(){const TAG=1500,h=G.stunde=((G.uhr/TAG*24)+15.5)%24,a=(h-6)/14*Math.PI,el=Math.sin(a),tag=cl((el+.06)/.3,0,1),nacht=1-tag,gold=cl(1-Math.abs(el-.13)/.32,0,1)*tag;const e=E.env;let s=el>-.05?[Math.cos(a)*.85,Math.max(.14,el),.42]:[-.4,.75,-.5];const l=Math.hypot(...s);e.sun=s.map(v=>v/l);
-  const sc=mi([2.2,1.93,1.55],[2.6,1.4,.66],gold);const st=cl((el+.02)/.14,0,1);e.sunCol=el>-.05?sc.map(v=>v*st*(.35+.65*tag)):[.13,.17,.30].map(v=>v*cl((-el-.05)/.12,0,1));e.zen=mi(mi([.013,.022,.06],[.14,.30,.66],tag),[.20,.25,.50],gold*.7);e.hor=mi(mi([.035,.045,.085],[.60,.71,.82],tag),[.98,.62,.40],gold*.85);e.night=cl(1-(el+.02)/.2,0,1);e.fog=.00088+.0003*nacht;const r=wetter();if(r>0){const g=mi([.42,.46,.50],[.03,.035,.05],nacht);e.hor=mi(e.hor,g,r*.9);e.zen=mi(e.zen,g.map(v=>v*.62),r*.9);e.sunCol=e.sunCol.map(v=>v*(1-r*.78));e.fog+=r*.0011;e.night=Math.max(e.night,r*.32)}}
+  const sc=mi([2.55,2.22,1.76],[2.9,1.5,.66],gold);const st=cl((el+.02)/.14,0,1);e.sunCol=el>-.05?sc.map(v=>v*st*(.35+.65*tag)):[.13,.17,.30].map(v=>v*cl((-el-.05)/.12,0,1));e.zen=mi(mi([.013,.022,.06],[.075,.205,.58],tag),[.20,.25,.50],gold*.7);e.hor=mi(mi([.035,.045,.085],[.50,.67,.88],tag),[.98,.62,.40],gold*.85);e.night=cl(1-(el+.02)/.2,0,1);e.fog=.00088+.0003*nacht;const r=wetter();if(r>0){const g=mi([.42,.46,.50],[.03,.035,.05],nacht);e.hor=mi(e.hor,g,r*.9);e.zen=mi(e.zen,g.map(v=>v*.62),r*.9);e.sunCol=e.sunCol.map(v=>v*(1-r*.78));e.fog+=r*.0011;e.night=Math.max(e.night,r*.32)}}
 // ---------- Zeichnen ----------
 const m1=M4.id(),m2=M4.id();
 function balken(a,b,d,r,g,bl){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1;M4.trs(m1,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(dx,dz),-Math.asin(dy/l),0,d,d,l);E.add(wuerfel,m1,r,g,bl)}
@@ -89,7 +90,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const p of G.peds.values()){const d=hyp(p.x-ex,p.z-ez);if(d>105||d>8&&!E.vis(p.x,1,p.z,1.4))continue;drawPed({x:p.x,y:p.y||0,z:p.z,h:p.h,k:p.k,gang:p.gang,v:p.v,fall:p.fall,fd:p.fd||1,waffe:p.waffe,pose:p.st=='hoch'?'hand':p.pose||(p.st=='kampf'?'kampf':0),schlag:p.sl,links:p.links})}
   for(const s of G.spieler.values()){if(!s.da||s.car&&!s.tot&&G.cars.has(s.car))continue;drawPed({x:s.x,y:s.y,z:s.z,h:s.h,k:s.k,gang:s.gang,v:s.v,fall:s.fall,waffe:s.waffe,nick:s.nick,luft:s.luft,pose:(s.zielt||G.t-(s.schussT||-9)<.7)&&!WAFFEN[s.waffe].nah?'ziel':G.t-(s.schlagT||-9)<.45?(s.waffe=='schlaeger'?'schlag':'kampf'):0,schlag:cl((G.t-(s.schlagT||-9))/.4,0,1)})}
   if(!m.car&&!m.fahrt){const zi=(G.zielt||G.t-(m.schussT||-9)<.8)&&!WAFFEN[m.waffe].nah,sl=G.t-(m.schlagT||-9);G.mf=G.mf||[0,0,0];const st=m.steigt;if(!(G.zielt&&WAFFEN[m.waffe].zoom))drawPed({x:m.x,y:st&&m.sitz?st.c.y+modell(st.c.kind).seat[1]*m.sitz*.9:m.y,z:m.z,h:st&&m.sitz?lerp(st.c.h-Math.PI/2,st.c.h,m.sitz):m.h,k:G.meinLook(),gang:m.gang,v:m.v,fall:m.art=='fest'&&m.tot?0:m.fall,waffe:st||m.tot&&m.art=='fest'?null:m.waffe,mf:G.mf,nick:c.pitch,luft:m.luft,links:m.links,pose:m.tot&&m.art=='fest'?'hand':st&&m.sitz>.4?'sitz':zi?'ziel':sl<.45?(m.waffe=='schlaeger'?'schlag':'kampf'):0,schlag:cl(sl/.4,0,1)});if(zi)G.mf.t=G.t}
-  dekoZeichne(E,dt);bahnZeichne(E);busZeichne(E);
+  naturZeichne(E);dekoZeichne(E,dt);bahnZeichne(E);busZeichne(E);
   // Beute, Markierungen, Leuchtspuren
   for(const p of G.pick){const y=p.y+.55+Math.sin(G.t*3+p.x)*.08;if(p.w)waffeAt(p.w,p.x,y,p.z,G.t*2,1.5);else{M4.trs(m1,p.x,y,p.z,G.t*2.4,.5,0,2.3);E.add(schein,m1)}E.part(p.x,y,p.z,.7,.5,.9,.4,.22,1)}
   const mark=(x,z,r,f,h=1.5)=>{const d=hyp(x-ex,z-ez);if(d>190)return;const y=boden(x,z),q=1+Math.sin(G.t*3)*.04;for(let i=0;i<4;i++)E.part(x,y+.4+i*.5,z,r*1.1,...f,.10,1);M4.trs(m1,x,y+.03,z,G.t*.4,0,0,r*q,.16,r*q);E.add(ring,m1,...f);M4.trs(m1,x,y+h+1+Math.sin(G.t*2.4)*.15,z,G.t*1.6,.785,.6,.34);E.add(wuerfel,m1,...f)};
@@ -115,7 +116,7 @@ export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{o
 // Im Hintergrund-Tab läuft die Welt für die Mitspieler weiter
 setInterval(()=>{if(document.hidden&&laeuft&&G.netz&&!G.testStop){for(let i=0;i<20;i++)schritt(.05);G.fx.length=G.spuren.length=0;letzte=performance.now()}},1000);
 function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;
-  fz+=dt;if(fz>4&&!G.festQ&&!document.hidden){fz=0;if(fm>27&&E.scale>.6)E.scale=Math.max(.6,E.scale*.85);else if(fm>27&&E.ao)E.ao=false;else if(fm>34)E.bloom=false}
+  fz+=dt;if(fz>4&&!G.festQ&&!document.hidden){fz=0;if(fm>27&&!E.eff.weniger()){if(E.scale>.6)E.scale=Math.max(.6,E.scale*.85);else if(fm>34)E.eff.z.bloom='aus'}}
   if(G.rand&&laeuft)M.dx+=G.rand*dt*500;if(!(G.pause&&!G.netz&&laeuft))schritt(Math.min(dt,.06));bild(dt);sp+=dt;if(sp>4&&laeuft){sp=0;merke('geld',G.me.geld);merke('waffen',G.me.waffen);merke('stat',G.me.stat)}}
 Object.assign(G,{schritt,bild,W,T,M,starte,kamT:kamera,modell});window.HA=G;
 los();

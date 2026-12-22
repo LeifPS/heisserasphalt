@@ -1,6 +1,7 @@
 // Die Stadt: Raster aus 6x6 Blöcken. Alles ist fest (gleicher Zufalls-Startwert), damit alle Mitspieler dieselbe Stadt sehen.
 import {MB,MAT as M,M4} from './engine.js';
-import {decal,BAEUME} from './models.js';
+import {decal} from './models.js';
+import {baeume,uferkarte,ferneBerge} from './natur.js';
 import {kueste,seeTiefe,vorort,vBoden,aufStrasse,fahrbahn,aufPlatz,bergH,inBerg,gleisD} from './land.js';
 export const N=8,NORD=200,P=72,RW=14,HB=(P-RW)/2,RAND=N*P/2;          // Blöcke, Abstand, Straßenbreite, halber Block
 export const PLAN=['RRVPRROR','RVTDSYR3','LDD4XSPR','SKZDDHWS','UFEDCDS5','11NBADTI','1PSQLSI2','RJGIIIII'];
@@ -140,8 +141,8 @@ export function bauStadt(E){
   for(let i=0;i<10;i++){const z0=ZN+(2*A+NORD)*i/10,z1=ZN+(2*A+NORD)*(i+1)/10;fl(-A-42,z0,-A-4,z1,.15,'#6f9a4a',M.GRAS);fl(A+4,z0,A+42,z1,.15,'#6f9a4a',M.GRAS)}
   fl(-A-42,A+4,A+42,A+42,.15,'#6f9a4a',M.GRAS);fl(-A-42,ZN-42,A+42,ZN,.15,'#6f9a4a',M.GRAS);fl(-A-4,ZN,A+4,-A-4,.15,'#6f9a4a',M.GRAS);
   band(42,.15,76,-1.55,'#dcc896',M.GRAS);E.mesh(u,{stat:1,noShadow:1});E.land=[A,A+NORD];
-  const w=new MB(),Q=7000;w.poly([[-Q,-.75,-Q],[Q,-.75,-Q],[Q,-.75,Q],[-Q,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1});
-  const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,mx=-1650+Math.sin(a)*d*3150,mz=-430+Math.cos(a)*d*3400;be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}E.mesh(be,{stat:1,noShadow:1});
+  const w=new MB(),Q=7000;w.poly([[-Q,-.75,-Q],[Q,-.75,-Q],[Q,-.75,Q],[-Q,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1,wasser:1});
+  const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,mx=-1650+Math.sin(a)*d*3150,mz=-430+Math.cos(a)*d*3400;be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}ferneBerge(E); // die Schleife bleibt, weil sie den Zufall weiterzählt (alle Mitspieler brauchen dieselbe Welt)
   // Blöcke
   const block=W.block=(t,bx,bz,seed)=>{const mb=new MB(),n0=W.park.length,alt={...W.orte},r=rng(seed),h=HB,c=1.2;const O=(a,y)=>[[-a+c,y,-a],[a-c,y,-a],[a,y,-a+c],[a,y,a-c],[a-c,y,a],[-a+c,y,a],[-a,y,a-c],[-a,y,-a+c]];
     const ring=(A,B,c,m)=>{for(let n=0;n<8;n++)mb.poly([A[n],A[(n+1)%8],B[(n+1)%8],B[n]],c,m)},q0=y=>[[-25,y,-25],[25,y,-25],[25,y,-25],[25,y,25],[25,y,25],[-25,y,25],[-25,y,25],[-25,y,-25]];ring(O(h,G0),O(h-.35,G0),'#bdbab1',0);ring(O(h-.35,G0),q0(G0),'#918e87',M.ASPHALT);if('DHWC'.includes(t))mb.poly([[-25,G0,-25],[25,G0,-25],[25,G0,25],[-25,G0,25]],'#8f8c85',M.ASPHALT);const a=O(h,0),q=O(h,G0);for(let n=0;n<8;n++)mb.poly([a[n],a[(n+1)%8],q[(n+1)%8],q[n]],'#bdbab1');if('RVS'.includes(t))mb.poly([[-25,G0+.008,-25],[25,G0+.008,-25],[25,G0+.008,25],[-25,G0+.008,25]],t=='S'?'#9a958a':'#6f9f4c',t=='S'?M.ASPHALT:M.GRAS);
@@ -162,13 +163,8 @@ export function bauStadt(E){
   x.at(A+150,0,60,.2,()=>{x.box(0,2.5,0,16,8,86,'#a8322a',0,{ch:1,topz:1.05}).box(0,6.8,0,15.8,.6,86,'#e9e6de');x.box(0,13,-34,14,12,10,'#f2efe6',0,{ch:.3}).box(0,17,-28.8,12,1.4,.2,GL,M.METALL).cyl(0,22,-36,1.6,1.4,6,'#2f5f94',0,12);const F=['#b5432e','#2f6a94','#3f7a4a','#d8a02a','#8a8f94'];for(let i=0;i<9;i++)for(let j=0;j<5;j++)for(let l=0;l<1+(rr()*3|0);l++)x.box(-5.4+j*2.7,8.4+l*2.6,-22+i*7,2.5,2.5,6.4,F[rr()*5|0])});
   E.mesh(x,{stat:1});
   for(const f of EXTRA)f(E,rr);
-  // Bäume je Art als Varianten bündeln
-  W.baumM=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return E.mesh(b)}));
   for(let i=0;i<210;i++){const s=i%5,t=(rr()*2-1)*(A+30),e=9+rr()*30,o=A+e;const[a,b]=s==0?[t,o]:s==1?[t,ZN-e+4]:s==2?[o,t]:s==3?[-o,t]:[(rr()<.5?1:-1)*(A+8+rr()*30),-A-rr()*NORD];if(Math.abs(b+40)<10&&a<0||s==2&&Math.abs(b-30)<135||a<-A&&gleisD(a,b)<11||a<-A&&aufStrasse(a,b,4))continue;let kl=false;for(const c of nah(a,b))if(a>c.x0-1&&a<c.x1+1&&b>c.z0-1&&b<c.z1+1)kl=true;if(kl)continue;const k=e>26?3:rr()*3|0;W.baum.push([a,b,k,.8+rr()*.6,rr()*6]);kol(a-.22,b-.22,a+.22,b+.22,0,4)}
-  // feste Bäume in statische Pakete je Viertel legen
-  const T=new Map();for(const t of W.baum){const k=Math.floor(t[0]/120)+','+Math.floor(t[1]/120);(T.get(k)||T.set(k,[]).get(k)).push(t)}
-  const src=BAEUME.map((f,a)=>[0,1].map(v=>{const b=new MB();f(b,rng(a*7+v*3+1));return b.data()}));
-  for(const L of T.values()){let nv=0,ni=0;const D=L.map(t=>src[t[2]][t[4]>3?1:0]);D.forEach(d=>{nv+=d.vb.byteLength;ni+=d.ib.length});const vb=new ArrayBuffer(nv),f=new Float32Array(vb),by=new Uint8Array(vb),sb=new Int8Array(vb),ib=new Uint32Array(ni);let o=0,p=0;L.forEach((t,n)=>{const d=D[n],s=new Float32Array(d.vb),q=t[3],c=Math.cos(t[4])*q,e=Math.sin(t[4])*q;by.set(new Uint8Array(d.vb),o);const y=boden(t[0],t[1]);for(let i=0;i<s.length;i+=7){const k=o/4+i,X=s[i],Z=s[i+2];f[k]=X*c+Z*e+t[0];f[k+1]=s[i+1]*q+y;f[k+2]=-X*e+Z*c+t[1];const b=o+i*4+12,nx=sb[b],nz=sb[b+2];sb[b]=(nx*c+nz*e)/q;sb[b+2]=(-nx*e+nz*c)/q}const base=o/28;for(let i=0;i<d.ib.length;i++)ib[p++]=d.ib[i]+base;o+=d.vb.byteLength});E.mesh({vb,ib},{stat:1})}
+  baeume(E);uferkarte(E);
   for(const n of['laden','verkaeufer','ladentuer','garage','lack','klinik','revier','kleidung'])W.alle[n]=[W.orte[n],...(W.neben[n]||[])];for(const n of['hofladen','fischerei','strandhotel','dach','dachsafe','jobFracht','jobSchmuggel'])if(W.neben[n])W.orte[n]=W.neben[n][0];W.kassen=[W.orte.kasse,...(W.neben.kasse||[])].filter(Boolean).map(o=>({...o,t:-1e9}));W.park.forEach((p,i)=>p.id=i);W.props.forEach((p,i)=>p.id=i);W.pakete=[];const pr=rng(99);for(let j=0;j<N;j++)for(let i=0;i<N;i++){if((i*3+j*5)%8>4)continue;for(let v=0;v<40;v++){const x=mitte(i)+(pr()*2-1)*23,z=mitte(j)+(pr()*2-1)*23;let ok=true;for(const c of nah(x,z))if(x>c.x0-.8&&x<c.x1+.8&&z>c.z0-.8&&z<c.z1+.8)ok=false;if(ok){W.pakete.push({x,z,y:.15});break}}}for(const[x,z,y]of W.paketeExtra||[])W.pakete.push({x,z,y:y??boden(x,z)});return W}
 // Karte als Bild (für Minikarte und große Karte)
 export function karte(px=1536){const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d'),S=RA+NORD/2+78,oz=-NORD/2,f=px/(2*S),X=v=>(v+S)*f,Z=v=>(v-oz+S)*f;g.fillStyle='#2a6f8a';g.fillRect(0,0,px,px);const R=(e,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(X(-RA-e),Z(-RA-NORD-e),(2*RA+2*e)*f,(2*RA+NORD+2*e)*f,e*f*.5);g.fill()};R(62,'#cdb987');R(42,'#5f8a4a');const q=(x0,z0,x1,z1,c)=>{g.fillStyle=c;g.fillRect(X(x0),Z(z0),(x1-x0)*f,(z1-z0)*f)};q(-RA,-RA,RA,RA,'#3f4248');
