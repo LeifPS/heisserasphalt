@@ -111,6 +111,8 @@ export function strassenNeu(T){const{kn,weg,bau,fertig,dreieck,anschluss,berg,at
   const S0=E.SS0=kn(-2930,1680),S9=E.SS9=kn(-4760,4960);
   const A5=bau('A 5',[at(S0),[-2925,1850],[-2890,2100],[-2740,2360],[-2500,2580],[-2230,2850],[-1980,3180],[-1830,3560],[-1800,3950],[-1880,4340],[-2060,4680],[-2330,4990],[-2700,5200],[-3130,5260],[-3560,5190],[-3960,5060],[-4380,4960],at(S9)]);
   const b1=anschluss(A5,A5.nah(-2600,2495),[-1,.6],'Santa Rosa'),b2=anschluss(A5,A5.nah(-1850,3490),[1,0],'Palmera'),b3=anschluss(A5,A5.nah(-1850,4230),[-1,0],'Weizenfeld'),b4=anschluss(A5,A5.nah(-2130,4775),[1,.6],'Rosental'),b5=anschluss(A5,A5.nah(-2820,5230),[0,1],'Puerto Sol'),b6=anschluss(A5,A5.nah(-4060,5030),[0,1],'Aschbach');fertig(A5,S0,S9);
+  // Die Bahn nach Palmera fährt unter der A 5 durch
+  {const k=T.KA.find(k=>k.typ=='bahn'&&k.p.some(p=>Math.hypot(p[0]+1802,p[1]-3862)<12));Object.assign(k,{hoch:1,pyl:[0,0]});let l=0,d=1e9,m=0;k.p.forEach((p,i)=>{if(i)l+=Math.hypot(p[0]-k.p[i-1][0],p[1]-k.p[i-1][1]);const e=Math.hypot(p[0]+1802,p[1]-3862);if(e<d){d=e;m=l}});const q=v=>Math.max(0,Math.min(1,(m+v)/l));T.hoehen(k,[[0,0],[q(-215),0],[q(-25),8],[q(25),8],[q(215),0],[1,0]])}
   weg('land',[AL.K(1,4),[-2880,860],[-2960,1020],[-2970,1250],[-2940,1480],S0]);
   // Über die Insel Möwenholm nach Süden
   weg('land',[IN.K(1,2),[-2230,2010],[-2225,2120],[-2200,2300],[-2160,2480],[-2110,2640],kn(-2060,2760)],{bruecke:1,see:1});{const k=T.KA[T.KA.length-1];T.hoehen(k,[[0,0],[60/k.l,0],[230/k.l,8],[430/k.l,8],[620/k.l,0],[1,0]])}const MU=T.KN.length-1;

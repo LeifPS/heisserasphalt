@@ -47,7 +47,7 @@ EXTRA.push(E=>{const c=new MB(),da=[];LINIEN.forEach((l,i)=>{bauLinie(l);l.i=i;f
   // Anzeige außen am Bus
   SCH=LINIEN.map((l,i)=>{const b=new MB(),H=10.6/2;decal(b,'linie'+i,0,2.86,H+.05,2.2,{licht:1});decal(b,'linie'+i,0,2.86,-H-.05,2.2,{ry:Math.PI,licht:1});for(const s of[1,-1])decal(b,'linie'+i,s*1.27,2.88,2.4,2.4,{ry:s*Math.PI/2,licht:1});return E.mesh(b,{noShadow:1})});
   // Busbahnhof am Hauptbahnhof
-  const o=W.orte.bhf2;W.orte.jobBus={x:-312,z:o.z+13};W.park.push({x:-316,z:o.z-4,h:0,fest:'bus'});{const b=new MB();b.poly([[-321,.165,o.z-18],[-295,.165,o.z-18],[-295,.165,o.z+18],[-321,.165,o.z+18]],'#6c6d6f',MAT.ASPHALT);E.mesh(b,{stat:1,noShadow:1})}
+  const o=W.bhf.find(b=>b.n=='Asterburg');W.orte.jobBus={x:-312,z:o.z+13};W.park.push({x:-316,z:o.z-4,h:0,fest:'bus'});{const b=new MB();b.poly([[-321,.165,o.z-18],[-295,.165,o.z-18],[-295,.165,o.z+18],[-321,.165,o.z+18]],'#6c6d6f',MAT.ASPHALT);E.mesh(b,{stat:1,noShadow:1})}
 });
 export const linieVon=c=>{const m=/^b(\d)-/.exec(c.id);return m&&c.kind=='bus'?LINIEN[+m[1]]:null};
 // ---------- Jeder Schritt: Busse in der Nähe aufstellen ----------
@@ -80,7 +80,7 @@ export function dienst(l,dauer){if(!dauer)G.jobWeg(true);const m=G.me,n=dauer?60
         G.hud.meldung(p.hs.n,`${ein} ein, ${aus} aus${j.i?puenkt?', pünktlich':', verspätet':''}`,2.2);j.i++;setz()}}else j.warte=0};
   j.ende=()=>{if(j.bus)j.bus.auftrag=0};G.job=j;
   // Bus bereitstellen
-  let c=m.car?.kind=='bus'?m.car:[...G.cars.values()].find(c=>c.kind=='bus'&&!c.drv&&c.hp>40&&hyp(c.x-m.x,c.z-m.z)<40);if(!c){for(const o of[...G.cars.values()])if(!o.drv&&hyp(o.x+316,o.z-W.orte.bhf2.z+4)<8)G.cars.delete(o.id);c=neuesAuto({kind:'bus',color:l.f,x:-316,z:W.orte.bhf2.z-4,h:0,extra:{meins:1}});if(dauer){G.cars.delete(c.id);c=lohn.wagen('bus',m,9);c.meins=1}}else{c.frei=false;c.own=true;c.meins=1}c.color=l.f;c.schild=l.i;c.tank=1;G.ziel={x:c.x,z:c.z,r:3};G.hud.job(j.n,j.text());G.ton?.start();G.hud.meldung('Busfahrer','Halte an jeder Haltestelle. Pünktlich und sanft fahren bringt mehr.',4)}
+  let c=m.car?.kind=='bus'?m.car:[...G.cars.values()].find(c=>c.kind=='bus'&&!c.drv&&c.hp>40&&hyp(c.x-m.x,c.z-m.z)<40);if(!c){for(const o of[...G.cars.values()])if(!o.drv&&hyp(o.x+316,o.z-W.bhf.find(b=>b.n=='Asterburg').z+4)<8)G.cars.delete(o.id);c=neuesAuto({kind:'bus',color:l.f,x:-316,z:W.bhf.find(b=>b.n=='Asterburg').z-4,h:0,extra:{meins:1}});if(dauer){G.cars.delete(c.id);c=lohn.wagen('bus',m,9);c.meins=1}}else{c.frei=false;c.own=true;c.meins=1}c.color=l.f;c.schild=l.i;c.tank=1;G.ziel={x:c.x,z:c.z,r:3};G.hud.job(j.n,j.text());G.ton?.start();G.hud.meldung('Busfahrer','Halte an jeder Haltestelle. Pünktlich und sanft fahren bringt mehr.',4)}
 // ---------- Zeichnen ----------
 const X=M4.id();
 export function busZeichne(E){const c=G.cam;for(const b of G.cars.values()){if(b.kind!='bus'||b.wreck||hyp(b.x-c.x,b.z-c.z)>120)continue;const l=b.schild??linieVon(b)?.i;if(l==null)continue;M4.trs(X,b.x,b.y||0,b.z,b.h,b.pitch||0,b.roll||0);E.add(SCH[l],X)}}

@@ -9,7 +9,7 @@ import {inNeu} from './neugeo.js';
 import {feldBei,bodenNeu} from './neuboden.js';
 const m1=M4.id(),z2=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
 // ---------- Bäume ----------
-export const ARTEN=3;const abart=t=>Math.min(ARTEN-1,t[4]/6*ARTEN|0);
+export const ARTEN=3;const abart=t=>Math.min(ARTEN-1,((t[4]%6+6)%6)/6*ARTEN|0);
 // leichte Farbunterschiede je Baum, ab und zu ein herbstlicher
 const ton=t=>{const a=z2(t[0]*.37,t[1]*.71),b=z2(t[1]*.53,t[0]*.29),h=t[2]!=1&&t[2]!=3&&b>.93;return h?[1.75,.92+a*.2,.6]:[.80+a*.42,.84+b*.30,.74+a*.36]};
 const FELD=[];let nahM;

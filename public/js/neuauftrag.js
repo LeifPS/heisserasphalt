@@ -91,7 +91,7 @@ for(const[k,n,,,p]of LADEN)GESCH[k]={n,p,e:Math.round(p/37/5)*5};
 EXTRA.push(E=>{const B=[new MB(),new MB()],pf=(p,f)=>B[p.z<0?0:1].cyl(p.x+1.1,1.25,p.z,.05,.05,2.2,'#7a8288',M.METALL,8).box(p.x+1.1,2.25,p.z,.5,.36,.05,f);for(const o of LISTE){const p=gw(o.ort[0],o.ort[1],o.coup?2:0);W.orte[o.o]={x:p.x,z:p.z};pf(p,o.coup?'#a8322a':'#d8962c')}for(const[k,,n,i]of LADEN){const p=gw(n,i,1);W.orte[k]={x:p.x,z:p.z};pf(p,'#2f8a5a')}for(const b of B)E.mesh(b,{stat:1});
   for(const o of ORTE_SEHEN)(G.kartenOrte??=[]).push({x:o.x,z:o.z,n:'Fotomotiv '+o.n,art:'foto'})});
 // ---------- Angebote ----------
-ANGEBOTE.push(()=>{const m=G.me,c=m.car;if(G.job||m.z>-2790&&m.z<1290||(c?hyp(c.vx,c.vz):m.v)>4)return null;
+ANGEBOTE.push(()=>{const m=G.me,c=m.car;if(G.job||m.x>-6700&&m.z>-2790&&m.z<1290||(c?hyp(c.vx,c.vz):m.v)>4)return null;
   for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}
   if(!c){const s=st(),F=s.foto||(s.foto=[]);for(const o of ORTE_SEHEN)if(!F.includes(o.k)&&zu(o)<o.r+15)return{t:'Foto machen: '+o.n,f:()=>{F.push(o.k);G.ton?.klick();G.geld(200);if(F.length==ORTE_SEHEN.length){G.geld(5000);G.ton?.jubel();sag('Fotosafari vollständig','Der Reiseverlag zahlt 5.000 $ Bonus.',5)}else sag('Foto für den Reiseführer',`${o.n}: +200 $. Noch ${ORTE_SEHEN.length-F.length} Motive im neuen Land.`,3.5)}}}return null});
 export {LISTE as NEU_AUFTRAEGE,LADEN as NEU_LADEN};
