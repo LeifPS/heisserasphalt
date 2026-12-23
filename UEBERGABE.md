@@ -3,11 +3,10 @@
 `main` ist der spielbare Stand und läuft auch als Claude-Artifact (https://claude.ai/artifact/RV91xDCTpeQWv549GeDJ6V, slug c64917fc-045a-4f29-9532-c883c5e495b2, öffentlich; `public/` wird dort 1:1 veröffentlicht).
 
 ## Noch nicht in main: Zweige `werkstatt/*`
-Alle zweigen von Commit 5f30874 ab (Vorgänger von main). `werkstatt/minimap`, `polizei`, `freizeit`, `westland`, `waffen` und `grafik` sind schon in main. Für den Rest empfohlene Reihenfolge beim Zusammenführen, nach jedem Zweig testen:
+Alle zweigen von Commit 5f30874 ab (Vorgänger von main). `werkstatt/minimap`, `polizei`, `freizeit`, `westland`, `waffen`, `grafik` und `boote` sind schon in main. Für den Rest empfohlene Reihenfolge beim Zusammenführen, nach jedem Zweig testen:
 
 | Zweig | Inhalt | Stand |
 |---|---|---|
-| `werkstatt/boote` | Boote, Schwimmen, neue Fahrzeuge | unfertig, angehalten |
 | `werkstatt/story` | Story mit Missionen und Dialogleiste | unfertig, angehalten |
 
 Keiner dieser Zweige wurde zusammen mit den anderen getestet.
