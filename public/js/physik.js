@@ -33,7 +33,7 @@ export function autoGegenAuto(a,b){const R=(a.L+b.L)/2+.5;if(Math.abs(a.x-b.x)>R
 // Geparkte Autos gehören niemandem, bis sie jemand berührt
 function beruehrt(a,b){for(const[c,o]of[[a,b],[b,a]])if(c.frei&&o.own&&!o.frei)uebernimm(c)}
 export function uebernimm(c){if(c.frei){c.frei=false;c.own=true;c.owner=G.pid;if(c.spot!=null){G.taken.set(c.spot,G.t);G.netz?.ev({k:'spot',s:c.spot})}}}
-export function schaden(c,d,von){if(!(d>0))return;if(c.frei)uebernimm(c);if(!c.own){G.netz?.ev({k:'vhit',to:c.owner,id:c.id,d:Math.round(d*10)/10});return}if(c.hp<=0)return;c.hp-=d;if(c.hp<=0){c.hp=0;c.boomT=G.t+(d>150?.05:rnd(1.6,2.6));c.boomVon=von}}
+export function schaden(c,d,von){if(!(d>0))return;if(c.frei)uebernimm(c);const ich=von=='ich'||von?.t=='me';if(ich&&!c.wreck&&c.hp>0&&c.hp-d<=0)G.autoZerstoert?.(c,von);if(!c.own){G.netz?.ev({k:'vhit',to:c.owner,id:c.id,d:Math.round(d*10)/10});return}if(c.hp<=0)return;c.hp-=d;if(c.hp<=0){c.hp=0;c.boomT=G.t+(d>150?.05:rnd(1.6,2.6));c.boomVon=von}}
 export function funken(x,y,z,n,c=[1,.75,.3]){for(let i=0;i<n;i++)G.fx.push({x,y,z,vx:rnd(-4,4),vy:rnd(1,5),vz:rnd(-4,4),g:12,l:rnd(.2,.55),s:.05,c,a:1,k:1})}
 export function rauch(x,y,z,s=.6,c=.3,l=1.6,a=.45){G.fx.push({x:x+rnd(-.2,.2),y,z:z+rnd(-.2,.2),vx:rnd(-.4,.4),vy:rnd(1,2),vz:rnd(-.4,.4),g:-.2,l,s,gr:s*1.6,c:[c,c,c],a,k:0,r:rnd(6)})}
 // Explosion: von = 'ich' wenn der eigene Spieler schuld ist. Nur der Auslöser verteilt Schaden, die anderen sehen nur den Effekt.

@@ -119,3 +119,7 @@ let remT=-99;G.rempler=(o,v,mein)=>{const m=G.me,pol=CARS[o.kind].pol||o.drv?.t=
   if(!schuld){G.hud?.meldung('Unfall mit der Polizei','Die Streife ist dir reingefahren. Du kannst weiterfahren.',3);return}
   if(v<6.5){const b=Math.min(m.geld??m.stat?.geld??0,120);G.geld(-b);G.ton?.funk();G.hud?.meldung('Polizeiauto angefahren',b?`Blechschaden bei ${kmh} km/h. ${b} $ Bußgeld.`:`Blechschaden bei ${kmh} km/h. Diesmal nur eine Verwarnung.`,3.4);return}
   G.verbrechen(v>13?50:26,v>13?'Polizeiauto gerammt':'Unfall mit der Polizei',v>13?2:1,{laut:1})};
+// ---------- Ein fremdes Auto zerstört ----------
+// Die Explosion hört jeder, einen Zeugen braucht es dafür nicht. Bei Zusammenstößen zählt es nur, wenn ich selbst gefahren bin
+G.autoZerstoert=(c,von)=>{const m=G.me,mc=m.car;if(c.zerst||c==mc||c.meins||c.drv?.t=='gang'||m.tot)return;if(von!='ich'&&!(mc&&Math.hypot(mc.vx,mc.vz)>4))return;c.zerst=1;const d=CARS[c.kind],pol=d.pol||c.drv?.t=='cop'||c.ai?.pol;
+  if(pol)G.verbrechen(60,'Polizeifahrzeug zerstört',3,{laut:1});else if(d.flug)G.verbrechen(55,'Luftfahrzeug zerstört',3,{laut:1});else if(c.drv)G.verbrechen(40,'Besetztes Auto zerstört',2,{laut:1});else G.verbrechen(26,'Auto zerstört',1,{laut:1})};
