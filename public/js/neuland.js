@@ -102,7 +102,7 @@ export const RANDZEIT={ms:0};
   const setze=(o,n,reg)=>{const s={...o,typ:n,reg,seed:++nr*131};RAND.push(s);planiere(s);zahl[n]=(zahl[n]||0)+1;return s};
   const strassen=[];for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ=='land'&&!(k.berg&&!k.kuppe)&&!k.see&&!k.privat&&!k.bruecke&&k.l>=160)strassen.push(k)}
   // Straßendörfer: auf längeren Straßen etwa alle 3 km eines, Häuser beidseitig
-  let dn=0;for(const k of strassen){if(k.l<700)continue;const n=k.p.length,je=k.l/(n-1),wo=[];for(let d=0;d<Math.max(1,Math.round(k.l/3200));d++)for(let v=0;v<9;v++){const i0=(.1+r()*.68)*n|0;if(wo.some(q=>Math.abs(q-i0)*je<900))continue;const L=[],reg=region(...k.p[i0]),D=dorf[dn%3];let j=0;
+  let dn=0;for(const k of strassen){if(k.l<1000)continue;const n=k.p.length,je=k.l/(n-1),wo=[];for(let d=0;d<Math.max(1,Math.round(k.l/3200));d++)for(let v=0;v<9;v++){const i0=(.1+r()*.68)*n|0;if(wo.some(q=>Math.abs(q-i0)*je<900))continue;const L=[],reg=region(...k.p[i0]),D=dorf[dn%3];let j=0;
     for(let i=i0;i<n-4&&(i-i0)*je<250&&L.length<9;i+=Math.ceil(12/je)){for(const seite of[1,-1]){const name=D[j%D.length];if(!(TYP[name].w[reg]>0)){j++;continue}const T=TYP[name],o=platz(k,i,seite,T.b,T.t);if(o&&!L.some(q=>Math.hypot(q.cx-o.cx,q.cz-o.cz)<(q.b+o.b)/2+2)){L.push({...o,name,i,seite});j++}}if((i-i0)*je>90&&L.length<3)break}
     if(L.length>=6){for(const q of L){const o=platz(k,q.i,q.seite,q.b,q.t);if(o)setze(o,q.name,reg)}wo.push(i0);dn++;break}}}
   // einzelne Plätze: alle 14 m beide Seiten versuchen, nach vier Fehlschlägen ein kleinerer Typ
