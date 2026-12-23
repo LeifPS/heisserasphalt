@@ -32,24 +32,53 @@ EXTRA.push(E=>{
   W.bhf=HALTE.map(({l,st},i)=>{if(st.teil)return{neben:1};/* steht schon: gemeinsamer Bahnhof */const gl=s=>gleisP(l,s);const b=new MB(),p=gl(st.s),ry=Math.atan2(p.dx,p.dz),pos=(o,l)=>{const q=gl(st.s+l);return[q.x-q.dz*o,q.z+q.dx*o]};
     for(const e of[1,-1]){const weg=l=>{const c=pos(e*6.1,l);return aufStrasse(c[0],c[1],3.6)};/* Bahnsteig endet vor kreuzenden Straßen */for(let l=-42;l<42;l+=6){if(weg(l+3))continue;const A=gl(st.s+l),B=gl(st.s+l+6),R=(q,o,y)=>[q.x-q.dz*o*e,y,q.z+q.dx*o*e],k=(a,c)=>e>0?b.poly(a,...c):b.poly([...a].reverse(),...c);const V=[3.82,8.4];
         const f=(a,c,m)=>b.poly(a,c,m);f([R(A,V[0],.95),R(B,V[0],.95),R(B,V[1],.95),R(A,V[1],.95)],'#a5a29a',M.ASPHALT);f([R(A,V[0]+.35,.96),R(B,V[0]+.35,.96),R(B,V[0]+.6,.96),R(A,V[0]+.6,.96)],'#f2f0e6');for(const o of V)f([R(A,o,.1),R(B,o,.1),R(B,o,.95),R(A,o,.95)],'#8f8c84');
-        const c=pos(e*6.1,l+3),lx=Math.abs(p.dx)>.7;kol(c[0]-(lx?3:2.3),c[1]-(lx?2.3:3),c[0]+(lx?3:2.3),c[1]+(lx?2.3:3),0,.95)}
-      for(const q of[1,-1]){if(weg(q*40)||weg(q*43))continue;const A=pos(e*6.1,q*42),R=A;b.at(A[0],0,A[1],ry,()=>{for(const[j,h]of[[0,.72],[1,.48],[2,.26]])b.box(0,h/2+.05,q*(j*.6+.3),4.5,h,.6,'#99968e')});for(const[j,h]of[[0,.72],[1,.48],[2,.26]]){const c=pos(e*6.1,q*(42.3+j*.6));kol(c[0]-1.6,c[1]-1.6,c[0]+1.6,c[1]+1.6,0,h*.99)}}
+        const c=pos(e*6.1,l+3),g=gl(st.s+l+3);kolS(c[0],c[1],2.3,3.1,Math.atan2(g.dx,g.dz),0,.95)}
+      for(const q of[1,-1]){if(weg(q*40)||weg(q*43))continue;const A=pos(e*6.1,q*42),R=A;b.at(A[0],0,A[1],ry,()=>{for(const[j,h]of[[0,.72],[1,.48],[2,.26]])b.box(0,h/2+.05,q*(j*.6+.3),4.5,h,.6,'#99968e')});for(const[j,h]of[[0,.72],[1,.48],[2,.26]]){const f=q*(j*.6+.3);kolS(A[0]+p.dx*f,A[1]+p.dz*f,2.25,.3,ry,0,h*.99+.05)}}
       // Dach, Bänke, Schilder, Licht
       const D=pos(e*6.5,0);b.at(D[0],0,D[1],ry,()=>{if(!st.hbf)b.box(0,4.3,0,4.2,.18,30,'#dfe4e8',M.METALL).box(0,4.15,0,4.3,.16,30.2,'#123a8c');if(!st.hbf)for(let l=-12;l<=12;l+=8)b.box(e*-.3*-1,2.6,l,.22,3.3,.22,'#7f868c',M.METALL);for(const l of[-9,7]){b.box(e*-.9*-1,1.4,l,.5,.08,2.2,'#9a6a3c').box(e*-.9*-1,1.18,l,.4,.4,.1,'#555')}for(const l of[-19,19]){for(const t of[-.9,.9])b.box(0,2,l+t,.1,2.2,.1,'#7f868c');b.box(0,2.9,l,.1,.62,3.9,'#123a8c');decal(b,'bhf'+i,e*-.07,2.9,l,3.8,{ry:-e*Math.PI/2,licht:1});decal(b,'bhf'+i,e*.07,2.9,l,3.8,{ry:e*Math.PI/2,licht:1})}
         for(const l of[-32,0,32]){if(l){b.box(0,3.2,l,.12,4.6,.12,'#4a5056');b.box(0,5.5,l,.5,.12,1.2,'#ffe9b0',M.LAMPE)}else if(!st.hbf)b.box(0,4.03,0,.3,.06,20,'#fff3d0',M.LAMPE)}});
       if(!st.hbf)for(const l of[-12,-4,4,12]){const c=pos(e*6.8,l);kol(c[0]-.2,c[1]-.2,c[0]+.2,c[1]+.2,.95,4.2)}for(let n=0;n<3;n++){const c=pos(e*(6+n*.5),-26+n*21+e*4);W.leute.push({typ:'steh',x:c[0],z:c[1],y:.95,h:ry-e*Math.PI/2})}for(const l of[-24,0,24]){const c=pos(e*6,l);W.lichter.push([c[0],4.6,c[1],16,1.2,1,.7])}}
+    // Bohlenübergang am Bahnsteigende, damit man auch hier auf die andere Seite kommt (am Hauptbahnhof gibt es die Brücke)
+    let bohle;const krumm=q=>{const g=gl(st.s+q*45);return-(g.dx*p.dx+g.dz*p.dz)};/* lieber am geraderen Ende */if(!st.hbf)for(const q of[1,-1].sort((a,b)=>krumm(a)-krumm(b))){const l=q*45.3;if([40,43,45.3,47].some(v=>[-6.1,0,6.1].some(o=>{const c=pos(o,q*v);return aufStrasse(c[0],c[1],3.6)})))continue;const g=gl(st.s+l),r=Math.atan2(g.dx,g.dz);if(Math.abs(g.y)>.3)continue;b.at(g.x,g.y,g.z,r,()=>{for(let i=0;i<30;i++)b.box(-8.12+i*.56,.27,0,.53,.3,2.5,i%2?'#8a6a48':'#7c5e40');for(const s of[1,-1])b.box(0,.425,s*1.18,16.6,.01,.1,'#f2f0e6')});kolS(g.x,g.z,8.4,1.25,r,g.y,g.y+.42);bohle=l;break}
     // Empfangsgebäude auf der Straßenseite
     const o=st.seite*(st.hbf?18:17),C=pos(o,0),frei=(!st.hbf||!l.i)&&[-12,-6,0,6,12].every(l=>[10,17,24].every(q=>{const c=pos(st.seite*q,l);return!aufStrasse(c[0],c[1],1)}));if(frei){b.at(C[0],0,C[1],ry+(st.seite>0?Math.PI/2:-Math.PI/2),()=>{const g=['Asterburg','Marienthal','Neustadt','Falkenstadt','Palmera','Dorado'].includes(st.n);b.box(0,2.9,0,g?26:16,5.6,8.5,g?'#c98a5a':'#b86f52').box(0,5.9,0,g?27:17,.5,9.4,'#4a4f55').box(0,.25,0,g?26.4:16.4,.5,8.9,'#8b857a');if(g){b.box(0,4.6,0,8,9,9,'#d9a878').box(0,9.4,0,8.8,.5,9.8,'#4a4f55');for(const s of[1,-1])b.cyl(0,7.6,s*4.55,1,1,.1,'#f7f2e2',M.LAMPE,20,'z').box(0,7.9,s*4.62,.1,.6,.04,'#222').box(.2,7.6,s*4.62,.45,.09,.04,'#222')}for(const s of[1,-1]){for(let x=g?-11:-6;x<=(g?11:6);x+=g?2.75:3)if(Math.abs(x)>2){b.box(x,2.8,s*4.27,1.5,2.4,.06,GLAS,M.METALL).box(x,4.15,s*4.3,1.8,.2,.12,'#efe6d2')}b.box(0,1.75,s*(g?4.52:4.27),2.6,3,.06,'#3a4a52',M.METALL);b.box(0,3.6,s*(g?4.75:4.5),6.6,1,.2,'#123a8c');decal(b,'bahnhof',0,3.6,s*(g?4.87:4.62),5.2,{ry:s>0?0:Math.PI,licht:1})}});const lx=Math.abs(p.dx)>.7,g=['Asterburg','Marienthal','Neustadt','Falkenstadt','Palmera','Dorado'].includes(st.n),a=g?13:8;kol(C[0]-(lx?a:4.3),C[1]-(lx?4.3:a),C[0]+(lx?a:4.3),C[1]+(lx?4.3:a),0,g?9.6:6.1);
       // Vorplatz mit Parkplätzen
       const V=pos(st.seite*26,0);if(!aufStrasse(V[0],V[1],8)){b.at(V[0],0,V[1],ry,()=>b.poly([[-4.5,.17,-16],[4.5,.17,-16],[4.5,.17,16],[-4.5,.17,16]],'#6c6d6f',M.ASPHALT));for(const l of[-10,-4,8]){const c=pos(st.seite*26,l);W.park.push({x:c[0],z:c[1],h:ry+Math.PI/2})}}}
-    E.mesh(b,{stat:1});const c=pos(st.seite*6.1,0);const O={x:c[0],z:c[1],y:.95,n:st.n,t:st.t,i,L:LINIEN_B.filter(q=>q.st.some(v=>v.n==st.n)),neben:st.hbf&&l.i>0};return W.orte['bhf'+i]=O}).filter(o=>!o.neben);
+    E.mesh(b,{stat:1});const c=pos(st.seite*6.1,0);const O={x:c[0],z:c[1],y:.95,n:st.n,t:st.t,i,L:LINIEN_B.filter(q=>q.st.some(v=>v.n==st.n)),neben:st.hbf&&l.i>0,bohle};return W.orte['bhf'+i]=O}).filter(o=>!o.neben);
   // Halle des Hauptbahnhofs: Bogendach auf vier Säulenreihen über allen vier Linien
   {const l=LINIEN_B[1],st=l.st.find(q=>q.hbf),p=gleisP(l,st.s,8.5),ry=Math.atan2(p.dx,p.dz),b=new MB(),B=35.5,LH=66,Y=x=>7.6+7*(1-(x/B)**2),n=16;b.at(p.x,0,p.z,ry,()=>{
       for(let i=0;i<n;i++){const a=-B+i*2*B/n,c=a+2*B/n,w=Math.atan2(Y(c)-Y(a),c-a),m=(a+c)/2,y=(Y(a)+Y(c))/2,q=hyp(c-a,Y(c)-Y(a))+.06;b.box(m,y,0,q,.16,LH,i%3==1?'#bcd0da':'#5f6f7a',M.METALL,{rz:w});for(let z=-LH/2;z<=LH/2;z+=11)b.box(m,y-.25,z,q,.4,.3,'#2f4a5e',0,{rz:w})}
       for(const x of[-34.9,-17,0,17,34.9])for(let z=-LH/2;z<=LH/2;z+=11){const h=Y(x)-.95;b.box(x,.95+h/2,z,.42,h,.42,'#2f4a5e',M.METALL);b.box(x,1.2,z,.8,.5,.8,'#8b857a')}
       for(const e of[1,-1]){b.box(0,9.4,e*(LH/2+.2),13,1.7,.24,'#123a8c');decal(b,'hbf',0,9.4,e*(LH/2+.35),12,{ry:e>0?0:Math.PI,licht:1});b.box(0,11.6,e*(LH/2),.3,3.6,.2,'#2f4a5e')}
       for(const x of[-25.5,-8.5,8.5,25.5])b.box(x,Y(x)-.7,0,.35,.1,54,'#fff3d0',M.LAMPE)});E.mesh(b,{stat:1});
-    for(const x of[-34.9,-17,0,17,34.9])for(let z=-LH/2;z<=LH/2;z+=11){const X=p.x+p.dz*x+p.dx*z,Z=p.z-p.dx*x+p.dz*z;kol(X-.25,Z-.25,X+.25,Z+.25,.9,8)}for(const z of[-22,0,22])for(const x of[-25.5,-8.5,8.5,25.5])W.lichter.push([p.x+p.dz*x+p.dx*z,7.5,p.z-p.dx*x+p.dz*z,22,1.3,1.1,.8])}
+    for(const x of[-34.9,-17,0,17,34.9])for(let z=-LH/2;z<=LH/2;z+=11){const X=p.x+p.dz*x+p.dx*z,Z=p.z-p.dx*x+p.dz*z;kol(X-.25,Z-.25,X+.25,Z+.25,.9,8)}for(const z of[-22,0,22])for(const x of[-25.5,-8.5,8.5,25.5])W.lichter.push([p.x+p.dz*x+p.dx*z,7.5,p.z-p.dx*x+p.dz*z,22,1.3,1.1,.8])
+    // Fußgängerbrücke am Westende der Halle: eine Treppe auf jeden Bahnsteig und eine zum Vorplatz. Unterkante 7,5 m, die Züge samt Stromabnehmer sind 5,2 m hoch
+    const H=7.9,Z1=-48.5,Z0=Z1-3,X0=-33.1,X1=38.3,K=(x,z,hx,hz,y0,y1)=>kolS(p.x+p.dz*x+p.dx*z,p.z-p.dx*x+p.dz*z,hx,hz,ry,y0,y1),bs=new MB(),ST='#2f4a5e',GR='#7f868c';
+    // [Mitte quer, Breite, Fußhöhe, Stufen, Linien links/rechts]
+    const TR=[[-31.8,2.2,.95,50,[,3]],[-16.95,2.6,.95,50,[2,3]],[-.25,2.6,.95,50,[1,2]],[16.7,2.6,.95,50,[0,1]],[31.9,2.2,.95,50,[0]],[37,2.6,.15,56,[]]];
+    bs.at(p.x,0,p.z,ry,()=>{
+      // schmale Lücke zwischen den mittleren Bahnsteigen schließen
+      bs.box(-.35,.52,-9,1.5,.84,66,'#a5a29a',M.ASPHALT);K(-.35,-9,.75,33,0,.95);
+      bs.box((X0+X1)/2,H-.2,Z1-1.5,X1-X0,.4,3,'#a5a29a',M.ASPHALT);K((X0+X1)/2,Z1-1.5,(X1-X0)/2,1.5,H-.4,H);
+      for(const z of[Z0,Z1])bs.box((X0+X1)/2,H-.28,z,X1-X0+.1,.62,.16,ST,M.METALL);
+      const gel=(a,b,z)=>{const m=(a+b)/2,l=b-a;if(l<.1)return;for(const y of[.3,.6,.9])bs.box(m,H+y,z,l,.04,.04,GR,M.METALL);bs.box(m,H+1.15,z,l,.09,.1,ST,M.METALL);for(let i=0,n=Math.ceil(l/2.6);i<=n;i++)bs.box(a+l*i/n,H+.57,z,.07,1.15,.07,ST,M.METALL);K(m,z,l/2,.06,H-.4,H+1.25)};
+      gel(X0,X1,Z0+.06);let v=X0;for(const[x,w]of TR){gel(v,x-w/2,Z1-.06);v=x+w/2}gel(v,X1,Z1-.06);
+      for(const x of[X0+.05,X1-.05]){for(const y of[.3,.6,.9,1.15])bs.box(x,H+y,Z1-1.5,.06,.06,3,y>1?ST:GR,M.METALL);K(x,Z1-1.5,.06,1.5,H-.4,H+1.25)}
+      // Dach mit Lichtband
+      bs.box((X0+X1)/2,H+3,Z1-1.5,X1-X0+.6,.14,3.8,'#5f6f7a',M.METALL).box((X0+X1)/2,H+2.9,Z1-1.5,X1-X0-2,.06,.25,'#fff3d0',M.LAMPE);
+      for(const[x,w,y0,n,L]of TR){const l=n*.25,d=(H-y0)/n,a=Math.atan(d/.25),g=hyp(l,H-y0),zm=Z1+l/2,ym=(H+y0)/2;
+        bs.box(x,(H-.4)/2,Z0+.7,.5,H-.4,.5,ST,M.METALL);K(x,Z0+.7,.25,.25,0,H-.4);for(const s of[1,-1])bs.box(x+s*w/2,H+1.5,Z0+.1,.1,3,.1,ST,M.METALL).box(x+s*w/2,H+1.5,Z1,.1,3,.1,ST,M.METALL);
+        // Stufen: flach genug, dass man ohne Anstoßen hinaufläuft
+        for(let i=0;i<n;i++){const y=y0+(i+1)*d,z=Z1+l-.125-i*.25;bs.box(x,y-.1,z,w,.2,.27,i%2?'#a5a29a':'#99968e');K(x,z,w/2,.125,y-.35,y)}
+        for(const s of[1,-1]){const X=x+s*w/2;bs.box(X,ym-.12,zm,.1,.42,g,ST,M.METALL,{rx:a});for(const y of[.4,.7])bs.box(X,ym+y,zm,.04,.04,g,GR,M.METALL,{rx:a});bs.box(X,ym+1.1,zm,.09,.1,g,ST,M.METALL,{rx:a});for(let i=0;i<=5;i++)bs.box(X,y0+(H-y0)*i/5+.55,Z1+l*(1-i/5),.07,1.1,.07,ST,M.METALL);
+          for(let i=0;i<n;i+=4){const q=Math.min(4,n-i),y=y0+(i+q/2)*d;K(X,Z1+l-(i+q/2)*.25,.06,q*.125,y-.6,y+1.35)}}
+        const zp=Z1+l*.45,yp=y0+(H-y0)*.55-.35;bs.box(x,yp/2,zp,.3,yp,.3,ST,M.METALL);K(x,zp,.15,.15,0,yp);
+        // Linienschilder über dem Treppenkopf, jedes auf der Seite seines Gleises
+        L.forEach((r,i)=>{const X=x+(i?-.6:.6);bs.box(X,H+2.5,Z1-.1,1.06,.46,.06,'#1c2228');decal(bs,'re'+r,X,H+2.5,Z1-.15,1,{ry:Math.PI,licht:1})})}
+      // Weg vom Vorplatz zum Treppenfuß
+      const F=Z1+14;bs.poly([[35.2,.17,F],[35.2,.17,F+4],[54,.17,F+4],[54,.17,F]],'#8d8a84',M.ASPHALT).poly([[48,.17,F+4],[48,.17,F+13],[54,.17,F+13],[54,.17,F+4]],'#8d8a84',M.ASPHALT);
+      for(const s of[1,-1])bs.box(37+s*1.7,1.5,F+.2,.12,3,.12,ST,M.METALL);bs.box(37,3.1,F+.2,3.6,.75,.14,'#123a8c');decal(bs,'bahnhof',37,3.1,F+.29,3.2,{ry:0,licht:1})});E.mesh(bs,{stat:1});
+    for(const x of[-24,-8,8,24])W.lichter.push([p.x+p.dz*x+p.dx*(Z1-1.5),H+2.6,p.z-p.dx*x+p.dz*(Z1-1.5),13,1.2,1,.7]);W.steg={H,Z1,TR,ort:(x,z)=>[p.x+p.dz*x+p.dx*z,p.z-p.dx*x+p.dz*z]};}
   // Bahnübergänge: Andreaskreuz, Blinklicht, Schranke
   for(const u of UEB){const b=new MB();u.arm=[];for(const r of[1,-1]){const dx=u.dx*r,dz=u.dz*r;if(u.nb.some(v=>(u.x-v.x)*dx+(u.z-v.z)*dz>0))continue;const x=u.x-dx*8.6-dz*5.9,z=u.z-dz*8.6+dx*5.9,ry=Math.atan2(-dx,-dz);b.at(x,0,z,ry,()=>{b.box(0,1.7,0,.14,3.4,.14,'#e9e6de').box(0,.55,.0,.5,1,.6,'#c9ced2',M.METALL);for(const s of[1,-1])b.box(0,3.1,.1,1.5,.2,.05,'#f4f2ec',0,{rz:s*.62}).box(s*.55,3.1+.39,.13,.3,.2,.03,'#d8241c',0,{rz:s*.62}).box(s*.55,3.1-.39,.13,.3,.2,.03,'#d8241c',0,{rz:-s*.62});b.box(0,2.2,.12,.5,.75,.1,'#15181b')});kol(x-.3,z-.3,x+.3,z+.3,0,3.4);
       const A={x,z,ry,kol:[]};for(const q of[1.6,3,4.6]){const X=x+dz*q,Z=z-dx*q;A.kol.push(kol(X-.75,Z-.75,X+.75,Z+.75,0,-1))}A.dx=dz;A.dz=-dx;u.arm.push(A)}E.mesh(b,{stat:1})}
