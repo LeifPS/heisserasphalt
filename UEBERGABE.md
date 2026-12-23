@@ -32,4 +32,5 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - `signale.js` (Ampelpfeile, Blinker), `benzin.js` (Tank, Zapfsäulen), `schicht.js` (feste Jobs: Bus, Taxi, Polizei, Müll, Paket; Lohn zum Feierabend), `menschen.js` (Körper aus Ringen, zwei Feinheitsstufen, KOEPFE-Liste), `klang.js` (berechnete Klänge, reine Funktionen), `ton.js` (Abspielen im Raum).
 - Bewegung: `drawPed` in `draw.js`. Hüfthöhe folgt aus den Füßen, `takt(v)` in `state.js` gibt die Schrittphase je Sekunde.
 - Tests dazu: `schicht.mjs`, `figuren.mjs`, `ton.mjs` (misst Pegel, Aufnahme nach /tmp/ton.wav).
-- Offen: Radiosender aus Leifs Suno-Liedern (MP3s fehlen noch), `werkstatt/story`.
+- Musik: fünf eigene Lieder als MP3 in `public/musik`, erzeugt mit `python3 werkstatt/musik/lieder.py [1..5]` (`band.py` = Studio: Saitenmodell, Verstärker, Mischung). Instrumentenaufnahmen aus dem SoundFont TimGM6mb (GPL-2, liegt nicht im Repo). `radio.js` spielt sie nur noch ab. Test: `radio.mjs`.
+- Offen: `werkstatt/story`.

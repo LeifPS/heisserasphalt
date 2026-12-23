@@ -23,7 +23,7 @@ export const SELTEN={
   gold:{geb:5000,mun:300,h:'Ein Sammler im Norden tauscht ihn gegen alle goldenen Radkappen des Nordlands.',s:()=>kappen().join(' von ')+' Kappen'},
   nacht:{geb:6000,mun:400,h:'An der Sternwarte auf dem Hochkopf beobachtet nachts jemand nicht nur Sterne.',s:()=>'Nur zwischen 21 und 5 Uhr'},
   gwerfer:{geb:7000,mun:700,h:'Fort Kessel, Kisten im Südwesten. Zählt erst, wenn du die Polizei abgehängt hast.',s:()=>G.heiss=='gwerfer'?'Häng die Polizei ab':'Schwer bewacht'},
-  minigun:{geb:9000,mun:900,h:'Drei Teile: Dach des Strandhotels, Burgruine Altenburg, Revier der KS 99 am Stadion.',s:()=>`${stand().teile.filter(Boolean).length} von 3 Teilen`}};
+  minigun:{geb:9000,mun:900,h:'Drei Teile: Dach des Strandhotels, Burg Altenstein, Revier der KS 99 am Stadion.',s:()=>`${stand().teile.filter(Boolean).length} von 3 Teilen`}};
 export function gibFrei(w){const s=stand();if(s.frei[w])return;s.frei[w]=1;G.gibWaffe(w);G.ton?.jubel();G.hud?.meldung(WAFFEN[w].n,`Seltene Waffe freigeschaltet. Taste ${WAFFEN[w].g}, mehrfach drücken wechselt im Fach.`,5)}
 G.jobFertig=k=>{if(k=='rettung'){const s=stand();s.rett=(s.rett||0)+1}};
 // ---------- Fundorte ----------

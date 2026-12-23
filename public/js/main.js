@@ -32,7 +32,7 @@ import {haftSchritt,haftZeichne} from './gefaengnis.js';
 import {freizeitSchritt,freizeitZeichne} from './freizeit.js';
 import {SPERREN} from './taktik.js';
 import {kennzeichen} from './fahndung.js';
-import {macheRadio,SENDER} from './radio.js';
+import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
@@ -70,7 +70,7 @@ addEventListener('keydown',e=>{if(!laeuft||e.target.tagName=='INPUT')return;cons
   if(k=='KeyE'||k=='KeyF'){const a=G.ang;if(a&&(!m.car||a.j||a.t.includes('verkaufen'))&&k=='KeyE'){if(a.halt){G.haltT=.001;a.start?.()}else a.f()}else if(m.car&&!m.steigt)aussteigen();else if(a&&a.f2)a.f2();else if(a&&!a.halt)a.f()}
   else if(k=='KeyR')nachladen();else if(k=='KeyC'){G.cam.mode=(G.cam.mode+1)%3;G.hud.meldung(['Kamera nah','Kamera weit','Cockpit'][G.cam.mode],'',1)}
   else if(k=='KeyH'){const c=m.car;if(c){if(CARS[c.kind].si)c.siren=c.siren?0:1;else{G.ton?.hupe(c.x,c.z);G.netz?.ev({k:'hupe'});for(const p of G.peds.values())if(p.own&&dist(p,c)<9&&p.st=='geh'){p.st='flucht';p.vor={x:c.x,z:c.z};p.bis=G.t+1.2}}}}
-  else if(k=='KeyN'&&m.car){G.sender=((G.sender??0)+2)%(SENDER.length+1)-1;G.hud.meldung(G.sender<0?'Radio aus':SENDER[G.sender],'',1.4)}
+  else if(k=='KeyN'&&m.car){G.sender=((G.sender??0)+2)%(SENDER.length+1)-1;G.hud.meldung(G.sender<0?'Radio aus':SENDER[G.sender],G.sender<0?'':'„'+TITEL[G.sender]+'“',1.8)}
   else if(m.car&&blinkTaste(k)){}else if(k=='KeyL'&&m.car)m.car.lights=m.car.lights?0:1;else if(/^Digit[1-9]$/.test(k))fach(+k[5]-1);else if(k=='KeyQ')fach(-1)});
 addEventListener('keyup',e=>{T.delete(e.code);if(e.code=='KeyE')G.haltT=0});addEventListener('blur',()=>{T.clear();M.l=M.r=0});
 $('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
