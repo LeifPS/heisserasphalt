@@ -3,7 +3,7 @@ import {typ} from './wegrand.js';
 import {W,BAU,pick} from './world.js';
 import {MAT as M} from './engine.js';
 import {decal,SCHILDER} from './models.js';
-SCHILDER.push(...['Gasthof', 'Dorfladen', 'Bäckerei', 'Hofkiosk', 'Krämerladen', 'Tankshop', 'Tanken', 'Imbiss', 'Eis', 'Grill', 'Obst & Saft', 'Werkstatt'].map(t=>['wr '+t,t,'#2a2f36','#ffe9c4',256,64]));
+SCHILDER.push(...['Gasthof', 'Dorfladen', 'Bäckerei', 'Hofkiosk', 'Krämerladen', 'Tankshop', 'Tanken', 'Imbiss', 'Eis', 'Grill', 'Obst & Saft', 'Werkstatt'].map(t=>['wr '+t,t,'#2a2f36','#ffe9c4',192,48]));
 const G=.15,PUTZ=['#efe6d2','#d9a07a','#a9bfc4','#e3cf9a','#c4cdb0','#e9e4dc','#c98a80'],DACH=['#8a3f30','#5a4238','#4a5560','#a3563a'],W_=['#c98f62','#d8b48a','#a8623c','#e6d2b0'];
 const dachF=(k,s)=>s.reg=='P'?'#e6edf0':pick(k.r,DACH),art=(k,s)=>s.reg=='P'?1:s.reg=='T'||s.reg=='S'&&k.r()<.5?3:s.reg=='W'?5:s.reg=='D'?4:s.reg=='V'?6:undefined;
 // Haus mit Satteldach (Wüste: Flachdach) samt Tür und Fensterläden

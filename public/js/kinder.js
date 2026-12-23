@@ -7,6 +7,7 @@
 import {G,hyp,rnd} from './state.js';
 import {W} from './world.js';
 import {heil} from './schaeden.js';
+import {GRUPPEN} from './symbole.js';
 const BOESE=/ausraub|\brauben|\braub|überf(all|äll)|waffe|schieß|schuss\b|munition|kopfgeld|kampfauftrag|\bbanden?\b|bandit|gangster|wilderer|leibw|spreng|\bcoup|casino|roulette|spielautomat|spielhalle|walzen|kapern|rauswerfen|polizist|panzer\b|sperrgebiet|\bwein|brauerei|nachtclub|club nebel|saloon|cantina|boxring|boxkampf|hier wird geschossen|schieber|tresor|ausschalten|töten|getötet|leiche/i;
 const ARTEN_WEG=new Set(['waffen','plan','bank','kasse','fort','gang','bande','boxen','wein','schuss','j_kopf']);
 const SCHRITTE=new Set(['kampf','stop','halt']);
@@ -22,7 +23,7 @@ const TIPPS=[['Autos schnappen','Geh zu einem geparkten Auto und drück E. Sieht
 let an=false,tipp=0,tippT=40,rep=0;
 export function aktiviere(){if(an)return;an=true;G.kind=true;document.body.classList.add('kinder');const nix=()=>{};
   for(const n of['autoZerstoert','gibWaffe','gangWut','coupEv','boom','schlafe','lahm','mord','wurfNetz','wurfBoom'])G[n]=nix;
-  G.ichSchaden=nix;
+  G.ichSchaden=nix;for(const k in GRUPPEN)if(GRUPPEN[k].n)GRUPPEN[k].n=GRUPPEN[k].n.replace(' und Überfälle','');
   // Fußgänger springen zur Seite, statt umgefahren zu werden
   G.pedSchaden=(p,d,von,kx=0,kz=0)=>{if(p.tot||p.liegt>G.t)return;const l=hyp(kx,kz)||1,s=(p.seed|0)&1?1:-1;p.x+=-kz/l*s*.9;p.z+=kx/l*s*.9;p.kvx=p.kvz=0;p.st='flucht';p.vor={x:p.x-kx,z:p.z-kz};p.bis=G.t+2.5};
   const h=G.hud,m0=h.meldung.bind(h),me0=h.menue.bind(h);h.meldung=(a,b,s)=>{if(!BOESE.test(a||''))m0(a,(b||'').split(/(?<=[.!?])\s+/).filter(t=>!BOESE.test(t)).join(' '),s)};

@@ -8,8 +8,8 @@ import {LINIEN_B,KREUZ,gleisP,gleisD,kueste,UEB,aufStrasse} from './land.js';
 import {schaden,funken} from './physik.js';
 // alle Bahnsteiganlagen in fester Reihenfolge; der Hauptbahnhof kommt je Linie einmal vor
 export const HALTE=LINIEN_B.flatMap(l=>l.st.map((st,i)=>({l,st,i})));
-HALTE.forEach(({st},i)=>SCHILDER.push(['bhf'+i,st.t,'#123a8c','#fff',420,66]));
-LINIEN_B.forEach((l,i)=>SCHILDER.push(['re'+i,l.n,l.farbe,'#fff',160,66]));SCHILDER.push(['bahnhof','BAHNHOF','#123a8c','#fff',420,80],['hbf','MARIENTHAL HBF','#123a8c','#fff',640,80]);
+HALTE.forEach(({st},i)=>SCHILDER.push(['bhf'+i,st.t,'#123a8c','#fff',336,52]));
+LINIEN_B.forEach((l,i)=>SCHILDER.push(['re'+i,l.n,l.farbe,'#fff',126,52]));SCHILDER.push(['bahnhof','BAHNHOF','#123a8c','#fff',420,80],['hbf','MARIENTHAL HBF','#123a8c','#fff',640,80]);
 // ---------- Fahrplan: alle Linien fahren im selben Takt, die Halte werden dafür etwas gestreckt ----------
 const VM=32,AB=.85,HALT=17,WENDE=26,SP=2.2;export const ZL=38,TAKT=112;
 for(const l of LINIEN_B){const n=l.st.length,plan=x=>{const EV=[];let t=0;const leg=(a,b)=>{const d=Math.abs(b-a),z=d>VM*VM/AB?d/VM+VM/AB:2*Math.sqrt(d/AB);EV.push({t0:t,t1:t+z,a,b,d,dir:b>a?1:-1});t+=z},halt=(i,dir,z)=>{EV.push({t0:t,t1:t+z,i,dir});t+=z};

@@ -1,4 +1,5 @@
 // Start, Eingabe, Hauptschleife und Zeichnen
+import {touchBild} from './touch.js';
 import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';
 import {Engine,MB,M4,MAT} from './engine.js';
 import {makeAtlas,CARS,WAFFEN} from './models.js';
@@ -58,7 +59,7 @@ async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault
   lade(15);await pause(20);E.setAtlas(makeAtlas());try{document.fonts?.ready}catch{}initDraw(E);lade(35);await pause(10);bauStadt(E);lade(70);await pause(10);for(const k of['sport','limousine','polizei','kleinwagen','suv']){modell(k);await pause(1)}lade(85);
   let b=new MB();b.box(0,0,0,1,1,1,'#ffffff',MAT.LEUCHT);wuerfel=E.mesh(b,{noShadow:1});b=new MB();for(let i=0;i<28;i++){const a=i/28*TAU,q=(i+1)/28*TAU;b.poly([[Math.cos(a),0,Math.sin(a)],[Math.cos(q),0,Math.sin(q)],[Math.cos(q),1,Math.sin(q)],[Math.cos(a),1,Math.sin(a)]],'#ffffff',MAT.LEUCHT)}ring=E.mesh(b,{noShadow:1});b=new MB();b.box(0,0,0,.16,.02,.09,'#7ac07a').box(0,.012,0,.1,.012,.06,'#d8f0c8');schein=E.mesh(b);
   dekoStart(E);neuerSpieler({geld:lies('geld',150),waffen:lies('waffen',{faust:{mag:1,res:0}}),waffe:'faust',stat:lies('stat',{jobs:0,rennen:0})});G.hud=macheHud();G.uhrD=Date.now()/1000%86400-performance.now()/1000;
-  $('name').value=lies('name','')||'Gast '+(10+rnd(89)|0);G.empf=+lies('empf',1);$('empf').value=G.empf;$('lautst').value=lies('laut',.7);E.scale=lies('quali',Math.min(devicePixelRatio||1,1.25));$('quali').value=E.scale;
+  $('name').value=lies('name','')||'Gast '+(10+rnd(89)|0);G.empf=+lies('empf',1);$('empf').value=G.empf;$('lautst').value=lies('laut',.7);E.scale=lies('quali',Math.min(devicePixelRatio||1,G.touch?1:1.25));$('quali').value=E.scale;
   const r=location.hash.slice(1).toLowerCase();if(/^[a-z0-9-]{3,24}$/.test(r))$('raum').value=r;
   const offen=/claudeusercontent|claude\.(ai|site)|anthropic/.test(location.host)||self!==top;if(offen){$('online').hidden=true;$('raumf').hidden=true}
   {const k=$('kindan'),z=()=>{document.body.classList.toggle('kinder',k.checked);$('slogan').textContent=k.checked?'Schnapp dir Autos, häng die Polizei ab, fahr Rennen und entdecke Freizeitpark, Safari und Skigebiet. Ganz ohne Waffen.':'Klau dir ein Auto, flieg Helikopter, räum die Bank aus, kauf dir die halbe Stadt und häng die Polizei ab.'};k.checked=erzwungen()||lies('kind',false);if(erzwungen())$('kindf').hidden=true;k.onchange=z;z()}
@@ -69,13 +70,13 @@ async function starte(online){merke('name',$('name').value);const kind=$('kindan
   const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+rnd(-4,4);m.z=w.z+rnd(-3,3)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
 function startAuto(){const x=knoten(3)-5.9,z=-18;for(const c of[...G.cars.values()])if(c.frei&&hyp(c.x-x,c.z-z)<5)G.cars.delete(c.id);let zz=z;for(let i=0;i<6;i++){let f=true;for(const c of G.cars.values())if(hyp(c.x-x,c.z-zz)<5)f=false;if(f)break;zz-=6}neuesAuto({kind:'limousine',x,z:zz,h:0,color:CARS.limousine.f[(G.pid||0)%4],extra:{meins:1}})}
 // ---------- Eingabe ----------
-const fang=()=>{if(!laeuft||G.menu)return;cv.focus();try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
+const fang=()=>{if(!laeuft||G.menu)return;cv.focus();if(G.touch)return;try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
 document.addEventListener('pointerlockerror',()=>{G.ohneLock=true});
 function pausiere(an){if(!laeuft)return;G.pause=an;G.ton?.pause(an&&!G.netz);$('pause').hidden=!an;T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Geld und deine Waffen werden in diesem Browser gespeichert.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&laeuft&&!G.menu&&!G.ohneLock&&!G.pause)pausiere(true)});
-cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(!document.pointerLockElement&&!G.ohneLock){fang();return}if(e.button==0)M.l=1;if(e.button==2)M.r=1});
+cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(G.touch)return;if(!document.pointerLockElement&&!G.ohneLock){fang();return}if(e.button==0)M.l=1;if(e.button==2)M.r=1});
 addEventListener('mouseup',e=>{if(e.button==0){M.l=0;mausHoch()}if(e.button==2)M.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
-let lx=null,ly=0;addEventListener('mousemove',e=>{if(document.pointerLockElement){M.dx+=cl(e.movementX,-200,200);M.dy+=cl(e.movementY,-200,200)}else if(G.ohneLock&&laeuft&&!G.menu&&!G.pause){if(lx!=null){M.dx+=(e.clientX-lx)*1.6;M.dy+=(e.clientY-ly)*1.6}lx=e.clientX;ly=e.clientY;const r=innerWidth*.06;G.rand=e.clientX<r?-1:e.clientX>innerWidth-r?1:0}});
+let lx=null,ly=0;addEventListener('mousemove',e=>{if(document.pointerLockElement){M.dx+=cl(e.movementX,-200,200);M.dy+=cl(e.movementY,-200,200)}else if(G.ohneLock&&!G.touch&&laeuft&&!G.menu&&!G.pause){if(lx!=null){M.dx+=(e.clientX-lx)*1.6;M.dy+=(e.clientY-ly)*1.6}lx=e.clientX;ly=e.clientY;const r=innerWidth*.06;G.rand=e.clientX<r?-1:e.clientX>innerWidth-r?1:0}});
 addEventListener('wheel',e=>{if(laeuft&&!G.menu&&!G.pause&&!G.me.car)wechsel(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(!laeuft||e.target.tagName=='INPUT')return;const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(k))e.preventDefault();if(e.repeat)return;
   if(k=='Escape'||k=='KeyP'){if(G.menu){G.hud.zu();fang()}else if(G.ohneLock||G.pause||k=='KeyP'){if(!G.pause)document.exitPointerLock?.();pausiere(!G.pause)}return}
@@ -139,7 +140,7 @@ export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{o
   E.setCam(k.eye,k.at,k.fov,k.near);zeichne(dt);G.rot=Math.max(0,(G.rot||0)-dt*1.1);E.fx=[Math.min(.5,(G.rot||0)+(G.me.hp<28&&!G.me.tot?.25+.12*Math.sin(G.t*5):0)),G.me.tot?.85:0,0];E.render(G.t,laeuft?[G.me.x,0,G.me.z]:[-40,0,-40]);if(laeuft){G.hud.update(dt);G.ton?.schritt(dt);const c=G.me.car,cl0=W.orte.club;G.drin=!G.me.car&&strahl(G.cam.x,G.cam.y+.3,G.cam.z,0,1,0,30)<29;if(G.radio){const an=c&&!c.wreck&&!G.stumm?(G.sender??0):-1;if(an!==G.radioI){G.radioI=an;G.radio.setze(an)}G.radio.clubNaehe(cl(1-hyp(cl0.x-G.me.x,cl0.z-9-G.me.z)/38,0,1));G.radio.schritt()}}}
 // Im Hintergrund-Tab läuft die Welt für die Mitspieler weiter
 setInterval(()=>{if(document.hidden&&laeuft&&G.netz&&!G.testStop){for(let i=0;i<20;i++)schritt(.05);G.fx.length=G.spuren.length=0;letzte=performance.now()}},1000);
-function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;
+function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;touchBild();let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;
   fz+=dt;if(fz>4&&!G.festQ&&!document.hidden){fz=0;if(fm>27&&!E.eff.weniger()){if(E.scale>.6)E.scale=Math.max(.6,E.scale*.85);else if(fm>34)E.eff.z.bloom='aus'}}
   if(G.rand&&laeuft)M.dx+=G.rand*dt*500;if(!(G.pause&&!G.netz&&laeuft))schritt(Math.min(dt,.06));bild(dt);sp+=dt;if(sp>4&&laeuft){sp=0;const v=G.kind?'k-':'';merke(v+'geld',G.me.geld);if(!G.kind)merke('waffen',G.me.waffen);merke(v+'stat',G.me.stat)}}
 for(const q of[...SEHEN_NORD,...SEHEN_SUED,...SEHEN_WEST1,...SEHEN_WEST2])(G.kartenOrte??=[]).push({...q,art:'ort'});

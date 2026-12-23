@@ -4,7 +4,7 @@ import {pick} from './world.js';
 import {MAT as M} from './engine.js';
 import {laterne,bank,holz,blumen,leine,traktor} from './wegrand1.js';
 import {decal,SCHILDER} from './models.js';
-SCHILDER.push(...['Gärtnerei', 'Spedition', 'Landhandel', 'Baustoffe', 'Depot', 'Camping'].map(t=>['wr '+t,t,'#2a2f36','#ffe9c4',256,64]));
+SCHILDER.push(...['Gärtnerei', 'Spedition', 'Landhandel', 'Baustoffe', 'Depot', 'Camping'].map(t=>['wr '+t,t,'#2a2f36','#ffe9c4',192,48]));
 const G=.15,art=(k,s)=>s.reg=='P'?1:s.reg=='T'?3:s.reg=='W'?5:s.reg=='D'?4:s.reg=='V'?6:undefined;
 typ('hof',34,28,{N:3,P:1,S:3,V:1,T:1,W:1,D:0},(k,s)=>{const b=k.b,c=pick(k.r,['#a83a2a','#8a5a34','#7a3a2c']);k.platz(-9,-24,9,-.2,'#9a8a6a',1);k.fas(-10,-12,9,10,G,5,'#efe6d2',{keinRand:1,offen:1});k.sattel(-10,-12,9,10,5,3,'#8a3f30',.6,'#efe6d2');k.fas(8,-19,14,10,G,5.6,c,{glatt:1,keinRand:1,offen:1});k.sattel(8,-19,14,10,5.6,3.4,s.reg=='P'?'#e6edf0':'#5a4a42',.6,c);b.box(8,2,-13.96,4,3.6,.08,'#efe6d2').box(8,2,-13.9,3.5,3.2,.08,c);
   b.cyl(14.5,4.4,-6,2,2,8.6,'#c3c9cc',M.METALL,14).cyl(14.5,9.4,-6,2,.3,1.5,'#9aa4aa',M.METALL,14);k.kol(12.7,-7.8,16.3,-4.2,0,9);for(let i=0;i<4;i++)b.cyl(3+i*1.6,.9,-6,.75,.75,1.3,'#d9bd62',0,10,'x');k.kol(2.3,-6.8,8.6,-5.2,0,1.6);k.zaun(-17,-1,-7,-1,'#8a6a48');k.zaun(7,-1,17,-1,'#8a6a48');k.baum(-15,-5,art(k,s));b.box(-10,1.3,-6.95,1.2,2.3,.1,'#5a3a2a').box(-10,.25,-6.4,2,.2,1.1,'#a7a198');for(let i=0;i<2;i++)b.box(8,2,-13.84,4.6,.16,.06,'#efe6d2',0,{rz:i?.75:-.75});if(s.reg!='P')blumen(k,-14,-11,-6.6);leine(k,-13,-19.5);holz(k,-15.6,-12);traktor(k,-1,-15,.5,pick(k.r,['#3a7a3a','#b8342c','#2f5fa0']));k.auto(-2,-6,0,'R');k.mensch(0,-11,0)});

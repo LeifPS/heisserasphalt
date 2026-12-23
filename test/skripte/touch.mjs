@@ -1,0 +1,18 @@
+// iPad-Steuerung mit echten Touch-Ereignissen (Chromium, iPad-Größe): laufen, umsehen, einsteigen, fahren, Karte
+import {start} from '../server.mjs';import {browser} from '../browser.mjs';
+const s=await start(8254),b=await browser(),x=await b.newContext({viewport:{width:1180,height:820},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await x.newPage(),F=[];p.on('pageerror',e=>F.push(e.message.slice(0,300)));p.on('console',m=>/Atlas/.test(m.text())&&F.push(m.text()));
+await p.goto('http://localhost:8254/');await p.waitForFunction(()=>!document.getElementById('solo').disabled,null,{timeout:90000});await p.screenshot({path:'/tmp/to0.png'});
+const kind=process.argv[2]=='kind';if(kind)await p.tap('.kindl');await p.evaluate(()=>{HA.testStop=1});await p.tap('#solo');await p.waitForTimeout(300);
+const c=await x.newCDPSession(p),e=(f,a)=>p.evaluate(f,a),t=(type,...pts)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id=1])=>({x,y,id}))});
+await e(async()=>{window.T_=await import('/js/touch.js');const h=((HA.uhr/1500*24)+15.5)%24;HA.uhrV=(HA.uhrV||0)+((11-h+24)%24)/24*1500;window.lauf=t=>{for(let i=0;i<t/.05;i++){T_.touchBild();HA.schritt(.05);HA.kamT(.05)}};window.zeig=()=>{T_.touchBild();HA.bild(.05);HA.bild(.05)};lauf(1)});
+const st=()=>e(()=>{const m=HA.me,c=m.car;return{x:+m.x.toFixed(1),z:+m.z.toFixed(1),v:+(c?Math.hypot(c.vx,c.vz):m.v).toFixed(1),yaw:+HA.cam.yaw.toFixed(2),auto:c?.kind||null,ang:HA.ang?.t,menu:HA.menu||null}});
+console.log('Touch an',await e(()=>HA.touch),await st());
+await t('touchStart',[150,640]);await t('touchMove',[150,570]);await e(()=>lauf(1));console.log('Stab nach oben',await st());await e(()=>zeig());await p.screenshot({path:'/tmp/to1.png',timeout:90000});
+await t('touchStart',[150,570,1],[800,300,2]);await t('touchMove',[150,570,1],[950,300,2]);await e(()=>lauf(.3));console.log('dabei rechts ziehen',await st());await t('touchEnd');await e(()=>lauf(.6));console.log('losgelassen',await st());
+// neben ein Auto stellen und Hinweis antippen
+await e(()=>{const m=HA.me,c=[...HA.cars.values()].filter(c=>c.meins).sort((a,b)=>Math.hypot(a.x-m.x,a.z-m.z)-Math.hypot(b.x-m.x,b.z-m.z))[0];m.x=c.x+Math.cos(c.h)*1.7;m.z=c.z-Math.sin(c.h)*1.7;lauf(.3);zeig()});console.log('am Auto',await st());await p.tap('#hin');await e(()=>lauf(1.6));console.log('getippt',await st());
+const r=async n=>{const q=await p.locator(`#touch button[aria-label="${n}"]`).boundingBox();return[q.x+q.width/2,q.y+q.height/2]};
+const g=await r('Gas');await t('touchStart',[...g,1]);await e(()=>lauf(1.5));console.log('Gas',await st());await t('touchStart',[...g,1],[150,640,2]);await t('touchMove',[...g,1],[190,640,2]);await e(()=>lauf(.6));console.log('Gas und lenken',await st(),await e(()=>'Lenkung '+HA.me.car.steer.toFixed(2)));await e(()=>zeig());await p.screenshot({path:'/tmp/to2.png',timeout:90000});await t('touchEnd');
+const br=await r('Bremse, rückwärts');await t('touchStart',[...br,1]);await e(()=>lauf(1.2));console.log('Bremse',await st());await t('touchEnd');await e(()=>{HA.me.car.vx=HA.me.car.vz=0;lauf(.2)});const tu=await r('Aussteigen');await t('touchStart',[...tu,1]);await t('touchEnd');await e(()=>lauf(1));console.log('Aussteigen',await st());
+const ka=await r('Karte');await t('touchStart',[...ka,1]);await t('touchEnd');await e(()=>zeig());console.log('Karte',await st());await p.screenshot({path:'/tmp/to3.png',timeout:90000});await p.tap('#tzu');await e(()=>zeig());console.log('zu',await st());
+console.log('hängende Tasten',await e(()=>[...HA.T].join()));console.log(F.length?F:'keine Fehler');await b.close();s.close();process.exit(0);

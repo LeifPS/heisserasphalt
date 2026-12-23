@@ -26,7 +26,8 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - Übersichtskarte als Bild: `node test/skripte/kartenbild.mjs ziel.jpg`.
 
 ## Fertig
-- **Kindermodus** (`kinder.js`): ein Schalter `G.kind` über demselben Spiel (Startseite oder Adresse mit `?kinder`, dann nicht abschaltbar). Neue Aufträge, Angebote, Menüs und Kartenpunkte laufen automatisch durch `passt()` (Wortfilter und Prüfung der Schritte). Von Hand: `kinder:true` oder `kinder:false` am Auftrag. Eigener Spielstand (`ha-k-…`), eigene Online-Räume `kinder-…`. Test: `kinder.mjs` zeigt, was bleibt und was wegfällt; nach neuen Inhalten einmal ansehen. Geplant: mehr Autos und Tuning, später eigenes Haus bauen.
+- **Kindermodus** (`kinder.js`): ein Schalter `G.kind` über demselben Spiel (Startseite oder Adresse mit `?kinder`, dann nicht abschaltbar). Neue Aufträge, Angebote, Menüs und Kartenpunkte laufen automatisch durch `passt()` (Wortfilter und Prüfung der Schritte). Von Hand: `kinder:true` oder `kinder:false` am Auftrag. Eigener Spielstand (`ha-k-…`), eigene Online-Räume `kinder-…`. Regeln seit 23.12. abends: Klauen und Polizei ja, Gewalt und Waffen nein; höchstens 3 Sterne, Polizei schießt nie, Festnahme bei jeder Stufe, Gefängnis bleibt. Test: `kinder.mjs` zeigt, was bleibt und was wegfällt; nach neuen Inhalten einmal ansehen. Geplant: mehr Autos und Tuning, später eigenes Haus bauen.
+- **iPad** (`touch.js`): Stab links, umsehen rechts, Knöpfe je nach Lage; sie lösen normale Tasten aus, neue Tastenfunktionen brauchen nur einen Eintrag in `KNOPF`/`LEISTE`. Schaltet sich bei Fingerberührung ein, bei echter Taste aus. Test: `touch.mjs [kind]`. Auf einem echten iPad noch nicht geprüft (Speicher, Bildrate).
 - **Schäden** (`schaeden.js`): Karosserie verformt sich an der Aufprallstelle, Scheiben reißen und brechen, Lampen gehen aus, Leistung und Lenkung lassen nach. Zusammenstöße lassen kein Auto explodieren (`schaden(…,1)`), nur Beschuss und Explosionen. Test: `schaeden.mjs`.
 - **Kollision:** `kolS` in world.js sind gedrehte Kästen (Leitplanken, Pfeiler). `spuren.mjs alles` fährt alle Fahrlinien ab und meldet unsichtbare Hindernisse.
 - Nordland und Südland : 19 Orte, A 4/5/6, Bahn bis Kohlenbach, 21 Aufträge, 4 Überfälle, 12 Geschäfte, 14 Sehenswürdigkeiten.
@@ -37,6 +38,8 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mitfahrten (Gondel, Ski, Achterbahn, Riesenrad, Safari, Ballon, Aufzug, Stunt, Salzrekord, Casinospiele); Zug, Navi, Mehrspieler-Grundtest, Laden und Entladen der Kacheln.
 
 ## Offen
+- [ ] Wasserbrücke der RE 2 bei Kronhafen im Bild ansehen und mit dem Boot durchfahren; RE 2/RE 3 mitfahren
+- [ ] Das Claude-Artifact war am 23.12. abends mit dem angemeldeten Konto nicht auffindbar und ist deshalb auf altem Stand
 - [ ] Auf einem echten PC: Bildrate, Ruckler beim Nachladen (`stand.max` in neuland.js), Schwierigkeit und Zeitlimits der neuen Aufträge
 - [ ] Ideen: eigenes Gebäude für die Zentralbank Falkenstadt, Bahn nach Fernwest, mehr feste Jobs im neuen Land
 
@@ -44,4 +47,4 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 - Tests immer mit `flock /tmp/browser.lock timeout 280 node test/skripte/X.mjs`, nie im Browser des Nutzers.
 - Commit-Anfang „Großes Update:“, „Kleines Update:“ oder „Patch:“, direkt auf main.
 - Higgsfield nur nach Rückfrage, wenn es Credits kostet.
-- Artifact: `c64917fc-045a-4f29-9532-c883c5e495b2` (öffentlich), nur geänderte Dateien aus `public/` veröffentlichen.
+- Artifact: `c64917fc-045a-4f29-9532-c883c5e495b2` (öffentlich), nur geänderte Dateien aus `public/` veröffentlichen.  (siehe Offen)
