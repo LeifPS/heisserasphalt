@@ -1,5 +1,5 @@
 // Zusatzinhalte: Fliegen, Gangs, Banküberfall, Geschäfte, Läden, Sammelobjekte, Wetter, bewegte Deko
-import {G,cl,lerp,wd,rnd,hyp,pick,dist,look} from './state.js';
+import {Regen} from './regen.js';import {G,cl,lerp,wd,rnd,hyp,pick,dist,look} from './state.js';
 import {M4,MB,MAT} from './engine.js';
 import {CARS,WAFFEN,KOEPFE} from './models.js';
 import {modell,FARBE} from './draw.js';
@@ -59,7 +59,7 @@ export function dekoStart(E){const mk=(f,o)=>{const b=new MB();f(b);return E.mes
   me.kachel=mk(b=>b.box(0,0,0,1.42,.05,1.42,'#ffffff',MAT.LEUCHT),{noShadow:1});me.kugel=mk(b=>b.ball(0,0,0,.55,.55,.55,'#cfd6dc',MAT.METALL,12,{flat:1}));
   me.kappe=mk(b=>{b.cyl(0,0,0,.34,.34,.07,'#e8b52a',MAT.METALL,18,'z');b.cyl(0,0,.04,.1,.08,.05,'#fff0b0',MAT.METALL,12,'z');for(let i=0;i<5;i++)b.at(0,0,.04,0,()=>b.box(0,.19,0,.06,.24,.03,'#fff0b0',MAT.METALL),0,i*1.2566)});
   me.schirm=mk(b=>{const n=12;for(let i=0;i<n;i++){const a=i/n*6.283,q=(i+1)/n*6.283,c=i&1?'#e8342a':'#f7f2e6',R=(t,w)=>[Math.cos(w)*t*2.1,3.9-t*t*1.1,Math.sin(w)*t*2.1];b.poly([R(0,a),R(.6,a),R(.6,q)],c);b.poly([R(.6,a),R(1,a),R(1,q),R(.6,q)],c);if(i%3==0)b.at(...[Math.cos(a)*1.05,2.2,Math.sin(a)*1.05],0,()=>b.box(0,0,0,.015,1.7,.015,'#ddd'))}});
-  me.tropf=mk(b=>b.box(0,0,0,.012,.9,.012,'#a9bccb',MAT.LEUCHT),{noShadow:1})}
+  try{const r=new Regen(E);E.regen=t=>{const w=1.2+Math.sin(t*.13)*.8+Math.sin(t*.41)*.5,k=G.regen||0;r.zeichne(t,k,[w*k*1.3,w*k*.7],G.me?.car&&G.cam.mode==2?1.9:.35)}}catch(e){console.warn('Regen aus:',e.message)}}
 const rasen=(i,j)=>{let x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
 export function dekoZeichne(E,dt){const c=G.cam,n=E.env.night;
   {const o=W.orte.tresorTuer;if(hyp(o.x-c.x,o.z-c.z)<70){W.tresor.w=lerp(W.tresor.w??0,W.tresor.auf?1:0,Math.min(1,dt*1.6));const t=W.tresor.w,p=W.orte.tresorOffen,s=Math.sin(o.h),k=Math.cos(o.h),a=o.h-t*Math.PI/2,hx=o.x-1.95*k,hz=o.z+1.95*s;M4.trs(m1,hx+1.95*Math.cos(a),1.95,hz-1.95*Math.sin(a),a);E.add(me.tuer,m1)}const q=W.dachsafe;if(q&&hyp(q.x-c.x,q.z-c.z)<90){q.w=lerp(q.w??0,q.auf?1:0,Math.min(1,dt*3));const s=Math.sin(q.h),k=Math.cos(q.h);M4.trs(m1,q.x-s*1.05,q.y,q.z-k*1.05,q.h);E.add(me.safe,m1);M4.trs(m1,q.x-s*.5-k*.55,q.y+.75,q.z-k*.5+s*.55,q.h-q.w*1.9);E.add(me.safet,m1)}const J=G.job;if(J?.L&&(J.c||J.ck)=='geld')J.L.forEach((l,i)=>{if(!J.weg.has(i)){M4.trs(m1,l.x,l.y,l.z,i*1.3);E.add(me.tasche,m1)}})}
@@ -71,8 +71,7 @@ export function dekoZeichne(E,dt){const c=G.cam,n=E.env.night;
     else if(d.art=='tanz'){const b=Math.floor(G.uhr*2),k=rasen(d.n,b),h=k*6.28;M4.trs(m1,d.x,d.y,d.z,d.ry);E.add(me.kachel,m1,.36+.35*Math.cos(h),.36+.35*Math.cos(h+2.1),.36+.35*Math.cos(h+4.2))}
     else if(d.art=='kugel'){M4.trs(m1,d.x,d.y,d.z,G.t*.8);E.add(me.kugel,m1);for(let i=0;i<3;i++){const w=G.t*(.7+i*.2)+i*2.1;E.light(d.x+Math.sin(w)*4,d.y-1,d.z+Math.cos(w)*4,10,i==0?1.1:.12,i==1?.95:.1,i==2?1.2:.5)}}}
   const s=G.me.stat.pakete||[];W.pakete.forEach((p,i)=>{if(s.includes(i))return;const e=hyp(p.x-c.x,p.z-c.z);if(e>95)return;const y=(p.y||0)+.85;M4.trs(m1,p.x,y+Math.sin(G.t*2+i)*.1,p.z,G.t*1.8);E.add(me.kappe,m1);E.part(p.x,y,p.z,.9,1,.75,.25,.25,1)});
-  if(G.me.schirm){const m=G.me;M4.trs(m1,m.x,m.y,m.z,m.h);E.add(me.schirm,m1)}
-  if(G.regen>.02&&!G.drin){const n=420*G.regen|0;for(let i=0;i<n;i++){const a=rasen(i,1)*6.28,r=1.2+rasen(i,2)*17,h=(rasen(i,3)*13-(G.t*15+i*.37))%13;const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r,y=c.y+(h<0?h+13:h)-5;if(y<.1)continue;M4.trs(m1,x,y,z,0,0,.07);E.add(me.tropf,m1,.55,.62,.7)}}}
+  if(G.me.schirm){const m=G.me;M4.trs(m1,m.x,m.y,m.z,m.h);E.add(me.schirm,m1)}}
 G.istGras=istGras;function istGras(x,z){if(!imNetz(x,z))return wiese(x,z)&&boden(x,z)>.1&&aussen(x,z)<41&&(Math.abs(x)>RA+5||Math.abs(z)>RA+5);const i=Math.floor(x/P+N/2),j=Math.floor(z/P+N/2),t=PLAN[j]?.[i];if(!t||!'PUFRV'.includes(t))return false;const u=x-mitte(i),v=z-mitte(j);if(Math.abs(u)>24.6||Math.abs(v)>24.6)return false;if(t=='P'&&(Math.abs(Math.abs(u)-Math.abs(v))<2.3||hyp(u,v)<9))return false;if(t=='F'&&Math.abs(u)<20.5&&v>-21.5&&v<5.5)return false;if('RV'.includes(t)&&Math.abs(v)>9)return false;for(const c of nah(x,z))if(c.y0<1&&x>c.x0-.4&&x<c.x1+.4&&z>c.z0-.4&&z<c.z1+.4)return false;return true}
 
 // ---------- Blitzer ----------

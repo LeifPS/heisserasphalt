@@ -18,6 +18,11 @@ const schuss=(k,s)=>sr=>{const R=wuerfel(k.length*977+s*131),w=WAF[k],a=neu(sr,w
 // Schleife ohne Naht: Ende in den Anfang blenden
 const naht=(a,sr,b=.25)=>{const n=b*sr|0,N=a.length-n,o=a.slice(0,N);for(let i=0;i<n;i++){const t=i/n;o[i]=a[i]*Math.sqrt(t)+a[N+i]*Math.sqrt(1-t)}return o},rms=(a,v)=>{let e=0;for(const x of a)e+=x*x;const k=v/Math.sqrt(e/a.length||1);for(let i=0;i<a.length;i++)a[i]=Math.tanh(a[i]*k);return a};
 const band=(sr,s,R,lo,hi)=>{const a=neu(sr,s);let l=0,l2=0,h=0;const k=1-Math.exp(-TAU*hi/sr),q=1-Math.exp(-TAU*lo/sr);for(let i=0;i<a.length;i++){l+=k*(R()*2-1-l);l2+=k*(l-l2);h+=q*(l2-h);a[i]=l2-h}return a};
+// Rosa Rauschen (Kellet) zwischen lo und hi Hz; tief = zweifacher Tiefpass
+const tief=(a,sr,f)=>{const k=1-Math.exp(-TAU*f/sr);let l=0,m=0;for(let i=0;i<a.length;i++){l+=k*(a[i]-l);m+=k*(l-m);a[i]=m}return a};
+const teppich=(sr,s,R,lo,hi)=>{const a=neu(sr,s),q=1-Math.exp(-TAU*lo/sr);let x=0,y=0,z=0,h=0;for(let i=0;i<a.length;i++){const w=R()*2-1;x=.99765*x+w*.099046;y=.963*y+w*.2965164;z=.57*z+w*1.0526913;const p=(x+y+z+w*.1848)*.25;h+=q*(p-h);a[i]=p-h}return tief(a,sr,hi)};
+// Teppich plus viele leise Einzeltropfen verschiedener Tonhöhe, alles über 6 kHz gedämpft, langsame Schwankung in ganzen Umläufen
+const regen=(s,d)=>sr=>{const R=wuerfel(s);let a=teppich(sr,d,R,380,4200);for(let i=0;i<d*260;i++){const v=R()**4,f=500*7**R();mode(a,sr,R()*(d-.05),f*1.15,.0015+R()*.004*(900/f+.4),.02+.2*v,f)}a=naht(tief(a,sr,5600),sr,1.2);const n=a.length;for(let i=0;i<n;i++){const t=TAU*i/n;a[i]*=1+.1*Math.sin(t*2)+.07*Math.sin(t*5+1)}return rms(a,.11)};
 const metall=(a,sr,t0,R,n,lo,hi,d,v)=>{for(let i=0;i<n;i++){const f=lo*(hi/lo)**R();mode(a,sr,t0+R()*R()*.05,f,d*(.4+R())*(lo/f)**.3,v*(.3+R()*.7)/Math.sqrt(n))}};
 export const KLANG={
   // Schritte: Absatz, dann Ballen
@@ -50,7 +55,9 @@ export const SCHLEIFE={
   quietsch:sr=>{const R=wuerfel(5),a=band(sr,2.25,R,900,2600);let p1=0,p2=0,w=0;for(let i=0;i<a.length;i++){w+=.0009*(R()*2-1-w*.4);const f=880*(1+w*7);p1+=f/sr;p2+=f*1.497/sr;a[i]=a[i]*1.1+((p1%1)*2-1)*.2+((p2%1)*2-1)*.12+Math.sin(TAU*p1*2)*.12}return rms(naht(a,sr),.22)},
   rollen:sr=>rms(naht(band(sr,3.2,wuerfel(6),60,620),sr),.2),
   wind:sr=>{const a=band(sr,6,wuerfel(7),120,900);for(let i=0;i<a.length;i++)a[i]*=.7+.3*Math.sin(TAU*i/a.length*3)*Math.sin(TAU*i/a.length*7);return rms(naht(a,sr,1),.18)},
-  regen:sr=>{const R=wuerfel(8),a=band(sr,4.3,R,1200,7000);for(let i=0;i<a.length;i++)a[i]*=.32;for(let i=0;i<1500;i++){const v=R()**3;rausch(a,sr,R()*4.2,.0009+v*.003,.6*v,8000,3000,1100,R)}return rms(naht(a,sr),.15)},
+  // Regen: links und rechts eigene, verschieden lange Schleifen, dadurch hört man keine Wiederholung. trommeln = Tropfen auf dem Dach von innen
+  regen:regen(8,8.5),regen2:regen(21,10.3),
+  trommeln:sr=>{const R=wuerfel(33),a=teppich(sr,9.7,R,60,420);for(let i=0;i<a.length;i++)a[i]*=.5;for(let i=0;i<900;i++){const v=R()**2.5;mode(a,sr,R()*9.6,150+R()*380,.008+R()*.014,.05+.3*v,110+R()*90)}return rms(naht(tief(a,sr,1500),sr,1),.12)},
   meer:sr=>{const R=wuerfel(9),a=band(sr,13,R,90,900),b=band(sr,13,R,1200,5200);for(let i=0;i<a.length;i++){const t=i/a.length*2%1,w=t<.35?(t/.35)**2:Math.exp(-(t-.35)*4.5);a[i]=a[i]*(.35+w)+b[i]*w**2*.7}return rms(naht(a,sr,1),.17)},
   stadt:sr=>{const R=wuerfel(10),a=band(sr,9,R,40,260),b=band(sr,9,R,300,1100);for(let i=0;i<a.length;i++){const t=i/a.length;a[i]=a[i]*(1+.35*Math.sin(TAU*t*3))+b[i]*(.16+.16*Math.max(0,Math.sin(TAU*t*2+1)))}return rms(naht(a,sr,1),.16)},
   grillen:sr=>{const N=sr*2|0,a=new Float32Array(N);for(const[f,r,o]of[[4300,16,0],[4720,14,.3],[3980,18,.7]])for(let i=0;i<N;i++){const t=i/sr,z=(t+o)%1;a[i]+=Math.sin(TAU*f*t)*(z<.62?Math.max(0,Math.sin(TAU*r*t))**2:0)*.3}return rms(a,.1)},

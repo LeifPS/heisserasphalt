@@ -209,6 +209,7 @@ export class Engine{
     gl.useProgram(this.p.dc.p);gl.uniformMatrix4fv(this.p.dc.u.uVP,false,this.VP);gl.bindVertexArray(this.dv);gl.drawArrays(gl.TRIANGLES,0,this.dN*6);
     gl.useProgram(p.p);gl.bindTexture(gl.TEXTURE_2D,this.sh[0].t);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);draw(true);
     if(this.pn){const q=this.p.pt;gl.useProgram(q.p);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniformMatrix4fv(q.u.uVP,false,this.VP);const v=this.V;gl.uniform3f(q.u.uR,v[0],v[4],v[8]);gl.uniform3f(q.u.uU,v[1],v[5],v[9]);gl.bindVertexArray(this.pv);gl.bindBuffer(gl.ARRAY_BUFFER,this.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.pa,0,this.pn*10);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.pn)}
+    this.regen?.(t); // Regen (regen.js), zuletzt und ohne Tiefenschreiben
     gl.colorMask(true,true,true,true);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,this.rs.f);gl.blitFramebuffer(0,0,this.w,this.h,0,0,this.w,this.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
     gl.bindVertexArray(this.eva);gl.activeTexture(gl.TEXTURE0);
