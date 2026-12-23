@@ -1,0 +1,19 @@
+// Spielt alle Geräusche ab, misst Pegel am Ausgang und schreibt eine Aufnahme nach /tmp/ton.wav
+import fs from 'fs';const {auf}=await import('/home/claude/heisserasphalt/test/spiel.mjs');const A=await auf(8235,{w:300,h:200});const p=await A.neu('T',false);p.on('pageerror',e=>console.log('FEHLER',e.message.slice(0,300),(e.stack||'').split('\n').slice(1,3).join('|')));
+console.log(await p.evaluate(async()=>{window.S=(await import('/js/state.js')).G;window.PH=await import('/js/physik.js');S.me.schutz=1e9;lauf(1);const T=S.ton;if(!T)return 'kein Ton';await T.ctx.resume();const sp=T.ctx.createScriptProcessor(4096,2,2);window.REC=[];window.AN=0;sp.onaudioprocess=e=>{if(AN)REC.push(e.inputBuffer.getChannelData(0).slice())};T.mess.connect(sp);const st=T.ctx.createGain();st.gain.value=0;sp.connect(st);st.connect(T.ctx.destination);return T.ctx.state+' '+T.ctx.sampleRate}));
+const miss=async(n,f,ms=900)=>{const r=await p.evaluate(async([f,ms])=>{REC.length=0;AN=1;await eval('(async()=>{'+f+'})()');await new Promise(r=>setTimeout(r,ms));AN=0;let m=0,e=0,c=0,best=0;for(const b of REC){let q=0;for(const x of b){m=Math.max(m,Math.abs(x));q+=x*x}best=Math.max(best,Math.sqrt(q/b.length))}window.ALLES=(window.ALLES||[]).concat(REC);return[m.toFixed(2),(20*Math.log10(best+1e-6)).toFixed(0)+' dB']},[f,ms]);console.log(n.padEnd(14),r.join('  '))};
+await p.waitForTimeout(12000);
+const w=`const m=S.me,T=S.ton;`;
+await miss('Ruhe',`lauf(.05)`);
+for(const k of['pistole','flinte','gewehr','praezision','leise'])await miss(k,w+`T.schuss('${k}',m.x,m.z)`,1300);await miss('gewehr 100m',w+`T.schuss('gewehr',m.x+100,m.z)`,1300);
+await miss('Salve',w+`for(let i=0;i<8;i++){T.schuss('gewehr',m.x,m.z);await new Promise(r=>setTimeout(r,105))}`);
+for(const f of['boom(m.x+15,m.z)','krach(m.x,m.z,.9)','krach(m.x,m.z,.3)','tuer(m.x,m.z)','schlag(m.x,m.z)','treffer()','lade()','uff(m.x+3,m.z)','hupe(m.x+8,m.z)','horn(m.x+60,m.z)','platsch(m.x,m.z,12)','kasse()','jubel()','schrei(m.x,m.z)','donner()'])await miss(f.split('(')[0],w+'T.'+f,1200);
+const echt=(n,s,v)=>miss(n,`for(let i=0;i<${s*25};i++){${v};S.ton.schritt(.04);await new Promise(r=>setTimeout(r,40))}`,60);
+await echt('Gehen',2,`S.me.car=null;S.me.v=1.5;S.me.gang+=1.5*4.3*.04`);await echt('Rennen',2,`S.me.v=5;S.me.gang+=5*2.4*.04`);
+for(const k of['kleinwagen','muscle','sport','bus','motorrad'])await echt(k,3,`{if(!i){S.me.car=null;for(const c of[...S.cars.values()])if(c.test)S.cars.delete(c.id);const c=PH.neuesAuto({kind:'${k}',x:S.me.x,z:S.me.z,h:0,drv:{t:'me'}});c.test=1;S.me.car=c}const c=S.me.car;c.vx=0;c.vz=i*.45;c.th=i>10&&i<62?1:0;c.slip=0}`);
+await p.evaluate(()=>{S.me.car=null});await echt('Verkehr',2,`S.me.v=0`);
+const zug=await p.evaluate(async()=>{const B=await import('/js/bahn.js');const z=B.ZUEGE.find(z=>z.w?.[0]?.x);if(!z)return 'keiner';return [z.w[0].x|0,z.w[0].z|0,z.v|0].join()});console.log('Zug',zug);
+await echt('Zug fährt',3,`{const z=ZZ;S.cam.x=z.w[0].x+8;S.cam.z=z.w[0].z;z.v=22;z.s+=22*.04}`.replace('ZZ','(window.ZZ||(window.ZZ=(await import("/js/bahn.js")).ZUEGE[0]))'));
+const b64=await p.evaluate(()=>{const n=ALLES.reduce((a,b)=>a+b.length,0),o=new Int16Array(n);let i=0;for(const b of ALLES)for(const x of b)o[i++]=Math.max(-1,Math.min(1,x))*32767;const u=new Uint8Array(o.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)});
+const d=Buffer.from(b64,'base64'),h=Buffer.alloc(44),sr=await p.evaluate(()=>S.ton.ctx.sampleRate);h.write('RIFF',0);h.writeUInt32LE(36+d.length,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(sr,24);h.writeUInt32LE(sr*2,28);h.writeUInt16LE(2,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(d.length,40);fs.writeFileSync('/tmp/ton.wav',Buffer.concat([h,d]));
+await A.ende();

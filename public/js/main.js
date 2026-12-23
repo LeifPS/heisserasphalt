@@ -57,7 +57,7 @@ function startAuto(){const x=knoten(3)-5.9,z=-18;for(const c of[...G.cars.values
 // ---------- Eingabe ----------
 const fang=()=>{if(!laeuft||G.menu)return;cv.focus();try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
 document.addEventListener('pointerlockerror',()=>{G.ohneLock=true});
-function pausiere(an){if(!laeuft)return;G.pause=an;$('pause').hidden=!an;T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Geld und deine Waffen werden in diesem Browser gespeichert.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
+function pausiere(an){if(!laeuft)return;G.pause=an;G.ton?.pause(an&&!G.netz);$('pause').hidden=!an;T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Geld und deine Waffen werden in diesem Browser gespeichert.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&laeuft&&!G.menu&&!G.ohneLock&&!G.pause)pausiere(true)});
 cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(!document.pointerLockElement&&!G.ohneLock){fang();return}if(e.button==0)M.l=1;if(e.button==2)M.r=1});
 addEventListener('mouseup',e=>{if(e.button==0){M.l=0;mausHoch()}if(e.button==2)M.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());

@@ -1,8 +1,10 @@
 // Menschen: runde Körper aus Ringen statt Kästen. Gelenke: Schulter ±.238/.52, Ellbogen −.27, Hüfte ±.09, Knie −.41, Knöchel −.40
-import {MB,hex,MAT as M} from './engine.js';
+import {MB as MB0,hex,MAT as M} from './engine.js';
+// Feinheit: 1 nah, kleiner für Figuren in der Ferne
+let FEIN=1;class MB extends MB0{ball(x,y,z,a,b,c,f,m,n=10,o){return super.ball(x,y,z,a,b,c,f,m,Math.max(5,Math.round(n*FEIN)),o)}}
 const S=M.STOFF,TAU=Math.PI*2;
 // Ringe von unten nach oben: [y, rx, rz, mz=0]. e = Eckigkeit (2 rund), von/bis Ausschnitt um vorn (+Z), w(y) halbe Breite in Bogenmaß, off Abstand nach außen
-export function schale(b,R,c,m=S,n=12,{e=2,w,off=0,deckel=3,mitte=0,x=0,schr}={}){c=hex(c);const k=R.length,pt=(r,a)=>{const C=Math.cos(a),Z=Math.sin(a),f=(Math.abs(C)**e+Math.abs(Z)**e)**(-1/e);return[x+C*f*(r[1]+off),r[0],Z*f*(r[2]+off)+(r[3]||0)]},s=b.n;
+export function schale(b,R,c,m=S,n=12,{e=2,w,off=0,deckel=3,mitte=0,x=0,schr}={}){c=hex(c);n=w?Math.max(2,Math.round(n*FEIN)):Math.max(6,Math.round(n*FEIN));const k=R.length,pt=(r,a)=>{const C=Math.cos(a),Z=Math.sin(a),f=(Math.abs(C)**e+Math.abs(Z)**e)**(-1/e);return[x+C*f*(r[1]+off),r[0],Z*f*(r[2]+off)+(r[3]||0)]},s=b.n;
   const an=(r,j)=>w?Math.PI/2+mitte+(schr?schr(r[0]):0)+(j/n*2-1)*w(r[0]):j/n*TAU;
   R.forEach((r,i)=>{const u=R[Math.max(0,i-1)],o=R[Math.min(k-1,i+1)];for(let j=0;j<=n;j++){const a=an(r,j),p=pt(r,a),q1=pt(r,a-.05),q2=pt(r,a+.05),g=pt(u,a),h=pt(o,a),t=[q2[0]-q1[0],q2[1]-q1[1],q2[2]-q1[2]],v=[h[0]-g[0],h[1]-g[1],h[2]-g[2]];let N=[v[1]*t[2]-v[2]*t[1],v[2]*t[0]-v[0]*t[2],v[0]*t[1]-v[1]*t[0]];if(N[0]*(p[0]-x)+N[2]*(p[2]-(r[3]||0))<0)N=N.map(q=>-q);b.v(p,N,c,m)}});
   for(let i=0;i<k-1;i++)for(let j=0;j<n;j++){const a=s+i*(n+1)+j,d=a+n+1;b.i.push(a,d,d+1,a,d+1,a+1)}
@@ -45,7 +47,7 @@ function rumpf(a,frei){const b=new MB(),nix=new MB(),T=frei?nix:b,F=frei?b:nix;s
   if(a==6){schale(T,[[-.36,.215,.19],[-.22,.2,.175],[-.08,.182,.148],[.02,.163,.123],[.1,.15,.112]],'#fff',S,20,{deckel:0});schale(F,teil(.115,.14),'#2a2420',S,20,{e:E,off:.004,deckel:0})}
   return b}
 const lat=(R,o={},n=12)=>()=>schale(new MB(),R,'#fff',S,n,{e:2.1,...o});
-export function figuren(){const hand=new MB();schale(hand,[[-.325,.013,.036,.004],[-.31,.017,.04,.004],[-.28,.0185,.037,.002],[-.25,.021,.026,0]],'#fff',S,10,{e:2.3});for(let i=0;i<4;i++){const z=.032-i*.0185,l=[.052,.06,.056,.044][i];hand.at(0,-.32,z,0,b=>schale(b,[[-l,.0055,.0058],[-l*.8,.0078,.0078],[0,.0088,.0088]],'#fff',S,6),.12)}hand.at(0,-.283,.036,0,b=>schale(b,[[-.052,.0065,.0065],[-.03,.009,.009],[0,.0105,.011]],'#fff',S,6),-.55);
+export function figuren(fein=1){FEIN=fein;const hand=new MB();schale(hand,[[-.325,.013,.036,.004],[-.31,.017,.04,.004],[-.28,.0185,.037,.002],[-.25,.021,.026,0]],'#fff',S,10,{e:2.3});if(fein==1)for(let i=0;i<4;i++){const z=.032-i*.0185,l=[.052,.06,.056,.044][i];hand.at(0,-.32,z,0,b=>schale(b,[[-l,.0055,.0058],[-l*.8,.0078,.0078],[0,.0088,.0088]],'#fff',S,6),.12)}if(fein<1)hand.box(0,-.345,.004,.018,.06,.07,'#fff',S);hand.at(0,-.283,.036,0,b=>schale(b,[[-.052,.0065,.0065],[-.03,.009,.009],[0,.0105,.011]],'#fff',S,6),-.55);
   const schuh=new MB();schale(schuh,[[-.052,.043,.128,.042],[-.03,.045,.13,.042]],'#f1eee8',0,16,{e:2.5});schale(schuh,[[-.031,.042,.124,.042],[-.012,.041,.113,.034],[.008,.037,.082,.012],[.03,.036,.05,-.012],[.05,.036,.045,-.014]],'#d8d8d8',S,16,{e:2.2});for(const z of[.045,.07])schuh.box(0,.004-(z-.045)*.35,z,.044,.006,.008,'#fff',0,{rx:.35});
   const auf=KOEPFE.map((k,i)=>haare(...k,i));
   return{kopf:gesicht(),haar:auf,rumpf:[0,1,2,3,4,5,6].map(a=>rumpf(a)),drauf:[0,1,2,3,4,5,6].map(a=>rumpf(a,1)),becken:schale(new MB(),[[-.09,.06,.05,-.006],[-.075,.11,.088,-.008],[-.04,.15,.112,-.008],[.0,.16,.117,-.004],[.02,.158,.114]],'#fff',S,18,{e:2.3}),

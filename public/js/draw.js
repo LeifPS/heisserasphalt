@@ -1,10 +1,10 @@
 // Setzt Modelle aus Einzelteilen zusammen und zeichnet Autos und Figuren mit Animation.
 import {MB,M4,rgb} from './engine.js';
 import {KZL,decal,SPEC,CARS,WMODELL,LENKRAD,figuren,PROPS,BAEUME} from './models.js';
-let KZ,E,F,WM={},PM={},LR,modelle={};const A=M4.id(),B=M4.id(),C=M4.id(),D=M4.id(),R=M4.id();
+let KZ,E,F,FN,FF,WM={},PM={},LR,modelle={};const A=M4.id(),B=M4.id(),C=M4.id(),D=M4.id(),R=M4.id();
 export const FARBE={};
 const f3=c=>FARBE[c]||(FARBE[c]=rgb(c));
-export function initDraw(engine){E=engine;const g=figuren();F={};for(const k in g)F[k]=Array.isArray(g[k])?g[k].map(m=>E.mesh(m)):E.mesh(g[k]);for(const k in WMODELL){const b=new MB();WMODELL[k](b);WM[k]=E.mesh(b)}for(const k in PROPS){const b=new MB();PROPS[k](b);PM[k]=E.mesh(b)}LR=E.mesh(LENKRAD());KZ=KZL.map((_,i)=>{const b=new MB();decal(b,'kz'+i,0,0,0,.46);return E.mesh(b,{noShadow:1})})}
+export function initDraw(engine){E=engine;const satz=g=>{const F={};for(const k in g)F[k]=Array.isArray(g[k])?g[k].map(m=>E.mesh(m)):E.mesh(g[k]);return F};F=FN=satz(figuren());FF=satz(figuren(.5));for(const k in WMODELL){const b=new MB();WMODELL[k](b);WM[k]=E.mesh(b)}for(const k in PROPS){const b=new MB();PROPS[k](b);PM[k]=E.mesh(b)}LR=E.mesh(LENKRAD());KZ=KZL.map((_,i)=>{const b=new MB();decal(b,'kz'+i,0,0,0,.46);return E.mesh(b,{noShadow:1})})}
 // Modell bei Bedarf bauen
 export function modell(k){let m=modelle[k];if(m)return m;const s=SPEC[k]();m=modelle[k]={...s,body:E.mesh(s.body),glass:s.glass&&E.mesh(s.glass,{glass:1}),inner:s.inner&&E.mesh(s.inner,{noShadow:1}),doors:s.doors.map(d=>({...d,m:E.mesh(d.m),g:E.mesh(d.g,{glass:1})})),wheel:s.wheel&&E.mesh(s.wheel),wheel4:s.wheel4&&s.wheel4.map(w=>E.mesh(w)),steerB:s.steerB&&{...s.steerB,m:E.mesh(s.steerB.m)},pop:s.pop&&s.pop.map(p=>({...p,m:E.mesh(p.m)})),wing:s.wing&&{...s.wing,m:E.mesh(s.wing.m)},turret:s.turret&&{...s.turret,m:E.mesh(s.turret.m)},prop:s.prop&&{...s.prop,m:E.mesh(s.prop.m)},rotor:s.rotor&&{...s.rotor,m:E.mesh(s.rotor.m)},heck:s.heck&&{...s.heck,m:E.mesh(s.heck.m)}};return m}
 export const drawProp=(k,x,y,z,ry,rx=0,rz=0,s=1)=>E.add(PM[k],M4.trs(A,x,y,z,ry,rx,rz,s));
@@ -33,7 +33,8 @@ const P=M4.id(),Q=M4.id(),S=M4.id(),H=M4.id(),J=M4.id();
 const add=(me,par,x,y,z,rx,rz,col,out)=>{M4.trs(B,x,y,z,0,rx,rz);M4.mul(out,par,B);E.add(me,out,...col,0)};
 const SCHUH=['#f4f2ec','#2a2624','#5a3c28','#1c1e22','#c8ccd0','#7a2a26'],WEISS=[1,1,1],T=M4.id();
 // p: {x,y,z,h,look,gang (Phase),v,pose:'steh'|'ziel'|'sitz'|'lieg'|'hand'|'schlag',fall 0..1,waffe,k:{...},rx}
-export function drawPed(p,par){const k=p.k,h=f3(k.haut),o=f3(k.oben),u=f3(k.unten),g=p.gang||0,pv=p.v||0,v=Math.min(1,pv/1.15),run=Math.min(1,Math.max(0,(pv-2.3)/2.6)),sg=Math.sin(g),zeit=performance.now()/1000+(p.x*3.7+p.z*1.3)%6*(v?0:1),atem=Math.sin(zeit*1.7)*(1-v*.6);
+// Ab 24 m genügt die einfache Fassung
+export function drawPed(p,par){const e=E.eye,ox=par?par[12]:p.x,oz=par?par[14]:p.z;F=e&&(ox-e[0])**2+(oz-e[2])**2>576?FF:FN;const k=p.k,h=f3(k.haut),o=f3(k.oben),u=f3(k.unten),g=p.gang||0,pv=p.v||0,v=Math.min(1,pv/1.15),run=Math.min(1,Math.max(0,(pv-2.3)/2.6)),sg=Math.sin(g),zeit=performance.now()/1000+(p.x*3.7+p.z*1.3)%6*(v?0:1),atem=Math.sin(zeit*1.7)*(1-v*.6);
   const sit=p.pose=='sitz',fall=p.fall||0,schw=p.pose=='schwimm',aim=p.pose=='ziel',up=p.pose=='hand',kampf=p.pose=='kampf',frei=!sit&&!schw&&!p.luft&&fall<.5;
   if(par){M4.trs(B,p.x,p.y,p.z,p.h||0);M4.mul(P,par,B)}else M4.trs(P,p.x,(p.y||0)+(fall?.13*fall:0),p.z,p.h,fall?-1.5*fall*(p.fd||1):0,0,sit?1:k.gr||1);
   const sv=Math.min(1,pv/2.2);if(schw){const l=.35+.95*sv;M4.trs(P,p.x-Math.sin(p.h)*l*.8,p.y+1.2-1.6*Math.cos(l),p.z-Math.cos(p.h)*l*.8,p.h,l)}
