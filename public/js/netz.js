@@ -1,6 +1,6 @@
 // Multiplayer. Jedes Auto und jede Figur hat genau einen Besitzer, der sie simuliert und 10x pro Sekunde verschickt.
 // Der Server (src/raum.js) verteilt nur, vergibt Nummern und entscheidet, wer ein fremdes Auto bekommt.
-import {takt,G,rnd,dist,look} from './state.js';
+import {G,rnd,dist,look} from './state.js';
 import {neuesAuto,KIND,schaden,boomFX,funken} from './physik.js';
 import {neuerPed} from './ki.js';
 import {WFOLGE,CARS} from './models.js';
@@ -46,4 +46,4 @@ export function sende(dt){const N=G.netz;if(!N||N.ws.readyState!=1)return;spT-=d
   for(const c of G.cars.values()){if(!c.own||c.frei)continue;const ruh=Math.abs(c.vx)+Math.abs(c.vz)<.05&&c!=m.car;if(ruh&&(tick+(c.id.length*7))%8)continue;if(c!=m.car&&!nahe(c.x,c.z,230))continue;const d=c.drv,dt2=d?{npc:1,cop:2,me:3}[d.t]||0:0;const a=[c.id,KIND.indexOf(c.kind),Math.max(0,CARS[c.kind].f.indexOf(c.color)),r2(c.x),r2(c.z),r2(c.h),r1(c.vx),r1(c.vz),r2(c.w),r2(c.steer),(c.lights?1:0)|(c.brake?2:0)|(c.siren?4:0)|(c.wreck?8:0)|(c.doorL>.5?16:0)|(c.blink==1||c.blink==2?32:0)|(c.blink==-1||c.blink==2?64:0),Math.round(c.hp/c.max*100),dt2,d?.seed??0];if(CARS[c.kind].flug)a.push(r1(c.y));else if(c.kind=='panzer')a.push(0,r2(c.aim));o.c.push(a)}
   if(tick&1)for(const p of G.peds.values()){if(!p.own||p.lokal||!nahe(p.x,p.z,120))continue;o.p.push([p.id,p.seed,TYP.indexOf(p.typ),r1(p.x),r1(p.z),r1(p.h),r1(p.v),p.tot?6:Math.max(0,ST.indexOf(p.st)),(p.st=='hoch'?2:p.pose=='ziel'?1:0)|(p.liegt>G.t?4:0),p.waffe?WFOLGE.indexOf(p.waffe):0])}
   N.ws.send(JSON.stringify(o))}
-export function mitspielerSchritt(dt){for(const s of G.spieler.values()){const n=s.n;if(!n)continue;const c=s.car&&G.cars.get(s.car);if(c&&!s.tot){s.x=c.x;s.y=c.y;s.z=c.z;s.h=c.h;continue}const k=Math.min(1,dt*10);n.x+=Math.sin(n.h)*0;s.x+=(n.x-s.x)*k;s.y+=(n.y-s.y)*k;s.z+=(n.z-s.z)*k;let d=(n.h-s.h)%6.2832;if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;s.h+=d*k;s.v+=(n.v-s.v)*k;s.gang+=takt(s.v)*dt;s.fall+=((s.tot||s.liegt?1:0)-s.fall)*Math.min(1,dt*8)}}
+export function mitspielerSchritt(dt){for(const s of G.spieler.values()){const n=s.n;if(!n)continue;const c=s.car&&G.cars.get(s.car);if(c&&!s.tot){s.x=c.x;s.y=c.y;s.z=c.z;s.h=c.h;continue}const k=Math.min(1,dt*10);n.x+=Math.sin(n.h)*0;s.x+=(n.x-s.x)*k;s.y+=(n.y-s.y)*k;s.z+=(n.z-s.z)*k;let d=(n.h-s.h)%6.2832;if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;s.h+=d*k;s.v+=(n.v-s.v)*k;s.gang+=s.v*dt*2.75;s.fall+=((s.tot||s.liegt?1:0)-s.fall)*Math.min(1,dt*8)}}

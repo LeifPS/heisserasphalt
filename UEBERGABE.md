@@ -29,8 +29,8 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - `EXTRA` baut Orte, `SPAET` läuft danach, wenn alle Orte feststehen (neue Aktivitäten dort eintragen).
 - Schilder-Atlas ist 2048 x 7168. Meldet der Browser „Atlas voll“, in `models.js` HO erhöhen (höchstens 8192).
 - Tests: `test/skripte/gefaengnis.mjs`, `westaktiv.mjs`, `karte.mjs`, `boote.mjs`.
-- `signale.js` (Ampelpfeile, Blinker), `benzin.js` (Tank, Zapfsäulen), `schicht.js` (feste Jobs: Bus, Taxi, Polizei, Müll, Paket; Lohn zum Feierabend), `menschen.js` (Körper aus Ringen, zwei Feinheitsstufen, KOEPFE-Liste), `klang.js` (berechnete Klänge, reine Funktionen), `ton.js` (Abspielen im Raum).
-- Bewegung: `drawPed` in `draw.js`. Hüfthöhe folgt aus den Füßen, `takt(v)` in `state.js` gibt die Schrittphase je Sekunde.
-- Tests dazu: `schicht.mjs`, `figuren.mjs`, `ton.mjs` (misst Pegel, Aufnahme nach /tmp/ton.wav).
+- `signale.js` (Ampelpfeile, Blinker), `benzin.js` (Tank, Zapfsäulen), `schicht.js` (feste Jobs: Bus, Taxi, Polizei, Müll, Paket; Lohn zum Feierabend), `klang.js` (berechnete Klänge, reine Funktionen), `ton.js` (Abspielen im Raum).
+- Figuren: Leif wollte die alten eckigen zurück (23.12.). Die runden stehen nur noch in Commit 6bc9a77 bis aa01bf3.
+- Tests dazu: `schicht.mjs`, `ton.mjs` (misst Pegel, Aufnahme nach /tmp/ton.wav).
 - Musik: fünf eigene Lieder als MP3 in `public/musik`, erzeugt mit `python3 werkstatt/musik/lieder.py [1..5]` (`band.py` = Studio: Saitenmodell, Verstärker, Mischung). Instrumentenaufnahmen aus dem SoundFont TimGM6mb (GPL-2, liegt nicht im Repo). `radio.js` spielt sie nur noch ab. Test: `radio.mjs`.
 - Offen: `werkstatt/story`.
