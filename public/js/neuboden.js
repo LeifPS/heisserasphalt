@@ -24,4 +24,7 @@ export function felderIn(i,j){const k=i*100+j;let L=FK.get(k);if(L)return L;L=[]
 export const feldBei=(x,z)=>{const i=Math.floor((x-X0)/T),j=Math.floor((z-Z0)/T);if(i<0||j<0||i>=NX||j>=NZ||!inNeu(x,z))return null;for(const f of felderIn(i,j))if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3])return f;return null};
 // ---------- Bauplätze am Straßenrand (füllt neuland.js): gedrehte Rechtecke, vorn zur Straße ----------
 export const RAND=[];
-export const randNah=(x,z,m=0)=>RAND.some(o=>{const a=x-o.x,b=z-o.z;if(a*a+b*b>(o.b+o.t+m)**2)return false;const c=Math.cos(o.w),s=Math.sin(o.w),u=a*c-b*s,v=a*s+b*c;return Math.abs(u)<o.b/2+m&&v>-o.t-m&&v<m});
+// Suchgitter (64 m), wächst mit RAND mit; m höchstens 40
+const RZ=new Map();let RN=0;
+export const randNah=(x,z,m=0)=>{for(;RN<RAND.length;RN++){const o=RAND[RN],q=o.R+42;for(let i=Math.floor((o.cx-q)/64);i<=Math.floor((o.cx+q)/64);i++)for(let j=Math.floor((o.cz-q)/64);j<=Math.floor((o.cz+q)/64);j++){const a=i*4096+j;(RZ.get(a)||RZ.set(a,[]).get(a)).push(o)}}
+  const L=RZ.get(Math.floor(x/64)*4096+Math.floor(z/64));if(!L)return false;for(const o of L){const a=x-o.x,b=z-o.z,c=Math.cos(o.w),s=Math.sin(o.w),u=a*c-b*s,v=a*s+b*c;if(Math.abs(u)<o.b/2+m&&v>-o.t-m&&v<m)return true}return false};

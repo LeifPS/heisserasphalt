@@ -3,12 +3,12 @@
 import {MB,MAT as M} from './engine.js';
 import {G} from './state.js';
 import {W,rng,kol,nah,aussen,EXTRA,SPAET,boden,Bau,BAU,pick} from './world.js';
-import {P,HB,VORORTE,KN,KA,K_ALT,zelle,vmx,vmz,vkx,vkz,vorort,kueste,SEEN,seeRand,seeTiefe,bergH,inBerg,huegelig,ebnen,kuppeNah,aufStrasse,gleisD,BREIT} from './land.js';
+import {P,HB,VORORTE,KN,KA,K_ALT,zelle,vmx,vmz,vkx,vkz,vorort,kueste,SEEN,seeRand,seeTiefe,bergH,inBerg,huegelig,ebnen,WEICH,kuppeNah,aufStrasse,gleisD,BREIT} from './land.js';
 import {ORTE_NEU,ORTE_SEHEN,VULKAN,inNeu,grenzeAlt} from './neugeo.js';
 import {LAEDEN} from './neudaten.js';
 import {baeumeTeil,baeumeWeg} from './natur.js';
 import {baueStrasse} from './umland.js';
-import {TYP,baueRand} from './wegrand.js';
+import {TYP,Schraeg} from './wegrand.js';
 import './wegrand1.js';
 import './wegrand2.js';
 import {T,H,X0,Z0,NX,NZ,LADE,WEG,mix,gl,rausch,welle,bodenNeu,felderIn,feldBei,sperr,HOEFE,RAND,randNah,istWest,dschungel,salzig,SCHNEE,FELS,SAND} from './neuboden.js';
@@ -50,37 +50,73 @@ function schrittBlock(E,k,[v,i,j]){const b=new MB(),AS=M.ASPHALT,x0=vkx(v,i)-(ze
 // Stützpunkte der neuen Landstraßen je Kachel, für Alleen und Waldränder
 let SP=null;const strassenPunkte=k=>{if(!SP){SP=new Map();for(let q=K_ALT;q<KA.length;q++){const s=KA[q];if(s.typ!='land'||s.see||s.bruecke)continue;let l=0;for(let i=1;i<s.p.length-1;i++){const a=s.p[i],b=s.p[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;l+=d;const key=Math.floor((a[0]-X0)/T)+','+Math.floor((a[1]-Z0)/T);(SP.get(key)||SP.set(key,[]).get(key)).push([a[0],a[1],-(b[1]-a[1])/d,(b[0]-a[0])/d,l,s.id])}}}return SP.get(k.i+','+k.j)||[]};
 function schrittBaum(E,k,teil){const r=rng(k.nr*17+3),F=felderIn(k.i,k.j),frei=(x,z,ab=5)=>{if(!inNeu(x,z)||kueste(x,z)>16||vorort(x,z,9)||aufStrasse(x,z,ab)||gleisD(x,z)<8||seeTiefe(x,z)>-1&&SEEN.some(s=>s.neu&&Math.hypot(x-s.x,z-s.z)<s.r*1.3+60&&Math.hypot(x-s.x,z-s.z)<seeRand(s,Math.atan2(x-s.x,z-s.z))+7)||sperr(x,z)||hofNah(x,z,24))return false;for(const f of F)if(x>f[0]-2&&x<f[2]+2&&z>f[1]-2&&z<f[3]+2)return false;const h=bergH(x,z);if(h>1&&(h>(z<0?150:120)||Math.abs(bergH(x+4,z)-h)+Math.abs(bergH(x,z+4)-h)>4))return false;for(const c of nah(x,z))if(x>c.x0-1.5&&x<c.x1+1.5&&z>c.z0-1.5&&z<c.z1+1.5)return false;return true};
-  // an den Straßen: abschnittsweise Alleen, dichter Waldrand oder lockere Büsche
-  {const B=new MB();let zuletzt=-1e9,id=-1;for(const[px,pz,nx,nz,l,s]of strassenPunkte(k)){if(s!=id){id=s;zuletzt=-1e9}if(l-zuletzt<13)continue;zuletzt=l;if(salzig(px,pz)>.3)continue;
-      const art=Math.sin(l*.0071+s*2.7)+Math.sin(l*.0183+s),w=istWest(px,pz),D=w?dschungel(px,pz):0,trocken=w&&D<.45,baumart=D>.45?(r()<.6?3:0):w?5:pz<-5000?1:pz>5600&&px>-1700?3:pz<0&&r()<.4?1:r()<.6?0:2;
-      for(const e of[1,-1]){if(art>.7&&!trocken){const x=px+nx*e*10.5,z=pz+nz*e*10.5;if(frei(x,z,1.6)){W.baum.push([x,z,w||pz>5600?3:pz<-5000?1:2,1.15,l*3%6]);const y=bergH(x,z);kol(x-.22,z-.22,x+.22,z+.22,y,y+4)}}
-          else if(!trocken||r()<.25)for(let n=0;n<(art<-.5?1:4);n++){const d=14+r()*(art<-.5?8:30),t=r()*12-6,x=px+nx*e*d+nz*t,z=pz+nz*e*d-nx*t;if(!frei(x,z,4))continue;W.baum.push([x,z,n==3&&!w?7:baumart,.8+r()*.8,r()*6]);const y=bergH(x,z);kol(x-.22,z-.22,x+.22,z+.22,y,y+4)}
-        if(r()<.5){const d=10+r()*7,x=px+nx*e*d,z=pz+nz*e*d;if(frei(x,z,1.5)){const y=boden(x,z),q=.5+r()*.6;B.ball(x,y+q*.5,z,q,q*.8,q,trocken?'#8a8a4a':pick(r,['#4a7a3a','#5a8a42','#3f6e34']),M.LAUB,6)}}}}
+  // Büsche: zwei Kugeln, in Blüte oder herbstlich gefärbt
+  const B=new MB(),busch=(x,z,trocken)=>{if(!frei(x,z,1.5))return;const y=boden(x,z),q=.5+r()*.6,c=trocken?pick(r,['#8a8a4a','#9a8a52','#7a7a44']):z<-6300?'#7a8a72':pick(r,['#4a7a3a','#5a8a42','#3f6e34','#4a7a3a','#8a9a3a']);B.ball(x,y+q*.5,z,q,q*.8,q,c,M.LAUB,6);if(r()<.5)B.ball(x+q*.8,y+q*.35,z+q*.4,q*.65,q*.55,q*.65,c,M.LAUB,5);if(!trocken&&r()<.18)for(let i=0;i<3;i++)B.ball(x+(r()-.5)*q*1.4,y+q*(.8+r()*.3),z+(r()-.5)*q*1.4,.13,.13,.13,pick(r,['#d84a6a','#f0ece0','#e8c83a']),M.LAUB,4)};
+  const MAX=250,b0=W.baum.length,voll=()=>W.baum.length-b0>=MAX;
+  // an den Straßen: abschnittsweise Allee, dichter Wald mit Unterholz, Baumgruppen oder offene Sicht
+  {let zuletzt=-1e9,id=-1;for(const[px,pz,nx,nz,l,s]of strassenPunkte(k)){if(s!=id){id=s;zuletzt=-1e9}if(l-zuletzt<12)continue;zuletzt=l;if(salzig(px,pz)>.3)continue;
+      const art=Math.sin(l*.0071+s*2.7)+Math.sin(l*.0183+s),w=istWest(px,pz),D=w?dschungel(px,pz):0,trocken=w&&D<.45,misch=Math.sin(l*.004+s*1.3),baumart=D>.45?(r()<.6?3:0):w?(r()<.75?5:7):pz<-5000?(r()<.88?1:2):pz>5600&&px>-1700?3:pz<0?(misch>.2?1:r()<.6?0:2):misch>.4?2:r()<.7?0:2;
+      const setz=(x,z,a,g,ab=4)=>{if(voll()||!frei(x,z,ab))return;W.baum.push([x,z,a,g,r()*6]);const y=bergH(x,z);kol(x-.22,z-.22,x+.22,z+.22,y,y+4)};
+      for(const e of[1,-1]){const q=art+.5*Math.sin(l*.011+e*1.9+s);                                // beide Seiten verschieden
+        if(art>1.05&&!trocken)setz(px+nx*e*10.5,pz+nz*e*10.5,D>.45||pz>5600?3:pz<-5000?1:2,1.1+r()*.12,1.6);
+        else if(q>.15&&!trocken){for(let n=0;n<5;n++){const d=11+n*5+r()*5,t=r()*11-5.5;setz(px+nx*e*d+nz*t,pz+nz*e*d-nx*t,n==4&&!w&&pz>-5000?7:baumart,(n?.9:.65)+r()*.75)}for(let n=0;n<2;n++){const d=8.5+r()*7,t=r()*11-5.5;busch(px+nx*e*d+nz*t,pz+nz*e*d-nx*t,false)}}
+        else if(q>-.45){if(r()<(trocken?.35:.5)){const d=13+r()*20,n=1+(r()*(trocken?2:3)|0);for(let i=0;i<n;i++)setz(px+nx*e*(d+r()*8)+nz*(r()*9-4.5),pz+nz*e*(d+r()*8)-nx*(r()*9-4.5),baumart,.7+r()*.8)}if(r()<.5){const d=9+r()*8;busch(px+nx*e*d,pz+nz*e*d,trocken)}}
+        else if(r()<.14){const d=9+r()*14;busch(px+nx*e*d,pz+nz*e*d,trocken)}}}                       // offen: freier Blick
     if(B.i.length)E.mesh(B,{stat:1})}
-  const west=istWest(k.cx,k.cz),dj=west?dschungel(k.cx,k.cz):0,nord=!west&&k.cz<0,sav=!west&&Math.hypot(k.cx+4700,k.cz-3900)<1100,palm=!nord&&!west&&(k.cx>-1700||Math.hypot(k.cx+5500,k.cz-3150)<600);const w0=welle(k.cx,k.cz),wald=nord?gl(.42,.62,w0):gl(.55,.75,w0)*(sav?.1:.8),n=(west?(salzig(k.cx,k.cz)>.5?0:30+dj*150):nord?20+wald*165:sav?18:18+wald*105)|0;
-  for(let i=0;i<n;i++){const x=k.x+r()*T,z=k.z+r()*T,q=r(),g=.8+r()*.85,d=r()*6;if(!frei(x,z))continue;if(west){const D=dschungel(x,z);if(salzig(x,z)>.3)continue;const a=D>.45?(q<.42?3:q<.8?0:4):Math.hypot(x+8500,z-1900)<850?(q<.4?7:q<.7?8:6):q<.3?5:6;W.baum.push([x,z,a,D>.45?g*1.15:g,d]);if(a!=6&&a!=4){const y=bergH(x,z);kol(x-.24,z-.24,x+.24,z+.24,y,y+4)}continue}const kalt=nord&&(z<-5000||bergH(x,z)>20||wald>.6),a=nord?(kalt?(q<.9?1:2):q<.35?1:q<.75?0:2):sav?(q<.6?0:4):palm&&q<.55?3:kueste(x,z)>-90&&q<.6?3:q<.55?0:q<.8?2:7;W.baum.push([x,z,a,g,d]);if(a!=4){const y=bergH(x,z);kol(x-.22,z-.22,x+.22,z+.22,y,y+4)}}}
-// ----- Orte am Straßenrand: erst Straßendörfer, dann alle 250 bis 400 m ein einzelner Platz -----
+  const west=istWest(k.cx,k.cz),dj=west?dschungel(k.cx,k.cz):0,nord=!west&&k.cz<0,sav=!west&&Math.hypot(k.cx+4700,k.cz-3900)<1100,palm=!nord&&!west&&(k.cx>-1700||Math.hypot(k.cx+5500,k.cz-3150)<600);const w0=welle(k.cx,k.cz),wald=nord?gl(.42,.62,w0):gl(.55,.75,w0)*(sav?.1:.8),n=(west?(salzig(k.cx,k.cz)>.5?0:30+dj*150):nord?20+wald*165:sav?18:18+wald*105)*(sav?1:1.45)|0;
+  for(let i=0;i<n;i++){const x=k.x+r()*T,z=k.z+r()*T,q=r(),g=.8+r()*.85,d=r()*6;if(voll())break;if(!sav&&r()>gl(-.55,.35,rausch(x*2.1+40,z*2.1))*.85+.15||!frei(x,z))continue;if(west){const D=dschungel(x,z);if(salzig(x,z)>.3)continue;const a=D>.45?(q<.42?3:q<.8?0:4):Math.hypot(x+8500,z-1900)<850?(q<.4?7:q<.7?8:6):q<.3?5:6;W.baum.push([x,z,a,D>.45?g*1.15:g,d]);if(a!=6&&a!=4){const y=bergH(x,z);kol(x-.24,z-.24,x+.24,z+.24,y,y+4)}continue}const kalt=nord&&(z<-5000||bergH(x,z)>20||wald>.6),a=nord?(kalt?(q<.9?1:2):q<.35?1:q<.75?0:2):sav?(q<.6?0:4):palm&&q<.55?3:kueste(x,z)>-90&&q<.6?3:q<.55?0:q<.8?2:7;W.baum.push([x,z,a,g,d]);if(a!=4){const y=bergH(x,z);kol(x-.22,z-.22,x+.22,z+.22,y,y+4)}}}
+// ----- Orte am Straßenrand: erst Straßendörfer, dann alle 200 bis 300 m ein einzelner Platz -----
 const region=(x,z)=>istWest(x,z)?(dschungel(x,z)>.45?'D':Math.hypot(x+8500,z-1900)<900?'S':'W'):z<-6500?'P':z<0?'N':Math.hypot(x+4700,z-3900)<1200?'V':z>5700||x>-1700?'T':'S';
+// Auf Kuppen liegt der Platz auf Straßenhöhe (y): das Gelände wird darunter eben gezogen und läuft außen herum aus.
+// Straßenpunkte mit Geländehöhe, damit das Planieren keine Fahrbahn verschüttet oder freilegt
+const SPH=new Map(),FEST=new Map();for(const k of KA)if(k.typ!='ort')k.p.forEach((p,i)=>{const a=Math.floor(p[0]/30)*4096+Math.floor(p[1]/30);(SPH.get(a)||SPH.set(a,[]).get(a)).push([p[0],p[1],k.kuppe?Math.max(0,k.h[i]-.45):0])});
+const anStr=(x,z,r,f)=>{const X=Math.floor(x/30),Z=Math.floor(z/30);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=SPH.get((X+i)*4096+Z+j);if(L)for(const p of L)if((p[0]-x)**2+(p[1]-z)**2<r*r&&f(p[2]))return true}return false};
+const rasterBei=(x,z)=>WEICH.findIndex(g=>x>g.x0+60&&x<g.x1-60&&z>g.z0+60&&z<g.z1-60);
+// Rasterknoten aller Zellen, die das Grundstück berührt
+const knoten=(g,o,m)=>{const S=new Set(),W=g.nx+1,co=Math.cos(o.w),si=Math.sin(o.w),nu=Math.ceil((o.b+2*m)/6),nv=Math.ceil((o.t+2*m)/6);for(let a=0;a<=nu;a++)for(let c=0;c<=nv;c++){const u=-o.b/2-m+(o.b+2*m)*a/nu,v=m-(o.t+2*m)*c/nv,i=Math.floor((o.x+u*co+v*si-g.x0)/g.m),j=Math.floor((o.z-u*si+v*co-g.z0)/g.m),n=j*W+i;S.add(n).add(n+1).add(n+W).add(n+W+1)}return S};
+function planiere(o){if(o.gi<0)return;const g=WEICH[o.gi],W=g.nx+1,K=knoten(g,o,1),y=o.y?o.y-.03:0,A=26,r=o.R+A+16,co=Math.cos(o.w),si=Math.sin(o.w);
+  for(let j=Math.max(0,Math.ceil((o.cz-r-g.z0)/15));j<=Math.min(g.nz,Math.floor((o.cz+r-g.z0)/15));j++)for(let i=Math.max(0,Math.ceil((o.cx-r-g.x0)/15));i<=Math.min(g.nx,Math.floor((o.cx+r-g.x0)/15));i++){const n=j*W+i;if(K.has(n)){g.h[n]=y;FEST.set(o.gi*1e7+n,y);continue}if(FEST.has(o.gi*1e7+n))continue;
+    const X=g.x0+i*15,Z=g.z0+j*15,a=X-o.x,c=Z-o.z,u=Math.max(0,Math.abs(a*co-c*si)-o.b/2),q=a*si+c*co,v=Math.max(0,q,-o.t-q),t=gl(12,12+A,Math.hypot(u,v)),h=g.h[n],e=y+(h-y)*t;if(t<1&&Math.abs(e-h)>.05&&!anStr(X,Z,21,()=>true))g.h[n]=e<.05?0:e}}
 // passt ein Grundstück b x t neben die Straße? (i = Stützpunkt, seite = +1/-1)
 function platz(k,i,seite,b,t){const p=k.p,a=p[Math.max(0,i-2)],c=p[Math.min(p.length-1,i+2)],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,nx=-(c[1]-a[1])/l*seite,nz=(c[0]-a[0])/l*seite;
-  const x=p[i][0]+nx*9,z=p[i][1]+nz*9,w=Math.atan2(-nx,-nz),co=Math.cos(w),si=Math.sin(w),cx=x+nx*t/2,cz=z+nz*t/2,R=Math.hypot(b,t)/2;
-  if(!inNeu(cx,cz)||inBerg(cx,cz)||vorort(cx,cz,R+30)||sperr(cx,cz,R+10)||kuppeNah(cx,cz,R+34)||SEEN.some(o=>o.neu&&Math.hypot(cx-o.x,cz-o.z)<o.r*1.3+R+15)||HOEFE.some(h=>Math.hypot(h.x-cx,h.z-cz)<R+30))return null;
-  for(let u=-b/2;u<=b/2+.1;u+=b/Math.ceil(b/6))for(let v=0;v>=-t-.1;v-=t/Math.ceil(t/6)){const X=x+u*co+v*si,Z=z-u*si+v*co;if(kueste(X,Z)>-40||aufStrasse(X,Z,v>-3?.2:2.5)||gleisD(X,Z)<14||randNah(X,Z,3))return null}
-  return{x,z,w,b,t,cx,cz,R}}
-{const r=rng(5150);let nr=0;const namen=Object.keys(TYP),dorf=['haus','haus','hausg','haus','gasthof','haus','hausg','dorfladen','haus','kapelle','haus','dorfplatz','hausg','haus'];
-  const wahl=(reg,letzte)=>{const L=namen.filter(n=>(TYP[n].w[reg]||0)>0&&!letzte.includes(n));let s=L.reduce((a,n)=>a+TYP[n].w[reg],0)*r();for(const n of L)if((s-=TYP[n].w[reg])<=0)return n;return L[0]};
-  const setze=(o,n,reg)=>{const s={...o,typ:n,reg,seed:++nr*131};RAND.push(s);ebnen(s.cx,s.cz,s.R+3,26);return s};
-  const strassen=[];for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ=='land'&&!(k.berg&&!k.kuppe)&&!k.see&&!k.privat&&!k.bruecke&&k.l>=260)strassen.push(k)}
-  // Straßendörfer: auf jeder längeren Straße eines, Häuser beidseitig
-  for(const k of strassen){if(k.l<700)continue;const n=k.p.length,je=k.l/(n-1);for(let v=0;v<12;v++){const i0=(.12+r()*.6)*n|0,L=[],reg=region(...k.p[i0]);let j=0;
-    for(let i=i0;i<n-4&&(i-i0)*je<240&&L.length<14;i+=Math.ceil(24/je))for(const seite of[1,-1]){const name=dorf[j%dorf.length],T=TYP[name],o=platz(k,i,seite,T.b,T.t);if(o&&!L.some(q=>Math.hypot(q.cx-o.cx,q.cz-o.cz)<(q.b+o.b)/2+2)){L.push({...o,name});j++}}
-    if(L.length>=8){for(const o of L)setze(o,o.name,reg);break}}}
-  // einzelne Plätze
-  let letzte=[];for(const k of strassen){const n=k.p.length,je=k.l/(n-1);for(let s=70+r()*90;s<k.l-60;s+=250+r()*150){const i=s/je|0,reg=region(...k.p[i]);for(let v=0;v<6;v++){const name=wahl(reg,letzte),T=TYP[name],o=platz(k,Math.min(n-3,i+(v>>1)*4),v&1?-1:1,T.b,T.t);if(o){setze(o,name,reg);letzte=[name,...letzte].slice(0,4);break}}}}}
+  const x=p[i][0]+nx*9,z=p[i][1]+nz*9,w=Math.atan2(-nx,-nz),co=Math.cos(w),si=Math.sin(w),cx=x+nx*t/2,cz=z+nz*t/2,R=Math.hypot(b,t)/2,o={x,z,w,b,t,cx,cz,R,y:0,gi:rasterBei(cx,cz)};
+  if(!inNeu(cx,cz))return null;
+  // Straßenhöhe neben dem Grundstück: höchstens .9 m Unterschied
+  if(k.kuppe){const n=Math.ceil((b/2+3)/(k.l/(p.length-1)));let lo=1e9,hi=0;for(let q=Math.max(0,i-n);q<=Math.min(p.length-1,i+n);q++){lo=Math.min(lo,k.h[q]);hi=Math.max(hi,k.h[q])}if(hi-lo>.8)return null;if(hi>.5)o.y=Math.max(0,lo-.35)}
+  if(vorort(cx,cz,R+(o.y>.6?44:12))||sperr(cx,cz,R+(o.y>.6?34:8))||SEEN.some(q=>q.neu&&Math.hypot(cx-q.x,cz-q.z)<q.r*1.3+R+15)||HOEFE.some(h=>Math.hypot(h.x-cx,h.z-cz)<R+30))return null;
+  const berg=inBerg(cx,cz)||inBerg(x,z);if(berg&&o.y>0)return null;
+  for(let u=-b/2;u<=b/2+.1;u+=b/Math.ceil(b/6))for(let v=0;v>=-t-.1;v-=t/Math.ceil(t/6)){const X=x+u*co+v*si,Z=z-u*si+v*co;if(aufStrasse(X,Z,v>-3?.2:2.5)||randNah(X,Z,3)||gleisD(X,Z)<(o.y>.2?34:14)||kueste(X,Z)>-40||berg&&bergH(X,Z)>.04)return null}
+  if(o.gi<0){if(o.y>0||bergH(cx,cz)>.04)return null}else if(!berg){const g=WEICH[o.gi],W=g.nx+1,K=knoten(g,o,1);
+    // Knoten unter Fahrbahnen dürfen nicht über die Straße hinaus; Nachbarplätze behalten ihre Höhe
+    for(const n of K){const f=FEST.get(o.gi*1e7+n);if(f!=null&&Math.abs(f-(o.y?o.y-.03:0))>.01){if(Math.abs(f-o.y)>.75||L_fest(o,K,g))return null;o.y=f?f+.03:0;break}}
+    for(const n of K){const X=g.x0+n%W*15,Z=g.z0+(n/W|0)*15;const f=FEST.get(o.gi*1e7+n);if(f!=null&&Math.abs(f-(o.y?o.y-.03:0))>.01)return null;let m=1e9;anStr(X,Z,15,h=>{m=Math.min(m,h);return false});if(m<o.y-.12){o.y=Math.max(0,m+.1)}}
+    if(k.kuppe){const n=Math.ceil((b/2)/(k.l/(p.length-1)));for(let q=Math.max(0,i-n);q<=Math.min(p.length-1,i+n);q++)if(k.h[q]-.2-o.y>1.15)return null}
+    for(const n of K){const f=FEST.get(o.gi*1e7+n);if(f!=null&&Math.abs(f-(o.y?o.y-.03:0))>.01)return null}}
+  return o}
+const L_fest=(o,K)=>{let a=null;for(const n of K){const f=FEST.get(o.gi*1e7+n);if(f==null)continue;if(a!=null&&Math.abs(f-a)>.01)return true;a=f}return false};
+export const RANDZEIT={ms:0};
+{const t0=performance.now(),r=rng(5150),zahl={};let nr=0;const namen=Object.keys(TYP),klein=['bushalt','hochsitz','obststand','holzlager','ruine','imbiss'],
+    dorf=[['haus','hausg','gasthof','haus','bushalt','hausg','dorfladen','haus','kapelle','haus','dorfplatz','hausg','imbiss','haus'],['hausg','haus','dorfplatz','haus','dorfladen','bushalt','haus','kapelle','hof','haus','hausg','gasthof','haus','spielplatz'],['haus','hof','haus','kapelle','hausg','bushalt','haus','obststand','haus','gasthof','hausg','werkstatt','haus','haus']];
+  // Typen, die im Verhältnis zu ihrer Häufigkeit noch fehlen, kommen eher dran
+  const wahl=(reg,letzte,L0)=>{const g=n=>(TYP[n].w[reg]||0)/(1+(zahl[n]||0)*.35),L=L0.filter(n=>(TYP[n].w[reg]||0)>0&&!letzte.includes(n));let s=L.reduce((a,n)=>a+g(n),0)*r();for(const n of L)if((s-=g(n))<=0)return n;return L[0]};
+  const setze=(o,n,reg)=>{const s={...o,typ:n,reg,seed:++nr*131};RAND.push(s);planiere(s);zahl[n]=(zahl[n]||0)+1;return s};
+  const strassen=[];for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ=='land'&&!(k.berg&&!k.kuppe)&&!k.see&&!k.privat&&!k.bruecke&&k.l>=160)strassen.push(k)}
+  // Straßendörfer: auf längeren Straßen etwa alle 3 km eines, Häuser beidseitig
+  let dn=0;for(const k of strassen){if(k.l<700)continue;const n=k.p.length,je=k.l/(n-1),wo=[];for(let d=0;d<Math.max(1,Math.round(k.l/3200));d++)for(let v=0;v<9;v++){const i0=(.1+r()*.68)*n|0;if(wo.some(q=>Math.abs(q-i0)*je<900))continue;const L=[],reg=region(...k.p[i0]),D=dorf[dn%3];let j=0;
+    for(let i=i0;i<n-4&&(i-i0)*je<250&&L.length<9;i+=Math.ceil(12/je)){for(const seite of[1,-1]){const name=D[j%D.length];if(!(TYP[name].w[reg]>0)){j++;continue}const T=TYP[name],o=platz(k,i,seite,T.b,T.t);if(o&&!L.some(q=>Math.hypot(q.cx-o.cx,q.cz-o.cz)<(q.b+o.b)/2+2)){L.push({...o,name,i,seite});j++}}if((i-i0)*je>90&&L.length<3)break}
+    if(L.length>=6){for(const q of L){const o=platz(k,q.i,q.seite,q.b,q.t);if(o)setze(o,q.name,reg)}wo.push(i0);dn++;break}}}
+  // einzelne Plätze: alle 14 m beide Seiten versuchen, nach vier Fehlschlägen ein kleinerer Typ
+  let letzte=[];for(const k of strassen){const n=k.p.length,je=k.l/(n-1);for(let s=40+r()*50;s<k.l-40;){const reg=region(...k.p[s/je|0]);let da=0;for(let v=0;v<8&&!da;v++){const name=wahl(reg,letzte,v<4?namen:klein),T=TYP[name],i=Math.min(n-3,Math.max(2,(s+(v>>1)*14)/je|0)),seite=(v&1)==(nr&1)?1:-1,o=platz(k,i,seite,T.b,T.t);if(o){setze(o,name,reg);letzte=[name,...letzte].slice(0,5);s=i*je+240+r()*130;da=1}}if(!da)s+=60}}
+  RANDZEIT.ms=performance.now()-t0}
 // ----- Einzelhöfe an den Landstraßen, Felsen, Strohballen, Weidezäune, Strommasten -----
 {const r=rng(7741);for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ!='land'||k.berg&&!k.kuppe||k.see||k.privat||k.l<160)continue;for(let n=0;n<Math.max(1,k.l/210|0);n++)for(let v=0;v<8;v++){const i=(.08+r()*.84)*k.p.length|0,s=r()<.5?1:-1,a=k.p[Math.max(0,i-1)],b=k.p[Math.min(k.p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l,x=k.p[i][0]-dz*s*36,z=k.p[i][1]+dx*s*36;
   if(!inNeu(x,z)||kueste(x,z)>-45||inBerg(x,z)||vorort(x,z,46)||gleisD(x,z)<24||sperr(x,z,26)||SEEN.some(o=>o.neu&&Math.hypot(x-o.x,z-o.z)<o.r*1.3+60&&Math.hypot(x-o.x,z-o.z)<seeRand(o,Math.atan2(x-o.x,z-o.z))+34)||HOEFE.some(h=>Math.hypot(h.x-x,h.z-z)<130)||randNah(x,z,34))continue;let ok=true;for(let w=0;ok&&w<6.2;w+=.52)if(aufStrasse(x+Math.sin(w)*27,z+Math.cos(w)*27,1)||aufStrasse(x+Math.sin(w)*14,z+Math.cos(w)*14,1))ok=false;if(!ok||kuppeNah(x,z,96))continue;ebnen(x,z,44,30);HOEFE.push({x,z,h:((Math.round(Math.atan2(dz*s,-dx*s)/(Math.PI/2))%4)+4)%4,r:r(),s:r()*1e6|0});break}}}
-for(const s of RAND)SCHRITTE.push({x:s.cx,z:s.cz,f:E=>baueRand(E,s)});
+// Bauhelfer mit Grundhöhe y (Plätze auf Kuppen)
+class Hoch extends Schraeg{constructor(mb,s){super(mb,s.x,s.z,s.w,rng(s.seed));this.y=s.y||0}
+  kol(a,b,c,d,e,f){super.kol(a,b,c,d,e+this.y,f+this.y)}licht(x,y,z,r,c){super.licht(x,y+this.y,z,r,c)}
+  prop(k,x,z,ry=0,o={}){super.prop(k,x,z,ry,{y:.15+this.y,...o})}mensch(x,z,ry){super.mensch(x,z,ry);W.leute[W.leute.length-1].y+=this.y}
+  baum(x,z,art){const[a,b]=this.w(x,z),r=this.r,y=this.y;W.baum.push([a,b,art??(r()*3|0),.8+r()*.5,r()*6]);if((art??0)<4)kol(a-.22,b-.22,a+.22,b+.22,y,y+4)}}
+for(const s of RAND)SCHRITTE.push({x:s.cx,z:s.cz,f:E=>{const b=new MB(),k=new Hoch(b,s);b.at(s.x,s.y||0,s.z,s.w,()=>TYP[s.typ].f(k,s));if(b.i.length)E.mesh(b,{stat:1})}});
 export const hofNah=(x,z,m)=>HOEFE.some(h=>Math.abs(h.x-x)<m&&Math.abs(h.z-z)<m);
 function schrittHof(E,h){const b=new MB(),k=new Bau(b,0,0,rng(h.s)),r=k.r,west=istWest(h.x,h.z),nord=!west&&h.z<0,kalt=!west&&h.z<-5200,sav=west?dschungel(h.x,h.z)>.5:Math.hypot(h.x+4700,h.z-3900)<1000;k.at(h.x,h.z,h.h,()=>{
   if(nord&&h.r<.5||kalt){const c=pick(r,['#8a3a2a','#a8522f','#4a6a7a','#c9a24a','#6a4a34']);k.fas(0,-2,12,9,H,4,c,{uw:3,keinRand:1,offen:1});k.sattel(0,-2,12,9,4,3.6,kalt?'#e6edf0':'#4a4f55',.7,c);b.box(0,1.3,2.56,1.2,2.3,.1,'#f0ece0').box(3.6,6.6,-3,.9,2.4,.9,'#7a6a5c').box(0,.2,4.1,7,.2,3,'#8a6a48');for(let i=0;i<5;i++)b.cyl(-9,H+.35+(i>2?.6:0),-3+(i%3)*.7+(i>2?.35:0),.33,.33,3,'#8a6038',0,8,'x');k.fas(13,-6,8,7,H,3.2,'#7a5638',{glatt:1,keinRand:1,offen:1});k.sattel(13,-6,8,7,3.2,2,kalt?'#e6edf0':'#5a4238',.5,'#7a5638')}
