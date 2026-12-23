@@ -35,4 +35,5 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - Musik: fünf eigene Lieder als MP3 in `public/musik`, erzeugt mit `python3 werkstatt/musik/lieder.py [1..5]` (`band.py` = Studio: Saitenmodell, Verstärker, Mischung). Instrumentenaufnahmen aus dem SoundFont TimGM6mb (GPL-2, liegt nicht im Repo). `radio.js` spielt sie nur noch ab. Test: `radio.mjs`.
 - Navi: `navi.js` plant einmal (Dijkstra über Umland und Stadtraster) und bleibt bei der Route, bis man sie verlässt. Anzeige `#navi`, Stimme über speechSynthesis (Schalter im Pausenmenü), Pfeile in `naviZeichne`. Namen und Schilder: `strassen.js`. Autobahnen heißen A 1 (war A 99), A 2 (A 7), A 3 (A 5). Test: `navi.mjs`.
 - Unfall mit Polizeiautos: `G.rempler` in `polizei.js`.
+- Fahrweise: `draengler.js` (`ai.wild` 0/1/2, Überholen mit Seitenversatz), eingebunden in `kiFahrer`. Unfälle und Staus messen: `unfaelle.mjs [Sekunden] [Orte]`.
 - Offen: `werkstatt/story`.
