@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert';import {createHash} from 'node:crypto';import {freiAntwort} from '../src/frei.js';import {schluessel,normal} from '../public/js/sperre.js';import {CODES} from '../src/codes.js';
+const R=(k,m='POST')=>new Request('http://x/api/frei',{method:m,body:m=='POST'?JSON.stringify({k}):undefined});
+test('Schreibweise ist egal',()=>assert.equal(normal(' HÖHLE  igel-12 '),'hoehleigel12'));
+test('nur der richtige Code öffnet',async()=>{const k=await schluessel('Höhle-Igel-12'),c=[{n:'T',h:createHash('sha256').update(k).digest('hex')}];assert.equal((await freiAntwort(R(k),c)).status,200);assert.equal((await freiAntwort(R(await schluessel('Höhle-Igel-13')),c)).status,403);assert.equal((await freiAntwort(R(c[0].h),c)).status,403);assert.equal((await freiAntwort(R('x'),c)).status,400);assert.equal((await freiAntwort(R(null,'GET'),c)).status,405)});
+test('Codeliste enthält nur Prüfsummen',()=>{for(const c of CODES)assert.match(c.h,/^[0-9a-f]{64}$/)});

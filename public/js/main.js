@@ -1,6 +1,6 @@
 // Start, Eingabe, Hauptschleife und Zeichnen
 import {touchBild} from './touch.js';
-import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';
+import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';import {frei as freigabe,merkeFrei,pruefe} from './sperre.js';
 import {Engine,MB,M4,MAT} from './engine.js';
 import {makeAtlas,CARS,WAFFEN} from './models.js';
 import {initDraw,drawCar,drawPed,drawProp,drawPropM,drawWaffe,waffeAt,modell,FARBE} from './draw.js';
@@ -61,10 +61,16 @@ async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault
   dekoStart(E);neuerSpieler({geld:lies('geld',150),waffen:lies('waffen',{faust:{mag:1,res:0}}),waffe:'faust',stat:lies('stat',{jobs:0,rennen:0})});G.hud=macheHud();G.uhrD=Date.now()/1000%86400-performance.now()/1000;
   $('name').value=lies('name','')||'Gast '+(10+rnd(89)|0);G.empf=+lies('empf',1);$('empf').value=G.empf;$('lautst').value=lies('laut',.7);E.scale=lies('quali',Math.min(devicePixelRatio||1,G.touch?1:1.25));$('quali').value=E.scale;
   const r=location.hash.slice(1).toLowerCase();if(/^[a-z0-9-]{3,24}$/.test(r))$('raum').value=r;
-  const offen=/claudeusercontent|claude\.(ai|site)|anthropic/.test(location.host)||self!==top;if(offen){$('online').hidden=true;$('raumf').hidden=true}
-  {const k=$('kindan'),z=()=>{document.body.classList.toggle('kinder',k.checked);$('slogan').textContent=k.checked?'Schnapp dir Autos, häng die Polizei ab, fahr Rennen und entdecke Freizeitpark, Safari und Skigebiet. Ganz ohne Waffen.':'Klau dir ein Auto, flieg Helikopter, räum die Bank aus, kauf dir die halbe Stadt und häng die Polizei ab.'};k.checked=erzwungen()||lies('kind',false);if(erzwungen())$('kindf').hidden=true;k.onchange=z;z()}
+  const offen=/claudeusercontent|claude\.(ai|site)|anthropic/.test(location.host);if(offen){$('online').hidden=true;$('raumf').hidden=true}
+  {const k=$('kindan'),z=()=>{document.body.classList.toggle('kinder',k.checked);$('slogan').textContent=k.checked?'Schnapp dir Autos, häng die Polizei ab, fahr Rennen und entdecke Freizeitpark, Safari und Skigebiet. Ganz ohne Waffen.':'Klau dir ein Auto, flieg Helikopter, räum die Bank aus, kauf dir die halbe Stadt und häng die Polizei ab.'};k.checked=erzwungen()||!freigabe();if(erzwungen())$('kindf').hidden=true;
+    // Ausschalten geht nur mit Code (sperre.js): Der Schalter springt zurück und das Codefeld klappt auf
+    const auf=a=>{$('codef').classList.toggle('an',a);$('codef').inert=!a;if(a)$('code').focus();else{$('code').value='';$('codem').textContent=''}};auf(false);
+    k.onchange=()=>{if(k.checked){merkeFrei(false);auf(false)}else if(!freigabe()){k.checked=true;auf(!$('codef').classList.contains('an'))}z()};
+    $('codef').onsubmit=async e=>{e.preventDefault();const b=$('codeb');if(b.disabled)return;b.disabled=true;$('codem').textContent='Wird geprüft …';const f=await pruefe($('code').value);b.disabled=false;if(f){$('codem').textContent=f;$('codef').classList.remove('nein');void $('codef').offsetWidth;$('codef').classList.add('nein');$('code').select();return}k.checked=false;auf(false);z()};
+    z()}
   lade(100);bereit=true;$('online').disabled=$('solo').disabled=false;$('lade').hidden=true;letzte=performance.now();requestAnimationFrame(bildlauf)}
-async function starte(online){merke('name',$('name').value);const kind=$('kindan').checked;merke('kind',kind);$('fehler').textContent='';if(online){$('online').disabled=true;const w=$('raum').value.toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');const L=kind?w?['kinder-'+w.replace(/^kinder-/,'')]:['kinder-1','kinder-2']:w?[(w.length<3?'raum-'+w:w).replace(/^kinder-/,'raum-')]:['stadt-1','stadt-2','stadt-3','stadt-4'];let e;for(const r of L){try{G.netz=await verbinde(r,$('name').value);break}catch(x){e=x;if(x.message!='voll')break}}$('online').disabled=false;if(!G.netz){$('fehler').textContent=e.message=='voll'?'Dieser Raum ist voll (8 Leute). Nimm einen anderen Namen.':'Der Server antwortet nicht. Du kannst allein spielen oder es gleich nochmal versuchen.';return}if(w)history.replaceState(null,'','#'+G.netz.raum)}
+async function starte(online){merke('name',$('name').value);const kind=erzwungen()||!freigabe()||$('kindan').checked;$('fehler').textContent='';if(online){$('online').disabled=true;const w=$('raum').value.toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');const L=kind?w?['kinder-'+w.replace(/^kinder-/,'')]:['kinder-1','kinder-2']:w?[(w.length<3?'raum-'+w:w).replace(/^kinder-/,'raum-')]:['stadt-1','stadt-2','stadt-3','stadt-4'];let e;for(const r of L){try{G.netz=await verbinde(r,$('name').value);break}catch(x){e=x;if(x.message!='voll')break}}$('online').disabled=false;if(!G.netz){$('fehler').textContent=e.message=='voll'?'Dieser Raum ist voll (8 Leute). Nimm einen anderen Namen.':'Der Server antwortet nicht. Du kannst allein spielen oder es gleich nochmal versuchen.';return}if(w)history.replaceState(null,'','#'+G.netz.raum)}
+  if(G.netz&&parent!==window)try{parent.postMessage({lgh:'status',spiel:'heisserasphalt',raum:G.netz.raum},'*')}catch{} // Freunde im Hub sehen den Raum
   if(kind){Object.assign(G.me,{geld:lies('k-geld',3000),waffen:{faust:{mag:1,res:0}},stat:{jobs:0,rennen:0,look:G.me.stat.look,...lies('k-stat',{})}});aktiviere()}
   laeuft=true;G.pause=false;$('start').hidden=true;$('hud').hidden=false;if(G.me.stat.haft>2&&!G.haft)G.haftStart(G.me.stat.haftS||1,{},G.me.stat.haft);try{G.ton=G.ton||macheTon();G.ton.laut(+$('lautst').value);G.ton.ctx.resume();if(!G.radio){const g=G.ton.ctx.createGain();g.gain.value=.8;g.connect(G.ton.aus);G.radio=macheRadio(G.ton.ctx,g)}}catch(e){console.warn(e)}
   const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+rnd(-4,4);m.z=w.z+rnd(-3,3)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
@@ -78,7 +84,7 @@ cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(G.touch)return;if(!docu
 addEventListener('mouseup',e=>{if(e.button==0){M.l=0;mausHoch()}if(e.button==2)M.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
 let lx=null,ly=0;addEventListener('mousemove',e=>{if(document.pointerLockElement){M.dx+=cl(e.movementX,-200,200);M.dy+=cl(e.movementY,-200,200)}else if(G.ohneLock&&!G.touch&&laeuft&&!G.menu&&!G.pause){if(lx!=null){M.dx+=(e.clientX-lx)*1.6;M.dy+=(e.clientY-ly)*1.6}lx=e.clientX;ly=e.clientY;const r=innerWidth*.06;G.rand=e.clientX<r?-1:e.clientX>innerWidth-r?1:0}});
 addEventListener('wheel',e=>{if(laeuft&&!G.menu&&!G.pause&&!G.me.car)wechsel(e.deltaY>0?1:-1)},{passive:true});
-addEventListener('keydown',e=>{if(!laeuft||e.target.tagName=='INPUT')return;const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(k))e.preventDefault();if(e.repeat)return;
+addEventListener('keydown',e=>{if(!laeuft||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(k))e.preventDefault();if(e.repeat)return;
   if(k=='Escape'||k=='KeyP'){if(G.menu){G.hud.zu();fang()}else if(G.ohneLock||G.pause||k=='KeyP'){if(!G.pause)document.exitPointerLock?.();pausiere(!G.pause)}return}
   if(G.pause)return;if(k=='KeyM'){if(G.menu=='karte'){G.hud.zu();fang()}else if(!G.menu)G.hud.karteAuf();return}if(G.menu){if(k=='KeyE'){G.hud.zu();fang()}return}
   T.add(k);const m=G.me;if(m.tot)return;
@@ -89,6 +95,7 @@ addEventListener('keydown',e=>{if(!laeuft||e.target.tagName=='INPUT')return;cons
   else if(m.car&&blinkTaste(k)){}else if(k=='KeyL'&&m.car)m.car.lights=m.car.lights?0:1;else if(/^Digit[1-9]$/.test(k))fach(+k[5]-1);else if(k=='KeyQ')fach(-1)});
 addEventListener('keyup',e=>{T.delete(e.code);if(e.code=='KeyE')G.haltT=0});addEventListener('blur',()=>{T.clear();M.l=M.r=0});
 $('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('navist').checked=naviStimme();$('navist').onchange=e=>naviStimme(e.target.checked);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
+$('stand').onclick=()=>window.LGH?.oeffnen();if(self!==top)document.body.classList.add('hub');
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
 $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').oninput=e=>{G.ton?.laut(+e.target.value);merke('laut',+e.target.value)};$('quali').oninput=e=>{E.scale=+e.target.value;G.festQ=1;merke('quali',E.scale)};
 // ---------- Himmel ----------
@@ -98,6 +105,8 @@ function himmel(){const TAG=1500,h=G.stunde=((G.uhr/TAG*24)+15.5)%24,a=(h-6)/14*
 // ---------- Zeichnen ----------
 const m1=M4.id(),m2=M4.id();
 function balken(a,b,d,r,g,bl){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1;M4.trs(m1,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(dx,dz),-Math.asin(dy/l),0,d,d,l);E.add(wuerfel,m1,r,g,bl)}
+// In flachen Wagen etwas tiefer sitzen, sonst schaut der Kopf durchs Dach
+const sitzH=m=>m.glass&&!m.rotor&&!m.prop?Math.max(m.seat[1]-.28,Math.min(m.seat[1]-.03,m.H-1.04)):m.seat[1]-.03;
 const KL={oben:0};
 function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const p of W.props){const d=hyp(p.x-ex,p.z-ez);if(d>170||d>25&&!E.vis(p.x,3,p.z,5))continue;const f=p.um?p.fall:0;if(f){M4.trs(m1,p.x,p.y+.05,p.z,p.rv,f);M4.trs(m2,0,0,0,p.ry-p.rv);M4.mul(m1,m1,m2);drawPropM(p.k,m1)}else drawProp(p.k,p.x,p.y,p.z,p.ry);
@@ -107,8 +116,8 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   LICHT.sort((a,b)=>a[0]-b[0]);for(const l of LICHT.slice(0,6))E.light(l[1],l[2],l[3],17,2.5*n,1.75*n,.95*n);LICHT.length=0;for(const l of W.lichter)if(hyp(l[0]-ex,l[2]-ez)<60)E.light(...l.slice(0,7));
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-ex,v.z-ez)<45){if(v.tisch)waffeLiegt(v);else waffeAt(v.w,v.x,v.y,v.z,v.h,1.25)}
   for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.kind=='sattelzug'?14:k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);if(k.kz==null)kennzeichen(k);const eig=k==m.car,X=drawCar(k,eig?0:d);if(k.blink)blinkZeichne(E,k,X,d);const mo=modell(k.kind);
-    if(k.drv&&k.kind!='panzer'&&d<60){const t=k.drv.t;let kk,kopf=false;if(t=='me'){kk=G.meinLook();kopf=c.mode==2}else if(t=='rp'||!k.own&&k.drv.t=='me'){const s=[...G.spieler.values()].find(s=>s.car==k.id);kk=s?s.k:look(k.drv.seed)}else kk=look(k.drv.seed,t=='cop'?k.kind=='swat'?'swat':'cop':'zivil');if(!(kopf&&eig))drawPed({x:mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:kk,pose:'sitz',keinKopf:kopf},X);if(k.ai?.pol&&!k.ai.halt&&k.kind!='heli')drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(k.drv.seed+5,k.kind=='swat'?'swat':'cop'),pose:'sitz'},X)}
-    if(eig&&G.job?.k=='taxi'&&G.job.phase)drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(G.job.seed),pose:'sitz'},X);
+    if(k.drv&&k.kind!='panzer'&&d<60){const t=k.drv.t;let kk,kopf=false;if(t=='me'){kk=G.meinLook();kopf=c.mode==2}else if(t=='rp'||!k.own&&k.drv.t=='me'){const s=[...G.spieler.values()].find(s=>s.car==k.id);kk=s?s.k:look(k.drv.seed)}else kk=look(k.drv.seed,t=='cop'?k.kind=='swat'?'swat':'cop':'zivil');if(!(kopf&&eig))drawPed({x:mo.seat[0],y:sitzH(mo),z:mo.seat[2],h:0,k:kk,pose:'sitz',keinKopf:kopf},X);if(k.ai?.pol&&!k.ai.halt&&k.kind!='heli')drawPed({x:-mo.seat[0],y:sitzH(mo),z:mo.seat[2],h:0,k:look(k.drv.seed+5,k.kind=='swat'?'swat':'cop'),pose:'sitz'},X)}
+    if(eig&&G.job?.k=='taxi'&&G.job.phase)drawPed({x:-mo.seat[0],y:sitzH(mo),z:mo.seat[2],h:0,k:look(G.job.seed),pose:'sitz'},X);
     if(k.lights&&!k.wreck&&k.kind!='heli'){const S=Math.sin(k.h),K=Math.cos(k.h),f=k.L/2+.15;if(n>.1&&d<110)for(const s of[1,-1]){const x=k.x+S*f+K*s*k.W*.33,z=k.z+K*f-S*s*k.W*.33,ry=(ex-x)*S+(ez-z)*K;if(ry>0)E.part(x,k.y+.72,z,.9,1,.95,.8,.55*n,1)}if((eig||d<35)&&n>.15)E.light(k.x+S*(f+.3),k.y+.85,k.z+K*(f+.3),eig?46:26,4.2*n,3.9*n,3.2*n,[S,-.1,K],.80)}
     if(k.siren&&!k.wreck&&CARS[k.kind].si){const on=G.t*1.9%1<.5,y=k.y+mo.H+.2;E.part(k.x,k.kind=='heli'?k.y+.7:y,k.z,2.2+n,.1,.35,1,on?.55:.12,1);if(d<55&&on)E.light(k.x,y+.6,k.z,16,.2,.7,3.4)}
     if(k.kind=='heli'&&k.hp>0){const z=k.n?m:m,dx=z.x-k.x,dy=-k.y,dz=z.z-k.z,l=Math.hypot(dx,dy,dz);E.light(k.x,k.y,k.z,70,7*(.25+n),7*(.25+n),6.4*(.25+n),[dx/l,dy/l,dz/l],.955);if(n>.3)for(let i=1;i<9;i++)E.part(k.x+dx*i/9,k.y+dy*i/9,k.z+dz*i/9,.5+i*.35,.9,.95,1,.05*n,1)}}
@@ -138,6 +147,9 @@ export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);
 let owT=0,sp=0,fm=16,fz=0,orb=0;
 export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{orb+=dt*.04;const r=150;k={eye:[Math.sin(orb+2.3)*r-40,62,Math.cos(orb+2.3)*r-40],at:[-40,14,-40],fov:.9,near:.5};G.cam.x=k.eye[0];G.cam.y=k.eye[1];G.cam.z=k.eye[2]}
   E.setCam(k.eye,k.at,k.fov,k.near);zeichne(dt);G.rot=Math.max(0,(G.rot||0)-dt*1.1);E.fx=[Math.min(.5,(G.rot||0)+(G.me.hp<28&&!G.me.tot?.25+.12*Math.sin(G.t*5):0)),G.me.tot?.85:0,0];E.render(G.t,laeuft?[G.me.x,0,G.me.z]:[-40,0,-40]);if(laeuft){G.hud.update(dt);G.ton?.schritt(dt);const c=G.me.car,cl0=W.orte.club;G.drin=!G.me.car&&strahl(G.cam.x,G.cam.y+.3,G.cam.z,0,1,0,30)<29;if(G.radio){const an=c&&!c.wreck&&!G.stumm?(G.sender??0):-1;if(an!==G.radioI){G.radioI=an;G.radio.setze(an)}G.radio.clubNaehe(cl(1-hyp(cl0.x-G.me.x,cl0.z-9-G.me.z)/38,0,1));G.radio.schritt()}}}
+// Freigabe ohne Kindermodus: solange gespielt wird, bleibt sie gültig. Lag das Fenster länger weg, geht es zurück zur Startseite (dort ist der Kindermodus wieder an)
+setInterval(()=>{if(laeuft&&!G.kind&&!document.hidden&&!G.pause&&freigabe())merkeFrei(true)},3e4);
+const zurueck=()=>{if(laeuft&&!G.kind&&!document.hidden&&!freigabe()&&!G.testStop)location.reload()};document.addEventListener('visibilitychange',zurueck);addEventListener('pageshow',zurueck);addEventListener('pointerdown',zurueck,true);addEventListener('keydown',zurueck,true);
 // Im Hintergrund-Tab läuft die Welt für die Mitspieler weiter
 setInterval(()=>{if(document.hidden&&laeuft&&G.netz&&!G.testStop){for(let i=0;i<20;i++)schritt(.05);G.fx.length=G.spuren.length=0;letzte=performance.now()}},1000);
 function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;touchBild();let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;

@@ -60,6 +60,6 @@ const touchAus=()=>{if(!G.touch)return;G.touch=false;G.ohneLock=false;G.stick=nu
 export function touchBild(){if(!G.touch)return;const an=!G.pause&&!$('hud').hidden&&!G.menu;box.classList.toggle('an',an);$('tzu').classList.toggle('an',!!G.menu);if(!an){if(stab||blick||HAELT.size){stab=blick=null;G.stick=null;tasten();$('stab').classList.remove('an','lauf')}for(const k of knopf)if(k.b.classList.contains('d'))k.aus();return}
   document.body.classList.toggle('imauto',auto());for(const k of knopf){const z=k.d.wo?k.d.wo():true;if(k.b.hidden==z){if(!z)k.aus();k.b.hidden=!z}}if(stab)tasten()}
 // Finger erkannt: Oberfläche an. Echte Taste gedrückt (Tastatur am iPad): wieder aus
-addEventListener('pointerdown',e=>{if(e.pointerType=='touch')touchAn()},true);addEventListener('keydown',e=>{if(e.isTrusted&&e.target.tagName!='INPUT')touchAus()},true);
+addEventListener('pointerdown',e=>{if(e.pointerType=='touch')touchAn()},true);addEventListener('keydown',e=>{if(e.isTrusted&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))touchAus()},true);
 for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});document.addEventListener('touchmove',e=>{if(G.touch&&!e.target.closest?.('#start,#pause,#laden,#kleg'))e.preventDefault()},{passive:false});
 if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||navigator.maxTouchPoints>1&&/iPad|iPhone|Macintosh/.test(navigator.userAgent))touchAn();

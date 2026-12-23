@@ -1,6 +1,7 @@
 // Cloudflare Worker: liefert die Seite aus und leitet /ws/<raum> an das Durable Object dieses Raums.
 import {DurableObject} from 'cloudflare:workers';
 import {Raum,raumName} from './raum.js';
+import {freiAntwort} from './frei.js';
 
 export class Stadt extends DurableObject{
   constructor(ctx,env){super(ctx,env);this.raum=null;
@@ -22,5 +23,6 @@ export default{
     if(m){let r=null;try{r=raumName(decodeURIComponent(m[1]))}catch{}if(!r)return new Response('Ungültiger Raum',{status:400});
       const o=req.headers.get('Origin');let h=u.host;try{if(o)h=new URL(o).host}catch{h=''}if(h!==u.host)return new Response('Verboten',{status:403});
       return env.STADT.get(env.STADT.idFromName(r)).fetch(req)}
+    if(u.pathname=='/api/frei')return freiAntwort(req);
     return env.ASSETS.fetch(req)}
 };

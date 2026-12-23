@@ -2,7 +2,7 @@
 import {start} from '../server.mjs';import {browser} from '../browser.mjs';
 const s=await start(8250),b=await browser(),p=await(await b.newContext({viewport:{width:400,height:240}})).newPage(),F=[];p.on('pageerror',e=>F.push(e.message.slice(0,300)));
 await p.goto('http://localhost:8250/');await p.waitForFunction(()=>!document.getElementById('solo').disabled,null,{timeout:90000});await p.evaluate(()=>{localStorage.setItem('ha-geld','77777')});
-await p.click('.kindl');await p.waitForTimeout(400);await p.screenshot({path:'/tmp/ki0.png'});
+await p.waitForTimeout(400);await p.screenshot({path:'/tmp/ki0.png'});
 await p.evaluate(()=>{HA.testStop=1});await p.click('#solo');await p.waitForTimeout(300);
 const e=(f,a)=>p.evaluate(f,a);
 console.log(await e(async()=>{const G=HA,K=await import('/js/kinder.js'),A=await import('/js/karte.js'),J=await import('/js/jobs.js'),PH=await import('/js/physik.js'),N=await import('/js/neuland.js'),NA=await import('/js/neuauftrag.js'),WA=await import('/js/westauftrag.js'),W=(await import('/js/world.js')).W,KI=await import('/js/ki.js');const lauf=(t)=>{for(let i=0;i<t/.05;i++)G.schritt(.05)};lauf(1);const m=G.me,out=['Geld '+m.geld+', Kind '+G.kind];

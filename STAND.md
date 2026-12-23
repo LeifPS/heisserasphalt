@@ -48,3 +48,10 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 - Commit-Anfang „Großes Update:“, „Kleines Update:“ oder „Patch:“, direkt auf main.
 - Higgsfield nur nach Rückfrage, wenn es Credits kostet.
 - Artifact: `c64917fc-045a-4f29-9532-c883c5e495b2` (öffentlich), nur geänderte Dateien aus `public/` veröffentlichen.  (siehe Offen)
+
+## Kindermodus-Sperre und Leif Game Hub (23.12.)
+- Der Kindermodus ist immer an. Ausschalten geht nur mit einem Freigabe-Code (`public/js/sperre.js`, geprüft in `src/frei.js`). Im Repo stehen nur Prüfsummen (`src/codes.js`), nie die Codes. Neuer Code: `node werkstatt/code-neu.mjs Name`, sperren: `--weg Name`, danach pushen.
+- Die Freigabe gilt nur für das offene Fenster und verfällt nach 30 Minuten ohne Spiel. Nie in localStorage legen: der wandert in den Hub und in den Spielstand-Code.
+- Tests im normalen Modus setzen `sessionStorage['ha-frei']`; Prüfung der Sperre: `test/skripte/sperre.mjs`, `node --test test/frei.test.js`.
+- Hub: ID `heisserasphalt`, `lgh-vorlade.js`/`lgh-modul.js` kommen aus dem Hub-Repo (`tools/lgh-einbauen.py … --eigener-knopf`). Bilder: `test/skripte/hubbilder.mjs`.
+- **Als Nächstes (Wunsch Leif, 23.12.):** Fernwest, Südland und Nordland sind zu leer. Mehr Straßen, mehr und größere Städte, mehr zu tun. Maßstab ist die Gegend Asterburg bis Fischbach, Sonnenstrand, Talheim.

@@ -1,0 +1,22 @@
+// Code-Sperre des Kindermodus, im Rahmen wie im Hub: Standard an, falscher Code, richtiger Code, Verfall, Online im Rahmen
+import {start,testCodes} from '../server.mjs';import {browser} from '../browser.mjs';import {serve} from '../serve.mjs';import {schluessel} from '../../public/js/sperre.js';import {createHash} from 'node:crypto';import {mkdirSync,writeFileSync} from 'node:fs';
+testCodes.push({n:'Test',h:createHash('sha256').update(await schluessel('Höhle-Igel-12')).digest('hex')});
+mkdirSync('/tmp/rahmen',{recursive:true});writeFileSync('/tmp/rahmen/index.html','<body style="margin:0"><script>addEventListener("message",e=>{(window.P=window.P||[]).push(e.data)})</script><iframe src="http://localhost:8251/" style="border:0;width:100vw;height:100vh" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-modals" allow="fullscreen; autoplay"></iframe><div style="position:absolute;left:10px;top:10px;width:40px;height:40px;border-radius:12px;background:#f0a"></div>');
+const touch=process.argv[2]=='touch',s=await start(8251),h=await serve('/tmp/rahmen',8252),b=await browser(),c=await b.newContext({viewport:touch?{width:1080,height:720}:{width:1200,height:760},hasTouch:touch,isMobile:touch}),p=await c.newPage(),F=[];p.on('pageerror',e=>F.push(e.message.slice(0,300)));
+const n=[];const pr=(t,x)=>{n.push(!!x);console.log((x?'ok   ':'FALSCH ')+t)};
+await p.goto('http://127.0.0.1:8252/');let f;const rahmen=async()=>{await p.waitForTimeout(500);f=p.frames().find(f=>f.url().includes('8251'));await f.waitForFunction(()=>window.HA&&!document.getElementById('solo').disabled,null,{timeout:90000});await f.evaluate(()=>{HA.testStop=1})};await rahmen();
+const an=()=>f.evaluate(()=>document.getElementById('kindan').checked);
+pr('Kindermodus ist von Anfang an an',await an());pr('Online-Knopf auch im Rahmen da',await f.isVisible('#online'));await p.screenshot({path:'/tmp/sp0.png'});
+await f.click('.kindl');await p.waitForTimeout(400);pr('Schalter springt zurück',await an());await p.screenshot({path:'/tmp/sp1.png'});
+const gib=async t=>{await f.fill('#code',t);await f.click('#codeb');await f.waitForFunction(()=>!document.getElementById('codeb').disabled);return f.evaluate(()=>document.getElementById('codem').textContent)};
+for(const t of['1234','hoehle','Höhle-Igel-13'])console.log('  ',t,'→',await gib(t));pr('nach drei falschen Codes weiter an',await an());const w=await gib('Höhle-Igel-12');pr('Wartezeit gilt auch für den richtigen: '+w,/Warte/.test(w)&&await an());
+await f.evaluate(()=>{localStorage.setItem('ha-kind','false');document.getElementById('kindan').checked=false});await f.evaluate(()=>HA.starte(false));pr('Schalter von außen umgelegt: trotzdem Kindermodus',await f.evaluate(()=>HA.kind===true));
+await p.reload();await rahmen();pr('nach Neuladen an',await an());await f.click('.kindl');const r=await gib(' höhle igel 12');pr('richtiger Code (klein, mit Leerzeichen) schaltet aus '+r,!await an());await p.waitForTimeout(400);await p.screenshot({path:'/tmp/sp2.png'});
+pr('nichts davon im Spielstand',await f.evaluate(()=>!Object.keys(localStorage).some(k=>/frei/.test(k))));
+await f.click('.kindl');pr('wieder eingeschaltet',await an());await f.click('.kindl');pr('danach wieder gesperrt',await an());await p.waitForTimeout(200);
+await gib('hoehleigel12');await f.evaluate(()=>sessionStorage.setItem('ha-frei',Date.now()-31*6e4));await p.reload();await rahmen();pr('nach 31 Minuten ohne Spiel verfallen',await an());
+await f.fill('#raum','familie');await f.click('#online');await f.waitForFunction(()=>HA.netz,null,{timeout:20000});pr('Online im Rahmen: '+await f.evaluate(()=>HA.netz.raum),await f.evaluate(()=>HA.netz.raum=='kinder-familie'));
+pr('Raum und Ton an den Hub gemeldet',await p.evaluate(()=>P.some(d=>d.lgh=='status')&&P.some(d=>d.lgh=='ton-bereit')));
+await f.evaluate(()=>{HA.ohneLock=true;HA.pause=false;document.getElementById('pause').hidden=true;for(let i=0;i<30;i++)HA.schritt(.05);HA.kamT(.1);HA.bild(.05);HA.hud.update(.05);HA.bild(.05)});await p.screenshot({path:'/tmp/sp3.png',timeout:90000});
+await f.evaluate(()=>LGH.oeffnen());await p.waitForTimeout(500);await p.screenshot({path:'/tmp/sp4.png',timeout:90000});
+pr('keine Fehler '+F.join(' | '),!F.length);console.log(n.filter(x=>x).length+'/'+n.length);await b.close();process.exit(n.every(x=>x)?0:1);
