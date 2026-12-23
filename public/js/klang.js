@@ -15,14 +15,6 @@ const WAF={pistole:[.55,1,.028,7200,.5,2.6,1,.75],revolver:[1,1.1,.05,5200,1,3.2
 export const WAFFENTON=k=>WAF[k]?k:'pistole';
 const schuss=(k,s)=>sr=>{const R=wuerfel(k.length*977+s*131),w=WAF[k],a=neu(sr,w[7]),z=.94+R()*.12;welle(a,sr,.001,w[0]*.001*z,1.6*w[1]);rausch(a,sr,.001,.0025,1.9*w[1],sr*.4,6000,900,R);rausch(a,sr,.001,w[2]*z,3.2,w[3],420,60,R);rausch(a,sr,.004,w[2]*3.6,.55,1500,180,0,R,.004);mode(a,sr,.001,150*z,.03+.03*w[4],.75*w[4],48);if(k=='werfer')rausch(a,sr,.05,.35,1.6,2600,500,200,R,.05);
   if(w[6])for(const[t,v]of[[.045,.16],[.082,.2]])for(let i=0;i<5;i++)mode(a,sr,t+R()*.004,1700+R()*4300,.004+R()*.009,v*w[6]*(.4+R()*.6)*.6);for(let i=0;i<a.length;i++)a[i]=Math.tanh(a[i]*w[5]*.55);if(k!='leise'&&k!='taeuber')fronten(a,sr,R,k=='mp'||k=='minigun'?5:10,.3,w[7]*.55);return fertig(a)};
-// ---------- Motoren: nahtlose Schleifen aus einzelnen Zündungen ----------
-// u: Zündzeitpunkte je Arbeitsspiel (0..1) mit Stärke, F: Resonanzen des Auspuffs, r: Rauheit
-const MOT={vier:{u:[[0,1],[.25,.93],[.5,1],[.75,.95]],F:[[92,.9,.014],[185,.8,.010],[410,.45,.006],[980,.2,.003]],r:.16},sechs:{u:[[0,1],[.166,.92],[.334,1],[.5,.95],[.667,1],[.833,.9]],F:[[120,.7,.011],[270,.8,.008],[620,.6,.005],[1500,.35,.0024]],r:.14},v8:{u:[[0,1],[.115,.7],[.25,1],[.385,.72],[.5,1],[.625,.95],[.73,.66],[.875,1]],F:[[62,1.1,.022],[128,1,.016],[300,.5,.008],[760,.24,.004]],r:.22},diesel:{u:[[0,1],[.166,.9],[.334,1],[.5,.9],[.667,1],[.833,.92]],F:[[55,1.1,.024],[110,.8,.016],[240,.5,.01],[2100,.35,.0016]],r:.45},zweier:{u:[[0,1],[.375,.9]],F:[[82,1,.02],[170,.9,.014],[480,.5,.006],[1250,.3,.003]],r:.24}};
-export const DREH=[1000,2500,5200];
-const motor=(art,stufe,last)=>sr=>{const m=MOT[art],R=wuerfel(art.length*31+stufe*7+last),sp=120/DREH[stufe],n=Math.max(6,Math.ceil(.9/sp)),N=Math.round(n*sp*sr),a=new Float32Array(N),hell=(last?1:.42)*(1+stufe*.25);
-  for(let z=0;z<n;z++)for(const[p,s]of m.u){const t0=((z+p)*sp+(R()-.5)*sp*.006)*sr,st=s*(1+(R()-.5)*(last?.12:.26));for(const[f,v,d]of m.F){const q=v*st*(f>350?hell:1),L=Math.min(N,d*7*sr|0),fr=f*(1+(R()-.5)*.02);for(let i=0;i<L;i++){const t=i/sr;a[(t0+i|0)%N]+=Math.sin(TAU*fr*t)*q*Math.exp(-t/d)*Math.min(1,i/6)}}
-    const L=.012*sr|0;let l=0;for(let i=0;i<L;i++){l+=(last?.5:.22)*(R()*2-1-l);a[(t0+i|0)%N]+=l*m.r*st*(last?1.5:.8)*Math.exp(-i/sr/.0035)}}
-  const k=1-Math.exp(-TAU*(last?5200:1700)/sr);let l=0;for(let r=0;r<2;r++)for(let i=0;i<N;i++){l+=k*(a[i]-l);if(r)a[i]=l}let e=0;for(let i=0;i<N;i++)e+=a[i]*a[i];e=.24/Math.sqrt(e/N);for(let i=0;i<N;i++)a[i]=Math.tanh(a[i]*e*(last?1.7:1.1));return a};
 // Schleife ohne Naht: Ende in den Anfang blenden
 const naht=(a,sr,b=.25)=>{const n=b*sr|0,N=a.length-n,o=a.slice(0,N);for(let i=0;i<n;i++){const t=i/n;o[i]=a[i]*Math.sqrt(t)+a[N+i]*Math.sqrt(1-t)}return o},rms=(a,v)=>{let e=0;for(const x of a)e+=x*x;const k=v/Math.sqrt(e/a.length||1);for(let i=0;i<a.length;i++)a[i]=Math.tanh(a[i]*k);return a};
 const band=(sr,s,R,lo,hi)=>{const a=neu(sr,s);let l=0,l2=0,h=0;const k=1-Math.exp(-TAU*hi/sr),q=1-Math.exp(-TAU*lo/sr);for(let i=0;i<a.length;i++){l+=k*(R()*2-1-l);l2+=k*(l-l2);h+=q*(l2-h);a[i]=l2-h}return a};
@@ -68,7 +60,6 @@ export const SCHLEIFE={
   zugrollen:sr=>{const R=wuerfel(14),a=band(sr,3.5,R,45,420),b=band(sr,3.5,R,700,2400);for(let i=0;i<a.length;i++)a[i]+=b[i]*.35;return rms(naht(a,sr),.24)},
   zugbremse:sr=>{const a=band(sr,2.3,wuerfel(15),1500,4200);let p=0,w=0;const R=wuerfel(16);for(let i=0;i<a.length;i++){w+=.001*(R()*2-1-w*.3);p+=2350*(1+w*2.5)/sr;a[i]=a[i]*.45+Math.sin(TAU*p)*.35+Math.sin(TAU*p*1.51)*.2}return rms(naht(a,sr),.12)}
 };
-for(const m in MOT)for(let s=0;s<3;s++)for(const l of[0,1])SCHLEIFE[`m-${m}-${s}-${l}`]=motor(m,s,l);
 export const mache=(k,sr)=>{if(SCHLEIFE[k])return SCHLEIFE[k](sr);const[n,s]=k.split(':');return n.startsWith('w-')?schuss(n.slice(2),+s||0)(sr):KLANG[n](+s||0)(sr)};
 // Raumklang: abklingendes Rauschen, hohe Töne sterben zuerst
 export const hall=(sr,s=1.9)=>[1,2].map(q=>{const R=wuerfel(q*999),a=neu(sr,s);let l=0;for(let i=0;i<a.length;i++){const t=i/sr;l+=(1-Math.exp(-TAU*(5200*Math.exp(-t*2.2)+350)/sr))*(R()*2-1-l);a[i]=l*Math.exp(-t*3.6)*Math.min(1,t/.012)}return a});
