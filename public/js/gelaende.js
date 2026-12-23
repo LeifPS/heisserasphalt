@@ -17,10 +17,10 @@ export function gelaende(x0,z0,s,px,R=4){const n=Math.ceil(px/R)+3,A=new Float32
   g.putImageData(I,0,0);return cv}
 // ---------- Kacheln ----------
 const KP=256,KT=new Map();let auftrag=[];
-export const stufe=f=>f>1.1?2:f>.62?1:.5;
+export const stufe=f=>f>2.2?2:f>1.1?1:.5; // f in Gerätepixeln je Meter; das Gelände ist weich, halbe Auflösung reicht
 // Zeichnet alle fertigen Kacheln und merkt sich die fehlenden; liefert deren Anzahl
 export function kacheln(g,x0,z0,x1,z1,s,sofort){const m=KP/s,L=[];let fehlt=0;for(let j=Math.floor(z0/m);j*m<z1;j++)for(let i=Math.floor(x0/m);i*m<x1;i++){const k=s+'|'+i+'|'+j;let c=KT.get(k);if(!c&&sofort)c=bau(k);if(c){KT.delete(k);KT.set(k,c);g?.drawImage(c,i*m-.02,j*m-.02,m+.04,m+.04)}else{fehlt++;const e=(i+.5)*m-(x0+x1)/2,f=(j+.5)*m-(z0+z1)/2;L.push([e*e+f*f,k])}}auftrag=L.sort((a,b)=>a[0]-b[0]).map(q=>q[1]);return fehlt}
-function bau(k){const[s,i,j]=k.split('|').map(Number),c=gelaende(i*KP/s,j*KP/s,s,KP);KT.set(k,c);if(KT.size>260)KT.delete(KT.keys().next().value);return c}
+function bau(k){const[s,i,j]=k.split('|').map(Number),c=gelaende(i*KP/s,j*KP/s,s,KP);KT.set(k,c);if(KT.size>420)KT.delete(KT.keys().next().value);return c}
 // Rechnet fehlende Kacheln, höchstens ms Millisekunden lang; wahr, wenn etwas fertig wurde
 export function rechne(ms=8){const t=performance.now();let n=0;while(auftrag.length&&(!n||performance.now()-t<ms)){const k=auftrag.shift();if(!KT.has(k)){bau(k);n++}}return n>0}
 // ---------- Formen (in Weltkoordinaten) ----------
