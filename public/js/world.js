@@ -8,8 +8,8 @@ export const PLAN=['RRVPRROR','RVTDSYR3','LDD4XSPR','SKZDDHWS','UFEDCDS5','11NBA
 export const RA=RAND+RW/2;                                     // Kante der äußeren Ringstraße
 // Abstand nach außen ab der Stadtkante; im Norden liegt hinter der Straße das Flughafenland
 // Vor der Stadt ist die Küste unregelmäßig: das Land reicht verschieden weit hinaus (Promenade und Seebrücke liegen in Buchten)
-const wegvon=(v,a,b)=>{const t=Math.max(a-v,v-b,0)/110;return t>=1?1:t*t*(3-2*t)};
-const vorland=(x,z)=>{let m=1;if(x>RA)m*=wegvon(z,-125,185);if(z>RA)m*=wegvon(x,-185,-10);if(m<=0)return 0;const w=.5+.23*Math.sin(x*.0121+z*.0087+1.1)+.17*Math.sin(x*.0232-z*.0271+4.2)+.10*Math.sin(x*.051+z*.047+.6);return m*w*165};
+const wegvon=(v,a,b)=>{const t=Math.max(a-v,v-b,0)/165;return t>=1?1:t*t*(3-2*t)};
+const vorland=(x,z)=>{let m=1;if(x>RA)m*=wegvon(z,-125,185);if(z>RA)m*=wegvon(x,-185,-10);m=Math.max(m,.07);const w=.5+.23*Math.sin(x*.0121+z*.0087+1.1)+.17*Math.sin(x*.0232-z*.0271+4.2)+.10*Math.sin(x*.051+z*.047+.6);return m*w*165};
 export const stadtrand=(x,z)=>{const dx=Math.abs(x)-RA,dz=Math.max(z-RA,-z-RA-NORD);if(dx<=0&&dz<=0)return Math.max(dx,dz);const ex=Math.max(dx,0),ez=Math.max(dz,0),d=Math.hypot(ex,ez);if(d>420)return d-165;const sx=x<0?-1:1,sz=z>RA?1:-1,h=70/d;return d-vorland(x-sx*ex*(1-h),z-sz*ez*(1-h))*Math.min(1,d/42)};
 // Gefängnisinsel vor der Ostküste
 export const GEF={x:860,z:-200};export const inselRandG=a=>104+7*Math.sin(a*3+1)+5*Math.sin(a*5+2.2)+3*Math.sin(a*9);
@@ -185,8 +185,7 @@ export function bauStadt(E){
   baeume(E);uferkarte(E);
   for(const n of['laden','verkaeufer','ladentuer','garage','lack','klinik','revier','kleidung'])W.alle[n]=[W.orte[n],...(W.neben[n]||[])];for(const n of['hofladen','fischerei','strandhotel','dach','dachsafe','jobFracht','jobSchmuggel'])if(W.neben[n])W.orte[n]=W.neben[n][0];W.kassen=[W.orte.kasse,...(W.neben.kasse||[])].filter(Boolean).map(o=>({...o,t:-1e9}));W.park.forEach((p,i)=>p.id=i);W.props.forEach((p,i)=>p.id=i);W.pakete=[];const pr=rng(99);for(let j=0;j<N;j++)for(let i=0;i<N;i++){if((i*3+j*5)%8>4)continue;for(let v=0;v<40;v++){const x=mitte(i)+(pr()*2-1)*23,z=mitte(j)+(pr()*2-1)*23;let ok=true;for(const c of nah(x,z))if(x>c.x0-.8&&x<c.x1+.8&&z>c.z0-.8&&z<c.z1+.8)ok=false;if(ok){W.pakete.push({x,z,y:.15});break}}}for(const[x,z,y]of W.paketeExtra||[])W.pakete.push({x,z,y:y??boden(x,z)});return W}
 // Karte als Bild (für Minikarte und große Karte)
-export function karte(px=1536){const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d'),S=RA+NORD/2+78,oz=-NORD/2,f=px/(2*S),X=v=>(v+S)*f,Z=v=>(v-oz+S)*f;g.fillStyle='#2a6f8a';g.fillRect(0,0,px,px);for(let i=0;i<px;i+=3)for(let j=0;j<px;j+=3){const a=aussen(i/f-S,j/f-S+oz);if(a<62){g.fillStyle=a<42?'#5f8a4a':'#cdb987';g.fillRect(i,j,3,3)}}const q=(x0,z0,x1,z1,c)=>{g.fillStyle=c;g.fillRect(X(x0),Z(z0),(x1-x0)*f,(z1-z0)*f)};q(-RA,-RA,RA,RA,'#3f4248');
-  for(const k of W.karte)q(...k);const F={R:'#7d9a62',V:'#7d9a62',P:'#5f9a4a',U:'#5f9a4a',F:'#6aa050',Y:'#6aa050',Q:'#8fae7a',O:'#8a9a72',3:'#8a9a62',D:'#8b8f96',4:'#8b8f96',S:'#a39a8a',W:'#a39a8a',N:'#94809c',1:'#9a8f86'};PLAN.forEach((z,j)=>[...z].forEach((t,i)=>q(mitte(i)-HB,mitte(j)-HB,mitte(i)+HB,mitte(j)+HB,F[t]||'#8f8d88')));g.fillStyle='rgba(40,38,44,.55)';for(const c of W.col)if(c.y1>3&&c.x1-c.x0>2&&c.y0<4.5)g.fillRect(X(c.x0),Z(c.z0),(c.x1-c.x0)*f,(c.z1-c.z0)*f);return{cv,S,oz,f}}
+
 
 // Gleichartige Orte (zweiter Waffenladen usw.): der nächstgelegene ist der gültige
 export function ortWahl(x,z){for(const n in W.alle){const L=W.alle[n];if(L.length<2)continue;let b=L[0],d=1e9;for(const o of L){const e=Math.hypot(o.x-x,o.z-z);if(e<d){d=e;b=o}}W.orte[n]=b}}

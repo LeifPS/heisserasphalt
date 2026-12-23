@@ -144,9 +144,6 @@ EXTRA.push(E=>{const rr=rng(6161),WKA=KA.filter(k=>k.west),FELD=[],sperr=[],stel
   // Goldene Kappen
   W.paketeExtra.push([W.orte.steinbruch.x-14,W.orte.steinbruch.z+26],[KRATER.x-6,KRATER.z+8],[-4640,1312],[-4015,60],[W.orte.canyonblick.x-6,W.orte.canyonblick.z+9,W.orte.canyonblick.y],[W.orte.wrack.x+14,W.orte.wrack.z],[-5340,730],[-5700,-350],[W.orte.stegW.x,W.orte.stegW.z,.55],[-6116,-350],[-5344,1376],[-4366,-600]);
   W.park=W.park.filter(p=>p.x>-3690||!nah(p.x,p.z).some(c=>p.x>c.x0-.7&&p.x<c.x1+.7&&p.z>c.z0-.7&&p.z<c.z1+.7&&c.y1>(p.y??0)+.7&&c.y0<(p.y??0)+1));
-  W.westFeld=FELD;W.orteWest=ORTE_W;W.karteWest=karteWest});
+  W.westFeld=FELD;W.orteWest=ORTE_W;W.bodenWest=bodenfarbe});
 // Westland auf der großen Karte; X, Z rechnen Weltmeter in Bildpunkte um
-export function karteWest(g,X,Z,f){const S=12,R=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(X(x),Z(z),w*f+.6,d*f+.6)},rgb=c=>`rgb(${c.map(v=>v*.94|0)})`;
-  for(let x=LWW.x0;x<LWW.x1;x+=S)for(let z=LWW.zn;z<LWW.zs;z+=S){const o=kueste(x+S/2,z+S/2);if(o>58)continue;if(o>42){R(x,z,S,S,'#d8c48e');continue}const h=bergH(x+S/2,z+S/2);if(h>1){const s=bergH(x+S,z)-bergH(x,z+S);const c=mix(hx(h>40?'#c98a5c':h>16?'#b86c44':'#b5794e'),s>0?[60,30,20]:[255,225,190],Math.min(.42,Math.abs(s)*.03));R(x,z,S,S,rgb(c))}else R(x,z,S,S,rgb(bodenfarbe(x+S/2,z+S/2)))}
-  for(const[x0,z0,x1,z1,c]of W.westFeld)R(x0,z0,x1-x0,z1-z0,rgb(c));for(const q of KAI)R(q[0],q[1],q[2]-q[0],q[3]-q[1],q==KAI[0]?'#8d9094':'#b89a72');WPLATZ.forEach((q,i)=>R(q[0],q[1],q[2]-q[0],q[3]-q[1],i==3?'#2a4a7a':'#8d8578'));
-  const s=STAUSEE;g.fillStyle='#2a7f9a';g.beginPath();g.ellipse(X(s.x),Z(s.z),s.rx*1.12*f,s.rz*1.12*f,0,0,7);g.fill();g.fillStyle='#6f9a48';g.beginPath();g.ellipse(X(-4370),Z(-640),104*f,96*f,0,0,7);g.fill()}
+

@@ -1,8 +1,9 @@
 // Zeichnet das Umland: Küste, Wiesen, Felder, Wald, Seen, Autobahnen, Landstraßen, Orte und Sehenswürdigkeiten
 import {MB,MAT as M} from './engine.js';
 import {decal,SCHILDER} from './models.js';
-import {stadtrand,W,Bau,BAU,EXTRA,kol,nah,rng,karte,NORD,aussen,G0,GL} from './world.js';
+import {stadtrand,W,Bau,BAU,EXTRA,kol,nah,rng,NORD,aussen,G0,GL} from './world.js';
 import {traktor} from './dorf.js';
+import {gelaende,formen} from './gelaende.js';
 import {felder} from './natur.js';
 import {P,HB,RA,LW,SEEN,seeRand,seeTiefe,kueste,VORORTE,vkx,vkz,vmx,vmz,vorort,zelle,KN,KA,AUSF,ENDEN,OT,PLATZ,SPERR,BREIT,strasse,aufStrasse,aufPlatz,andere,naechsteKante,gleisD,bergH,inBerg,BG,BASIS,INSEL,GL as GLEIS,gleisP} from './land.js';
 const blau=['#0d3f8a','#fff'],gelb=['#ffd21a','#111'];
@@ -135,18 +136,8 @@ EXTRA.push(E=>{
   for(let i=0;i<16;i++){const x=-1650+i*22;let z=1150;while(kueste(x,z)<30)z+=3;if(!inLoch(x,z,3)&&!aufStrasse(x,z,2))baum(x,z,3)}
 });
 // Große Karte: Stadt und Umland zusammen
-export function karteGross(px=3840){const stadt=karte(1024),cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d'),S=3450,ox=-2990,oz=-440,f=px/(2*S),X=v=>(v-ox+S)*f,Z=v=>(v-oz+S)*f;g.fillStyle='#2a6f8a';g.fillRect(0,0,px,px);
-  const t=7;for(let x=LW.x0-80;x<-100;x+=t)for(let z=LW.zn-120;z<LW.zs+120;z+=t){const k=kueste(x+t/2,z+t/2);if(k<60){const b=inBerg(x,z)?bergH(x,z):0,sc=b>1?Math.max(-1,Math.min(1,(bergH(x+8,z+8)-bergH(x-8,z-8))/16)):0;g.fillStyle=k>=42?'#cdb987':b>1?`rgb(${[95,138,74].map((v,i)=>{const T=b>142?[232,238,242]:b>100?[150,146,130]:[120,138,88],q=Math.min(1,b/60);return(v+(T[i]-v)*q)*(1-sc*.42)|0}).join()})`:'#5f8a4a';g.fillRect(X(x),Z(z),t*f+.7,t*f+.7)}}
-  for(let z=-RA-NORD-260;z<RA+260;z+=3)for(let x=-420;x<RA+260;x+=3){const a=aussen(x,z);if(a<62){g.fillStyle=a<42?'#5f8a4a':'#cdb987';g.fillRect(X(x),Z(z),3*f+.7,3*f+.7)}}
-  for(const q of FELDER){g.fillStyle=q[4];g.globalAlpha=.75;g.fillRect(X(q[0]),Z(q[1]),(q[2]-q[0])*f,(q[3]-q[1])*f)}g.globalAlpha=1;
-  W.karteWest?.(g,X,Z,f);
-  g.fillStyle='rgba(38,78,44,.75)';for(const t of W.baum)if(t[0]<-RA&&t[2]!=5&&t[2]!=6){g.beginPath();g.arc(X(t[0]),Z(t[1]),3.6*f+1,0,7);g.fill()}
-  g.fillStyle='#2a7f9a';for(const s of SEEN){g.beginPath();for(let i=0;i<60;i++){const w=i/60*6.2832,r=seeRand(s,w);g.lineTo(X(s.x+Math.sin(w)*r),Z(s.z+Math.cos(w)*r))}g.fill()}
-  g.fillStyle='#8d9094';for(const q of PLATZ)g.fillRect(X(q[0]),Z(q[1]),(q[2]-q[0])*f,(q[3]-q[1])*f);
-  for(const v of VORORTE)for(let j=0;j<v.nj;j++)for(let i=0;i<v.ni;i++)if(zelle(v,i,j)){g.fillStyle='#3f4248';g.fillRect(X(vkx(v,i)-7),Z(vkz(v,j)-7),(P+14)*f,(P+14)*f)}
-  for(const v of VORORTE)v.plan.forEach((z,j)=>[...z].forEach((t,i)=>{if(t=='.')return;g.fillStyle='RVhabcPFU'.includes(t)?'#8aa06e':'#a39f94';g.fillRect(X(vmx(v,i)-HB),Z(vmz(v,j)-HB),2*HB*f,2*HB*f)}));
+export function karteGross(px=2560){const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d'),S=3800,ox=-2740,oz=-440,f=px/(2*S),X=v=>(v-ox+S)*f,Z=v=>(v-oz+S)*f;
+  for(let j=0;j<8;j++)for(let i=0;i<8;i++){const k=px/8;g.drawImage(gelaende(ox-S+i*k/f,oz-S+j*k/f,f,k),i*k,j*k)}g.save();g.setTransform(f,0,0,f,X(0),Z(0));formen(g,ox-S,oz-S,ox+S,oz+S,f);g.restore();
   for(const[t,w,c]of[['land',12,'#2c2f34'],['land',8,'#e9e4d2'],['rampe',11,'#2c2f34'],['rampe',7,'#f7c878'],['renn',17,'#2c2f34'],['renn',12,'#d8504a'],['bahn',28,'#2c2f34'],['bahn',23,'#f0a63a'],['bahn',3,'#8a5a1c']]){g.strokeStyle=c;g.lineWidth=w*f;g.lineJoin='round';for(const k of KA)if(k.typ==t){g.beginPath();k.p.forEach(p=>g.lineTo(X(p[0]),Z(p[1])));g.stroke()}}
-  g.fillStyle='#a7a9aa';g.fillRect(X(RAST.x-HB),Z(RAST.z-HB),2*HB*f,2*HB*f);g.fillStyle='rgba(40,38,44,.6)';for(const c of W.col)if(c.x1<-RA&&c.y1>3&&c.x1-c.x0>4&&c.y0<4.5)g.fillRect(X(c.x0),Z(c.z0),(c.x1-c.x0)*f,(c.z1-c.z0)*f);
-  g.save();g.beginPath();g.rect(X(-RA),Z(-RA-NORD),(2*RA+42)*f,(2*RA+NORD)*f);g.clip();g.drawImage(stadt.cv,X(-stadt.S),Z(stadt.oz-stadt.S),2*stadt.S*f,2*stadt.S*f);g.restore();
-  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';for(const[t,x,z,s]of[['Asterburg',0,-20,44],...VORORTE.map(v=>[v.n,v.x,v.z-v.nj*P/2-34,v.art=='stadt'?44:34]),['A 99',-620,8,26],['A 99',-2620,-22,26],['A 7',-1150,350,26],['A 7',-2000,830,26],['A 5',-600,-1060,26],['A 5',-1420,-1520,26],['A 99',-4300,-205,26],['Westland',-5330,-2330,60],...(W.orteWest||[]).map(q=>[q.n,q.x,q.z+(q.r>60?q.r*.5:26),24]),['Hochkopf',-2610,-2310,34],['Fort Kessel',-3110,-960,24],['Nordheide-Ring',-2085,-1210,26],['Flugplatz Heide',-1530,330,26],['Burg Altenstein',BURG.x,BURG.z+76,26],...SEEN.map(q=>[q.n||'',q.x,q.z,22])]){g.font=`900 ${s*1.35*f}px "Arial Narrow",Arial,sans-serif`;g.lineWidth=9*f;g.strokeStyle='#10262b';g.strokeText(t,X(x),Z(z));g.fillStyle='#fff1d6';g.fillText(t,X(x),Z(z))}
-  return{cv,S,ox,oz,f,stadt}}
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';for(const[t,x,z,s]of[['Asterburg',0,-20,44],['Felsgrund',860,-118,30],...VORORTE.map(v=>[v.n,v.x,v.z-v.nj*P/2-34,v.art=='stadt'?44:34]),['A 99',-620,8,26],['A 99',-2620,-22,26],['A 7',-1150,350,26],['A 7',-2000,830,26],['A 5',-600,-1060,26],['A 5',-1420,-1520,26],['A 99',-4300,-205,26],['Westland',-5330,-2330,60],...(W.orteWest||[]).map(q=>[q.n,q.x,q.z+(q.r>60?q.r*.5:26),24]),['Hochkopf',-2610,-2310,34],['Fort Kessel',-3110,-960,24],['Nordheide-Ring',-2085,-1210,26],['Flugplatz Heide',-1530,330,26],['Burg Altenstein',BURG.x,BURG.z+76,26],...SEEN.map(q=>[q.n||'',q.x,q.z,22])]){g.font=`900 ${s*1.35*f}px "Arial Narrow",Arial,sans-serif`;g.lineWidth=9*f;g.strokeStyle='#10262b';g.strokeText(t,X(x),Z(z));g.fillStyle='#fff1d6';g.fillText(t,X(x),Z(z))}
+  return{cv,S,ox,oz,f}}
