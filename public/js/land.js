@@ -292,7 +292,43 @@ export const RASTER=[BG,CANYON,TAFEL,LOCHR,...HUEGEL];const NALT=RASTER.length-1
 export const RNEU=RASTER_NEU.map(q=>raster(q.x0,q.z0,q.x1,q.z1,q.m,q.f,q.o));RASTER.push(...RNEU);
 const inR=(g,x,z)=>x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1;
 export function rasterH(g,x,z){const u=(x-g.x0)/g.m,v=(z-g.z0)/g.m;if(u<0||v<0||u>=g.nx||v>=g.nz)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=g.nx+1,H=g.h,h0=H[j*n+i],h1=H[j*n+i+1],h2=H[(j+1)*n+i+1],h3=H[(j+1)*n+i];return a>b?h0+(h1-h0)*a+(h2-h1)*b:h0+(h2-h3)*a+(h3-h0)*b}
-export const bergH=(x,z)=>{if(x<WX||z<NZ-460||z>SUEDZ+400){for(const g of RNEU)if(inR(g,x,z))return rasterH(g,x,z);return 0}if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<=NALT;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
+const hartH=(x,z)=>{if(x<WX||z<NZ-460||z>SUEDZ+400){for(const g of RNEU)if(inR(g,x,z))return rasterH(g,x,z);return 0}if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<=NALT;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
+// ---------- Sanftes Hügelland im neuen Land: je Land ein 15-m-Raster. Rund um Küste, Orte, Seen, Sehenswürdigkeiten, Bahn und die alten Raster flach ----------
+const gs=(x,z,a,b,q)=>Math.exp(-(((x-a)**2+(z-b)**2)/(q*q))),sm=(a,b,v)=>glatt((v-a)/(b-a));
+// höchste Höhe an (x,z): Nord 26 m, Süd 14, Savanne 5, Wüste 12, Dschungel 22, Salzebene 0
+const hub=(x,z)=>{if(x<WX){const salz=sm(.3,.55,gs(x,z,-7740,760,430)),dj=sm(.35,.7,gs(x,z,-11300,1650,1500)+gs(x,z,-10300,2100,900)*.8);return(12+10*dj)*(1-salz)}if(z<0)return 26;return 14-9*Math.min(1,gs(x,z,-4700,3900,1050)*1.3)};
+const wellig=(x,z)=>sm(.16,.92,(Math.sin(x*.0119+z*.0047)+Math.sin(z*.0137-x*.0061+2)+.6*Math.sin(x*.0233+z*.0191+4)+.4*Math.sin(z*.029-x*.017)+2)/4);
+const imLand=(x,z)=>Math.max(x<WX?WX-x:0,x<-298?Math.min(-298-x,-3300-z):0,x<-298?Math.min(-298-x,z-2440):0,Math.min(z-1300,-2640-x,x+3400));
+function frei(x,z){let d=imLand(x,z);if(d<=0)return 0;d=Math.min(d,-kueste(x,z)-40);if(d<=0)return 0;
+  for(const o of SEEN)if(o.neu)d=Math.min(d,Math.hypot(x-o.x,z-o.z)-o.r*1.3-20);
+  for(const v of VORORTE)d=Math.min(d,Math.max(Math.abs(x-v.x)-v.ni*P/2,Math.abs(z-v.z)-v.nj*P/2)-45);
+  for(const o of ORTE_SEHEN)d=Math.min(d,Math.hypot(x-o.x,z-o.z)-o.r-30);
+  for(const g of RASTER)d=Math.min(d,Math.max(g.x0-x,x-g.x1,g.z0-z,z-g.z1)-10);
+  return sm(0,130,d)}
+// Kuppen: flache Landstraßen steigen mit dem Gelände, höchstens 5 %
+{const C=60,H=new Map(),hk=(x,z)=>Math.floor(x/C)*4096+Math.floor(z/C),rein=(p,k)=>{const q=hk(p[0],p[1]);(H.get(q)||H.set(q,[]).get(q)).push([p[0],p[1],k])};
+  for(const k of KA)for(const p of k.p)rein(p,k);for(const p of GL.p)rein(p,null);
+  const andereD=(k,x,z)=>{let d=1e9;const X=Math.floor(x/C),Y=Math.floor(z/C);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const q of H.get((X+i)*4096+Y+j)??[])if(q[2]!=k)d=Math.min(d,Math.hypot(x-q[0],z-q[1]));return d};
+  for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ!='land'||k.see||k.berg||k.bruecke||k.privat||k.h||k.l<360)continue;
+    const p=k.p,n=p.length,S=[0];for(let i=1;i<n;i++)S.push(S[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=S[n-1];
+    const y=p.map(([x,z],i)=>hub(x,z)*wellig(x,z)*frei(x,z)*sm(35,130,andereD(k,x,z))*sm(30,110,S[i])*sm(30,110,L-S[i]));
+    for(let i=1;i<n;i++)y[i]=Math.min(y[i],y[i-1]+.047*(S[i]-S[i-1]));for(let i=n-2;i>=0;i--)y[i]=Math.min(y[i],y[i+1]+.047*(S[i+1]-S[i]));
+    for(let r=0;r<6;r++){const a=y.slice();for(let i=1;i<n-1;i++)y[i]=(a[i-1]+a[i]*2+a[i+1])/4}
+    if(Math.max(...y)<1.5)continue;k.h=y.map(v=>.2+v);k.berg=1;k.kuppe=1}}
+export const WEICH=[[-6960,-8160,-240,-3240],[-12720,-3360,-6720,3360],[-6960,1200,-240,6960]].map(([x0,z0,x1,z1])=>{const m=15,g={x0,z0,x1,z1,m,nx:(x1-x0)/m,nz:(z1-z0)/m},W=g.nx+1,N=W*(g.nz+1),dm=new Float32Array(N).fill(1e9),ziel=new Float32Array(N);g.h=new Float32Array(N);
+  // Straßen und Gleise ins Raster stempeln: bis 20 m Straßenhöhe (meist 0), ab 75 m volles Gelände
+  const stempel=(x,z,t)=>{if(x<x0-75||x>x1+75||z<z0-75||z>z1+75)return;const ci=Math.round((x-x0)/m),cj=Math.round((z-z0)/m);for(let j=Math.max(0,cj-5);j<=Math.min(g.nz,cj+5);j++)for(let i=Math.max(0,ci-5);i<=Math.min(g.nx,ci+5);i++){const d=Math.hypot(x0+i*m-x,z0+j*m-z),a=j*W+i;if(d<dm[a]){dm[a]=d;ziel[a]=t}}};
+  for(const k of KA)if(k.typ!='ort')k.p.forEach((p,i)=>stempel(p[0],p[1],k.kuppe?Math.max(0,k.h[i]-.45):0));for(const p of GL.p)stempel(p[0],p[1],0);
+  // Gelände selbst nur alle 60 m rechnen und dazwischen mitteln (es ist weich, das spart Ladezeit)
+  const C=4,cw=g.nx/C+1,G=new Float32Array(cw*(g.nz/C+1)).fill(-1),grob=(i,j)=>{const q=j*cw+i;if(G[q]<0){const x=x0+i*C*m,z=z0+j*C*m,f=frei(x,z);G[q]=f?f*hub(x,z)*wellig(x,z):0}return G[q]};
+  for(let j=1;j<g.nz;j++)for(let i=1;i<g.nx;i++){const a=j*W+i,f=sm(20,75,dm[a]),I=i/C|0,J=j/C|0,u=i/C-I,v=j/C-J;let h=f>0?(grob(I,J)*(1-u)+grob(I+1,J)*u)*(1-v)+(grob(I,J+1)*(1-u)+grob(I+1,J+1)*u)*v:0;h=h*f+(f<1?ziel[a]*(1-f):0);g.h[a]=h<.05?0:h}return g});
+const weichH=(x,z)=>{for(const g of WEICH)if(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1){const h=rasterH(g,x,z);if(h)return h}return 0};
+export const bergH=(x,z)=>hartH(x,z)||weichH(x,z);
+// Bauplatz einebnen (vor dem ersten Zeichnen aufrufen): bis r flach, dann über rand Meter auslaufend
+export function ebnen(x,z,r,rand=40){const a=r+rand;for(const g of WEICH){if(x<g.x0-a||x>g.x1+a||z<g.z0-a||z>g.z1+a)continue;const W=g.nx+1;for(let j=Math.max(0,Math.ceil((z-a-g.z0)/g.m));j<=Math.min(g.nz,Math.floor((z+a-g.z0)/g.m));j++)for(let i=Math.max(0,Math.ceil((x-a-g.x0)/g.m));i<=Math.min(g.nx,Math.floor((x+a-g.x0)/g.m));i++)g.h[j*W+i]*=sm(r,a,Math.hypot(g.x0+i*g.m-x,g.z0+j*g.m-z))}}
+// Liegt eine hochgelegte Kuppenstraße näher als r? Dort darf nichts eingeebnet werden
+let KPP=null;export function kuppeNah(x,z,r){if(!KPP){KPP=[];for(const k of KA)if(k.kuppe)k.p.forEach((p,i)=>{if(k.h[i]>.7)KPP.push(p)})}const q=r*r;return KPP.some(p=>(p[0]-x)**2+(p[1]-z)**2<q)}
+export const huegelig=(x0,z0,x1,z1)=>WEICH.some(g=>{if(x1<=g.x0||x0>=g.x1||z1<=g.z0||z0>=g.z1)return false;const W=g.nx+1;for(let j=Math.max(0,Math.floor((z0-g.z0)/g.m));j<=Math.min(g.nz,Math.ceil((z1-g.z0)/g.m));j++)for(let i=Math.max(0,Math.floor((x0-g.x0)/g.m));i<=Math.min(g.nx,Math.ceil((x1-g.x0)/g.m));i++)if(g.h[j*W+i]>0)return true;return false});
 export const inBerg=(x,z)=>RASTER.some(g=>inR(g,x,z));
 // ---------- Für die Verfolgung: Lage auf dem Netz, durchgehende Autobahnen, Lücken in der Mittelleitplanke ----------
 // alle Kanten im Umkreis mit ihrem nächsten Stützpunkt: Map Kante -> [Abstand², Index]
