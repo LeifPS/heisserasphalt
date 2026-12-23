@@ -6,7 +6,7 @@ import {stadtrand,W,Bau,BAU,EXTRA,kol,kolS,nah,rng,NORD,aussen,G0,GL} from './wo
 import {traktor} from './dorf.js';
 import {gelaende,formen} from './gelaende.js';
 import {felder} from './natur.js';
-import {P,HB,RA,LW,SEEN,seeRand,seeTiefe,kueste,VORORTE,vkx,vkz,vmx,vmz,vorort,zelle,KN,KA,AUSF,ENDEN,OT,PLATZ,SPERR,BREIT,strasse,aufStrasse,aufPlatz,andere,naechsteKante,gleisD,bergH,inBerg,BG,BASIS,INSEL,GL as GLEIS,gleisP} from './land.js';
+import {P,HB,RA,LW,SEEN,seeRand,seeTiefe,kueste,VORORTE,vkx,vkz,vmx,vmz,vorort,zelle,KN,KA,AUSF,ENDEN,OT,PLATZ,SPERR,BREIT,strasse,aufStrasse,aufPlatz,andere,naechsteKante,gleisD,bergH,inBerg,BG,BASIS,INSEL} from './land.js';
 const blau=['#0d3f8a','#fff'],gelb=['#ffd21a','#111'];
 SCHILDER.push(['aStadt','Asterburg',...blau],['a99','A 1',...blau],['a7','A 2',...blau],['a5','A 3',...blau],['a4s','A 4',...blau],['a5s','A 5',...blau],['a6','A 6',...blau],['aRast','Rasthof Moorsee',...blau],['aFlug','Flugplatz Heide',...blau],['oStadt','Asterburg',...gelb],['ringH','NORDHEIDE-RING','#b81f2d','#fff'],['startziel','START / ZIEL','#15161a','#fff'],['heide','FLUGPLATZ HEIDE','#1d3a5a','#fff'],['burg','BURG ALTENSTEIN','#5a4a3a','#ffe9c0']);for(const v of VORORTE)SCHILDER.push(['a'+v.id,v.n,...blau],['o'+v.id,v.n,...gelb]);
 for(const a of SCHILDER)if(/^(a\d+s?|o\d+|aStadt|aRast|aFlug|oStadt)$/.test(a[0]))a.push(246,54);

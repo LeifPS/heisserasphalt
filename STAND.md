@@ -14,10 +14,10 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - [x] Wald in Straßennähe deutlich dichter, Alleen, Büsche. (172 Plätze; Schilder-Atlas jetzt zu 97 % voll, für neue Schilder `HO` in models.js erhöhen.)
 - [x] **Landform realistischer:** (Abstandsfelder in `neugeo.js`, Erzeuger in `werkstatt/kueste`) Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
 
-### Etappe B: drei Bahnlinien mit Hauptbahnhof
-- [ ] `bahn.js`, `gleisP`, `gleisD`, `UEB` (land.js), `karte.js`, `tafeln.js` kennen nur eine Linie `GL`. Auf eine Liste von Linien umbauen, Gleise mit Höhe (Brücken über Autobahn und Meer).
-- Vorschlag: **RE 1 Nord–Süd** Nordlicht – Steinach – Falkenstadt – Nordholm – Marienthal Hbf – Altenburg – Santa Rosa – Weizenfeld – Puerto Sol; **RE 2 West–Ost** Kap Horizont – Dorado – Salzgrund – Meeresbrücke – Dürrbach – Kronhafen – Fischbach – Marienthal Hbf – Asterburg; **RE 3 quer** Kohlenbach – Holzhausen – Falkenstadt – Nordholm – Neustadt – Kiefernau – Asterburg – Marienthal Hbf – Sonnenstrand – Möwenholm – Palmera.
-- Hauptbahnhof bei Marienthal (Platz und Trasse noch prüfen): drei Linien parallel im Abstand von 17 m, dazwischen Mittelbahnsteige, Halle. Alle Linien gleicher Takt; auf gemeinsamen Stücken die Wendezeiten so wählen, dass sich Züge nicht treffen (per Skript suchen). Gemeinsame Gleise nur einmal bauen.
+### Etappe B: drei Bahnlinien mit Hauptbahnhof (gebaut)
+- [x] `LINIEN_B` in `land.js` (Trassen in `gleisdaten.js`, gesucht mit `test/skripte/kolbild.mjs` + `trasse.mjs`): **RE 1 Nord–Süd** Palmera – … – Marienthal Hbf – Talheim – Nordholm Süd – Steinach – Nordlicht; **RE 2 West–Ost** Silberstein – Dürrbach – Kronhafen – Marienthal Hbf – Lindenau – Möwitz; **RE 3 quer** Marienthal Hbf – Asterburg – … – Kohlenbach.
+- `gleisP(linie,s,o)` liefert auch die Höhe `y`; RE 2 fährt über das Wasser auf einer 6 m hohen Brücke. `KREUZ` = ebenerdige Kreuzungen zweier Linien, der Fahrplan (Takt 112 s) verschiebt die Linien so, dass dort nie zwei Züge zugleich sind.
+- [ ] Noch ohne Bahn: Fernwest, Puerto Sol, Altenburg, Sonnenstrand, Möwenholm.
 
 ### Etappe C: kleine Fehler auf der Karte
 - [x] Monte Fumo und der Berg bei Jadehain haben auf der Karte weiße Gipfel (Einfärbung nach Höhe in `gelaende.js` und `karteGross`), dort liegt kein Schnee.

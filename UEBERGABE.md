@@ -51,5 +51,5 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 ### Fernwest und Südbahn
 - `WX=-6700` in neugeo.js: westlich davon liegt Fernwest (eigene Küste `kuesteWest`, `istWest`, `dschungel`, `salzig` in neuboden.js). Straßen im Abschnitt „Fernwest“ von `strassenNeu`.
 - Straßen werden in Stücken (etwa 50 Punkte) geladen: `baueStrasse(k,i0,i1)`.
-- Die Bahn bleibt eine einzige Linie `GQ` (Palmera → Kohlenbach). Wo sie unter einer Autobahn durchfährt, ist die Autobahn per `hoehen`/`brueckeH` angehoben; ab 5 m Höhe entsteht kein Bahnübergang.
+- Die Bahn hat drei Linien (`LINIEN_B`, siehe STAND.md, Etappe B). Wo sie unter einer Autobahn durchfährt, ist die Autobahn per `hoehen`/`brueckeH` angehoben; ab 5 m Höhe entsteht kein Bahnübergang.
 - `STAND.md` enthält den aktuellen Arbeitsstand.

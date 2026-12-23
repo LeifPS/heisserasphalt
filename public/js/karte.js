@@ -6,7 +6,7 @@ import {G,hyp,cl} from './state.js';
 import {W,N,P,RA,knoten,boden,aussen,GEF} from './world.js';
 import {kacheln,rechne,formen,stufe} from './gelaende.js';
 import {karteGross} from './umland.js';
-import {KN,KA,GL,TORE,BREIT,zst,zEnde,kosten,naechster,naechsteKante,draussen,vorort,strasse,ortBei,kueste} from './land.js';
+import {KN,KA,LINIEN_B,TORE,BREIT,zst,zEnde,kosten,naechster,naechsteKante,draussen,vorort,strasse,ortBei,kueste} from './land.js';
 import {JOBS} from './jobs.js';
 import {GESCH} from './inhalt.js';
 import {LINIEN} from './bus.js';
@@ -54,7 +54,7 @@ export function orte(neu){if(!neu&&G.t-listeT<1&&G.t>=listeT)return liste;listeT
   da('autohaus',O.autohaus);da('plan',O.plan);da('bank',O.tresor);da('flughafen',O.flughafen);da('fort',O.fort,'Fort Kessel');da('gipfel',O.gipfel,'Sternwarte Hochkopf');da('burg',O.burg,'Burg Altenstein');for(const k of['gang1','gang2','gang3'])da('gang',O[k]);da('knast',O.gefaengnis,'JVA Felsgrund');for(const t of W.tanken)da('tanke',t,'Tankstelle');for(const p of W.stellen||[])da('stelle',p,p.n);for(const l of W.liegen)da('boot',{x:l.x,z:l.z},'Anleger '+l.n,'Hier liegen Boote',{p:6,ab:.12});
   for(const k in JOBS){if(!ARTEN['j_'+k])ARTEN['j_'+k]={n:JOBS[k].n,d:JOBS[k].b,g:'auftrag',p:2,job:1};da('j_'+k,O[JOBS[k].o],0,0,{job:1})}
   const b=G.me?.stat.besitz||[];for(const k in GESCH){const q=GESCH[k],hat=b.includes(k);da('haus',O[k],q.n,hat?q.e?`Gehört dir, ${q.e} $ pro Minute`:'Gehört dir':`${q.p.toLocaleString('de-DE')} $${q.e?`, bringt ${q.e} $ pro Minute`:', eigenes Zuhause'}`,{eigen:hat,preis:hat?'':`${q.p.toLocaleString('de-DE')} $`})}
-  for(const o of W.kassen)da('kasse',o);for(const s of W.bhf||[])da('bhf',s,'Bahnhof '+s.n);for(const h of W.halte||[])da('halt',{x:h.sx,z:h.sz},'Haltestelle '+h.n,h.L.map(i=>`Linie ${LINIEN[i].nr}`).join(', '));for(const q of W.blitzer||[])da('blitzer',{x:q.px??q.x,z:q.pz??q.z},0,q.max?`Erlaubt sind ${q.max} km/h`:0);
+  for(const o of W.kassen)da('kasse',o);for(const s of W.bhf||[])da('bhf',s,s.t==s.n?'Bahnhof '+s.n:s.t,(s.L||[]).map(l=>l.n).join(', '));for(const h of W.halte||[])da('halt',{x:h.sx,z:h.sz},'Haltestelle '+h.n,h.L.map(i=>`Linie ${LINIEN[i].nr}`).join(', '));for(const q of W.blitzer||[])da('blitzer',{x:q.px??q.x,z:q.pz??q.z},0,q.max?`Erlaubt sind ${q.max} km/h`:0);
   for(const f of[...(Array.isArray(G.freizeit)?G.freizeit:[]),...(Array.isArray(G.kartenOrte)?G.kartenOrte:[])])da(f.art||'ort',typeof f.o=='string'?O[f.o]:f.o||f,f.n,f.d,f.q&&{q:f.q});for(const q of W.orteWest||[])da('ort',q,q.n);
   return liste=L}
 // Kurzer Name der Gegend: Ort, Straße oder Stadtteil
@@ -72,13 +72,13 @@ function bereite(){const q=CanvasRenderingContext2D.prototype,f=q.fillText,s=q.s
   for(const c of[GK.cv]){const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(14,40,46,.25)';g.fillRect(0,0,c.width,c.height)}
   for(const k of KA){const p=new Path2D();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;k.p.forEach(q=>{p.lineTo(q[0],q[1]);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])});KB.push({p,t:k.typ,x0:x0-20,x1:x1+20,z0:z0-20,z1:z1+20})}
   const p=new Path2D(),a=knoten(0),b=knoten(N);for(let i=0;i<=N;i++){const v=knoten(i);p.moveTo(a,v);p.lineTo(b,v);p.moveTo(v,a);p.lineTo(v,b)}KB.push({p,t:'ort',x0:a-9,x1:b+9,z0:a-9,z1:b+9})}
-const gleis=()=>{const p=new Path2D();GL.p.forEach(q=>p.lineTo(q[0],q[1]));return p};let GP=null,BP=null;
+const gleis=()=>LINIEN_B.map(l=>{const p=new Path2D();l.p.forEach(q=>p.lineTo(q[0],q[1]));return p});let GP=null,BP=null;
 // Ausschnitt in Weltkoordinaten (g ist schon so eingestellt); f = Bildpunkte je Meter wie auf dem Bildschirm
 function grund(g,x0,z0,x1,z1,f,o){g.drawImage(GK.cv,GK.ox-GK.S,GK.oz-GK.S,2*GK.S,2*GK.S);let fehlt=0;
   if(f*(o.dp||1)>.42){fehlt=kacheln(g,x0,z0,x1,z1,stufe(f*(o.dp||1)));formen(g,x0,z0,x1,z1,f);g.fillStyle='rgba(14,40,46,.25)';g.fillRect(x0,z0,x1-x0,z1-z0)}
   g.lineJoin=g.lineCap='round';const L=KB.filter(k=>k.x1>x0&&k.x0<x1&&k.z1>z0&&k.z0<z1),zug=(t,w,px,c)=>{g.strokeStyle=c;g.lineWidth=Math.max(w,px/f);for(const k of L)if(k.t==t)g.stroke(k.p)};
   const D='#22303a',klein=f>.17;if(klein)zug('ort',13,2.6,D);zug('land',13,3.4,D);if(klein)zug('rampe',11,2.6,D);zug('renn',17,3.4,D);zug('bahn',28,5.6,D);if(klein)zug('ort',8.5,1.5,'#dfe5e6');zug('land',8.5,1.9,'#ffe08a');if(klein)zug('rampe',7,1.5,'#ffb765');zug('renn',12,2,'#e2675c');zug('bahn',23,3.8,'#ff9d3c');if(f>.3)zug('bahn',2.6,1,'#8a4a12');if(f>1.3){g.lineCap='butt';g.setLineDash([3.2,4.2]);zug('ort',.35,.8,'#8d9298');zug('land',.35,.8,'#a8863a');g.setLineDash([]);g.lineCap='round'}
-  if(o.bahn){GP??=gleis();g.lineCap='butt';g.strokeStyle='#14181c';g.lineWidth=Math.max(7,3.6/f);g.stroke(GP);g.strokeStyle='#f4f6f7';g.lineWidth=Math.max(4.4,2/f);const s=Math.max(13,7/f);g.setLineDash([s,s]);g.stroke(GP);g.setLineDash([])}
+  if(o.bahn){GP??=gleis();g.lineCap='butt';const s=Math.max(13,7/f);GP.forEach((p,i)=>{g.strokeStyle='#14181c';g.lineWidth=Math.max(7,4.4/f);g.stroke(p);g.strokeStyle=LINIEN_B[i].farbe;g.lineWidth=Math.max(4.8,3/f);g.stroke(p);g.strokeStyle='#f4f6f7';g.lineWidth=Math.max(1.8,1.1/f);g.setLineDash([s,s]);g.stroke(p);g.setLineDash([])})}
   if(o.bus){BP??=LINIEN.map(l=>{const p=new Path2D();l.p.forEach(q=>p.lineTo(q.x,q.z));p.closePath();return p});g.lineCap='round';BP.forEach((p,i)=>{const v=(i-(BP.length-1)/2)*2.2/f;g.save();g.translate(v,v);g.strokeStyle='#0b2329';g.lineWidth=4.6/f;g.stroke(p);g.strokeStyle=LINIEN[i].f;g.lineWidth=2.8/f;g.stroke(p);g.restore()})}return fehlt}
 // ---------- Bewegliches: Route, Polizei, Mitspieler ----------
 const pfeil=(g,x,y,w,s)=>{g.save();g.translate(x,y);g.rotate(w);g.scale(s,s);g.fillStyle='#fff';g.strokeStyle='#08191e';g.lineWidth=3;g.lineJoin='round';g.beginPath();g.moveTo(0,-12);g.lineTo(8.5,9);g.lineTo(0,4.5);g.lineTo(-8.5,9);g.closePath();g.stroke();g.fill();g.restore()};
@@ -182,7 +182,7 @@ export function macheKarte(hud){bereite();const mini=$('mini'),mg=mini.getContex
       for(const g in GRUPPEN){const L=arten.get(g);if(!L)continue;const s=document.createElement('section'),an=!O.aus.includes(g),h=knopf('kg','<i></i><span></span><small></small>',()=>{O.aus=O.aus.includes(g)?O.aus.filter(q=>q!=g):[...O.aus,g];merke();legende();lT=0;[...kl.querySelectorAll('.kg')].find(b=>b.dataset.g==g)?.focus()});h.dataset.g=g;h.style.setProperty('--f',GRUPPEN[g].f);h.setAttribute('aria-pressed',an);h.title=an?'Gruppe ausblenden':'Gruppe einblenden';h.children[1].textContent=GRUPPEN[g].n;h.children[2].textContent=an?'an':'aus';s.append(h);if(!an){s.className='aus';kl.append(s);continue}
         for(const a of L){const b=knopf('ke','<img alt=""><span></span><small></small>',()=>{const q=naechstes(a);if(!q)return;marke(q.o,q.o.n);zeigAuf((q.o.x+G.me.x)/2,(q.o.z+G.me.z)/2,Math.max(170,Math.max(Math.abs(q.o.x-G.me.x)*bh/Math.max(bw,bh),Math.abs(q.o.z-G.me.z))*.72))});b.firstChild.src=artUrl(a);b.children[1].textContent=ARTEN[a].n;b.title=`Ziel auf den nächsten Ort setzen: ${ARTEN[a].n}`;b.onmouseenter=b.onfocus=()=>{hell=a;lT=0};b.onmouseleave=b.onblur=()=>{hell=null;lT=0};s.append(b);zeilen.push([a,b.children[2],b])}
         if(g=='verkehr')s.append(schalter('Bahnstrecke','bahn'),schalter('Buslinien','bus'));kl.append(s)}
-      const s=document.createElement('section');s.className='fest';s.innerHTML='<div></div><div></div><div></div>';[[symbolBild('auto','#fff1d6','o'),'Dein Auto'],[null,'Autobahn','#ff9d3c'],[null,'Landstraße','#ffe08a']].forEach(([u,t,f],i)=>{const e=document.createElement(u?'img':'i');u?(e.src=u,e.alt=''):e.style.background=f;s.children[i].append(e,t)});kl.append(s)}legendeText()}
+      const s=document.createElement('section');s.className='fest';s.innerHTML='<div></div>'.repeat(3+LINIEN_B.length);[[symbolBild('auto','#fff1d6','o'),'Dein Auto'],[null,'Autobahn','#ff9d3c'],[null,'Landstraße','#ffe08a'],...LINIEN_B.map(l=>[null,`${l.n} ${l.weg}`,l.farbe])].forEach(([u,t,f],i)=>{const e=document.createElement(u?'img':'i');u?(e.src=u,e.alt=''):e.style.background=f;s.children[i].append(e,t)});kl.append(s)}legendeText()}
   function legendeText(){for(const[a,e,b]of zeilen){const q=naechstes(a);setz(e,q?weite(q.d):'hier');b.classList.toggle('z',!!(G.marke&&q&&hyp(G.marke.x-q.o.x,G.marke.z-q.o.z)<1))}}
   mass();
   return{
