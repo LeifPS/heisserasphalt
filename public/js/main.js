@@ -49,6 +49,7 @@ import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
+import './erlebnis.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,JSON.stringify(v))}catch{}};
 let E,wuerfel,ring,schein,ampelM,bereit=false,laeuft=false,letzte=0,tz=0;

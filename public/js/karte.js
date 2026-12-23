@@ -43,6 +43,7 @@ export const ARTEN={
   angel:{n:'Angeln',g:'frei',p:5},berg:{n:'Bergrennen',g:'frei',p:4},schirm:{n:'Fallschirm',g:'frei',p:5},schuss:{n:'Schießstand',g:'frei',p:5},schlepp:{n:'Abschleppdienst',g:'frei',p:5},sprung:{n:'Sprungschanze',g:'frei',p:6},boot:{n:'Boote',g:'frei',p:4},
   boxen:{n:'Boxring',g:'frei',p:4},laster:{n:'Fracht und Lieferung',g:'auftrag',p:3},wein:{n:'Weinlieferung',g:'auftrag',p:3},rallye:{n:'Rallye',g:'auftrag',p:3},regatta:{n:'Bootsrennen',g:'auftrag',p:3},gold:{n:'Goldsuche',g:'frei',p:4},bande:{n:'Kampfauftrag',g:'auftrag',p:3},tacho:{n:'Rekordfahrt',g:'frei',p:4},luft:{n:'Luftrennen',g:'auftrag',p:3},post:{n:'Eilpost',g:'auftrag',p:3},tour:{n:'Stadtführung',g:'auftrag',p:3},panne:{n:'Pannenhilfe',g:'auftrag',p:3},foto:{n:'Fotomotiv',d:'Mach ein Foto für den Reiseführer',g:'frei',p:7,ab:.12},
   knast:{n:'Gefängnis',d:'JVA Felsgrund, Haftzeit oder Ausbruch',g:'gefahr',p:3},
+  scheune:{n:'Scheunenfund',g:'frei',p:4},drift:{n:'Driftzone',g:'frei',p:5},tempofalle:{n:'Tempofalle',g:'frei',p:5},aussicht:{n:'Aussichtspunkt',g:'frei',p:5},
   ort:{n:'Sehenswertes',g:'frei',p:7,ab:.1}};
 for(const k in JOBS)ARTEN['j_'+k]={n:JOBS[k].n,d:JOBS[k].b||'Eine Buslinie nach Fahrplan fahren',g:'auftrag',p:2,job:1};
 export const artBild=(a,eigen)=>{const q=GRUPPEN[ARTEN[a]?.g]||GRUPPEN.frei;return symbol(a,q.f,q.s,eigen)};
