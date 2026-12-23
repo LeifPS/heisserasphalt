@@ -16,7 +16,7 @@ export const inNeu=(x,z)=>x<WX||x<-298&&(z<-3300||z>2440||z>1300&&x<-2640&&x>-34
 export const grenzeAlt=(x,z)=>x<WX?1e4:z<0?Math.hypot(Math.max(0,-3560-x),Math.max(0,-3300-z)):x<-3400?1e4:z>=2440&&x>-2640?z-2440:Math.min(z-1300<0?1e4:z-1300,x>-2640?1e4:Math.hypot(Math.max(0,-2640-x),Math.max(0,z-2440)));
 // ---------- Orte ----------
 export const ORTE_NEU=[
-  {n:'Falkenstadt',x:-2196,z:-4284,art:'stadt',plan:['..hRaPaRh..','.hSaDSDaSh.','RaDzDZDDSaR','hSDDWPHDDSh','PDZDyPzDZDP','aSCDDSDDESa','RaSKDADOSaR','.hTSFSNSJI.','..IGeTII...']},
+  {n:'Falkenstadt',x:-2196,z:-4284,art:'stadt',plan:['..hRaPaRh..','.hSaDSDaSh.','RaDzDZDDSaR','hSDDWPHDDSh','PDZDyPzDZDP','aSCjDSDDESa','RaSKDADOSaR','.hTSFSNSJI.','..IGeTII...']},
   {n:'Hochtal',x:-4680,z:-5290,art:'ski',plan:['.tR','tMU','Rto']},
   {n:'Birkensee',x:-960,z:-5460,art:'dorf',plan:['ic.','RMi','.Tf']},
   {n:'Holzhausen',x:-3330,z:-3560,art:'wald',plan:['cbI','RMT']},

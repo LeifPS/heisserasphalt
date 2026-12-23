@@ -246,7 +246,7 @@ export const aufStrasse=(x,z,mehr=0)=>{const X=Math.floor(x/Z),Y=Math.floor(z/Z)
 export const BASIS=[-3216,-1186,-3006,-986],PLATZ=[[-1730,352,-1330,392],[-1540,392,-1330,424],[-2140,-800,-1980,-760],BASIS];
 // Westland: Wüstenflugplatz, Vorfeld, Solarpark, Autokino, Steinbruchsohle
 export const WPLATZ=[[-5480,540,-4960,584],[-5230,584,-5010,640],[-5176,494,-5124,540],[-4910,370,-4700,610],[-5760,-420,-5660,-340]];
-const PLATZA=[...PLATZ,...WPLATZ];
+export const PLATZA=[...PLATZ,...WPLATZ];
 export const SPERR=[];                                          // Kreise [x,z,r], in denen keine Höfe und Felder entstehen
 export const aufPlatz=(x,z,m=0)=>PLATZA.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m);
 // nächste Kante, auch weit weg

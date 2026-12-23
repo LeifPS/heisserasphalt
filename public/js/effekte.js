@@ -62,7 +62,7 @@ void main(){
   float pf=smoothstep(.56,.66,e.g*.72+d.g*.28)*uNass;c*=1.-.45*uNass;gl=uNass*.12+pf*.7;sp=.12+uNass*.6;}
  else if(vM==10)c*=pow(vT.rgb,vec3(2.2));
  else if(vM==11||vM==15){bool on=(f&4)!=0;float ph=fract(uTime*1.9+(vM==15?.5:0.));float k=on?step(ph,.5)*(.5+.5*step(.5,fract(ph*8.))):.0;vec3 q=vM==11?vec3(.04,.22,1.):vec3(1.,.05,.03);c=q*.4;gl=.3;em=q*k*7.;}
- else if(vM==12||vM==16){vec4 t=texture(uAt,vU);if(t.a<.5)discard;c=pow(t.rgb,vec3(2.2));gl=.05;if(vM==16)em=c*(.25+uNight*1.8);}
+ else if(vM==12||vM==16){vec4 t=texture(uAt,vU);if(t.a<.5)discard;c=pow(t.rgb,vec3(2.2))*vC.rgb;gl=.05;if(vM==16)em=c*(.25+uNight*1.8);}
  else if(vM==13){float g=smoothstep(.02,.12,c.g-max(c.r,c.b)),k=clamp(m*1.5-.45+(e.g-.5)*1.1,0.,1.);
   c=mix(c*.8,mix(vec3(.058,.102,.027),vec3(.148,.142,.055),k)*(.35+2.*c.g),g*.88)*vT.rgb*(.42+.62*d.r+.5*e.r)*mix(.6,1.,smoothstep(-.8,-.35,vW.y));}
  else if(vM==17){c*=(.62+.75*d.r)*vT.rgb;sp=.1;}

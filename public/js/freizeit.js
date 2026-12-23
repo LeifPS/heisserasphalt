@@ -7,6 +7,7 @@ import {W,N,knoten,mitte,boden,hoehe,stoss,nah,aussen} from './world.js';
 import {KA,spurP,seeTiefe,gleisD,bergH,draussen} from './land.js';
 import {neuerPed,geheZu,einfaedeln} from './ki.js';
 import {neuesAuto,schaden,vF,rauch,funken} from './physik.js';
+import {passt} from './kinder.js';
 import {FREIZEIT,SCHANZEN,STRECKE,STAND} from './freizeitorte.js';
 export {FREIZEIT,SCHANZEN,STRECKE,STAND};
 const O=n=>W.orte[n],zu=o=>o?hyp(o.x-G.me.x,o.z-G.me.z):1e9,eur=n=>Math.round(n).toLocaleString('de-DE')+' $',ko=(n,s=1)=>n.toFixed(s).replace('.',',');
@@ -173,9 +174,9 @@ const bauMesh=E=>{const mk=(f,o)=>{const b=new MB();f(b);return E.mesh(b,o)};me=
   tor:mk(b=>{for(const e of[1,-1])b.box(e*5.4,2,0,.22,5,.22,'#ffffff',MT.LEUCHT);b.box(0,4.6,0,11,.4,.2,'#ffffff',MT.LEUCHT)},{noShadow:1}),
   boerse:mk(b=>b.box(0,.05,0,.3,.09,.2,'#7a4a26',MT.STOFF,{ch:.02}).box(.02,.1,0,.22,.02,.14,'#7ac07a').box(.15,.05,0,.03,.05,.05,'#e8c050',MT.METALL)),tasche:mk(b=>b.box(0,0,0,.34,.26,.14,'#b8245a',MT.STOFF,{ch:.03}).box(0,.2,0,.2,.03,.03,'#b8245a'))}};
 const strich=(E,a,b,d,r,g,bl,me0=me.stab)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hyp(dx,dy,dz)||1;M4.trs(m1,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(dx,dz),-Math.asin(dy/l),0,d,d,l);E.add(me0,m1,r,g,bl)};
-const FA={angel:[.35,.75,1],berg:[1,.35,.3],sprung:[1,.7,.15],schirm:[.95,.45,.9],schuss:[.95,.85,.5],schlepp:[1,.8,.2],boxen:[1,.35,.3],laster:[1,.7,.15],wein:[.75,.3,.5],rallye:[1,.55,.2],regatta:[.3,.75,1],gold:[1,.85,.25],bande:[1,.3,.3],tacho:[1,.6,.9],luft:[.5,.8,1],post:[1,.8,.3],tour:[.6,.95,.6],panne:[1,.8,.2]};
+const FA={angel:[.35,.75,1],berg:[1,.35,.3],sprung:[1,.7,.15],schirm:[.95,.45,.9],schuss:[.95,.85,.5],schlepp:[1,.8,.2],boxen:[1,.35,.3],laster:[1,.7,.15],wein:[.75,.3,.5],rallye:[1,.55,.2],regatta:[.3,.75,1],gold:[1,.85,.25],bande:[1,.3,.3],tacho:[1,.6,.9],luft:[.5,.8,1],post:[1,.8,.3],tour:[.6,.95,.6],panne:[1,.8,.2],feuerwehr:[1,.3,.2],eisw:[1,.6,.8],tierr:[.4,.95,.6],sternj:[1,.85,.25]};
 export function freizeitZeichne(E,dt){if(!me)bauMesh(E);const c=G.cam,m=G.me,j=G.job,mark=(x,y,z,r,f,h=1.5)=>{for(let i=0;i<4;i++)E.part(x,y+.4+i*.5,z,r*1.1,...f,.10,1);const q=1+Math.sin(G.t*3)*.04;M4.trs(m1,x,y+.03,z,G.t*.4,0,0,r*q,.16,r*q);E.add(me.ring,m1,...f);M4.trs(m1,x,y+h+1+Math.sin(G.t*2.4)*.15,z,G.t*1.6,.785,.6,.34);E.add(me.wuerfel,m1,...f)};
-  if(!j)for(const f of FREIZEIT){const o=O(f.o);if(!o||hyp(o.x-c.x,o.z-c.z)>190)continue;mark(o.x,o.y??hoehe(o.x,o.z,1),o.z,f.art=='berg'||f.art=='sprung'?2.6:1.2,FA[f.art])}
+  if(!j)for(const f of FREIZEIT){const o=O(f.o);if(!o||hyp(o.x-c.x,o.z-c.z)>190||G.kind&&!passt(f))continue;mark(o.x,o.y??hoehe(o.x,o.z,1),o.z,f.art=='berg'||f.art=='sprung'?2.6:1.2,FA[f.art]||[1,.8,.3])}
   // Begegnungen: Lichtsäule, damit man sie findet
   if(ev){const o=ev.dieb||ev,d=hyp(o.x-c.x,o.z-c.z);if(d<260){const y=(o.y||0)+2.4+Math.sin(G.t*2.6)*.12;M4.trs(m1,o.x,y,o.z,G.t*2,.785,.6,.3);E.add(me.wuerfel,m1,1,.8,.2);if(d>14)for(let i=0;i<9;i++)E.part(o.x,y+i*1.3,o.z,1.1,1,.75,.2,.10*(1-i/9),1)}
     if(ev.art=='boerse'){M4.trs(m1,ev.x,ev.y,ev.z,.6);E.add(me.boerse,m1);E.part(ev.x,ev.y+.15,ev.z,.5+.15*Math.sin(G.t*5),1,.85,.4,.3,1)}if(ev.dieb){const q=ev.dieb;M4.trs(m1,q.x+Math.cos(q.h)*-.38,q.y+.72*(1-q.fall)+.15,q.z-Math.sin(q.h)*-.38,q.h);E.add(me.tasche,m1)}}

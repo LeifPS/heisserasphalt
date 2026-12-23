@@ -1,7 +1,7 @@
 // Logikprüfung ohne Browser: DOM und Grafik sind Attrappen
 const nix=()=>{},el=()=>new Proxy(function(){},{get:(t,k)=>k in t?t[k]:k==Symbol.toPrimitive?()=>0:k=='width'?320:el(),set:(t,k,v)=>(t[k]=v,true),apply:()=>el(),construct:()=>el()});
 globalThis.document=el();globalThis.window=globalThis;globalThis.addEventListener=nix;globalThis.matchMedia=()=>({matches:false,addEventListener:nix});globalThis.location={search:'',hash:'',host:'x',href:'http://x/'};globalThis.localStorage={getItem:()=>null,setItem:nix};globalThis.requestAnimationFrame=nix;globalThis.Path2D=class{};globalThis.devicePixelRatio=1;globalThis.Image=class{};
-const P='/home/claude/ha-haus/public/js/',i=f=>import(P+f);
+const P='/home/claude/heisserasphalt/public/js/',i=f=>import(P+f);
 const {G}=await i('state.js'),O=await i('orte.js'),D=await i('dorf.js'),H=await i('haus.js'),V=await i('world.js'),MO=await i('models.js'),EN=await i('engine.js'),L=await i('neuleben.js'),K=await i('kinder.js'),PH=await i('physik.js'),SY=await i('symbole.js');
 for(const h of H.HAEUSER)console.log(h.id,h.ort,h.x,h.z,JSON.stringify(H.heim(h)));
 const kauf={};let L2=null,geld=[],msg='';

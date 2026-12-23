@@ -80,3 +80,16 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 - **Schaden und Fahren** (`schaeden.js`: `defekt`, `halt`, `bremse`, `stottert`, `zug`): je kaputter, desto langsamer, längerer Bremsweg, Lenkung zieht und flattert, Motor stottert.
 - **Ausbau Fernwest, Südland, Nordland** (`neugeo.js` `ausbau()`, `AUSBAU=27`): 23 neue Orte ab diesem Index, 17 Aufträge `a…` in `neuauftrag.js`, `erlebnis.js` (Scheunenfunde, Driftzonen, Tempofallen, Aussichtspunkte). `spuren.mjs alles 0/6` bis `5/6` prüft alle Straßen in Teilen.
 - Offen: echtes iPad und echter Mehrspieler über mehrere Geräte ungetestet; Driftpunkte nur mit geführtem Wagen geprüft.
+
+## Einzigartige Städte, Läden, Überfälle, Kinderinhalte (23.12., spät)
+- **`staedte.js`**: Profil je Ort (Spezialität, Andenken, Läden `Typ:Name`), `farben(v)` (Hausfarben; `W.stadtAn` stellt vor jedem Block `WAND`/`TURM` um), `stil(v)` (altstadt, sued, polar, hafen, wueste, strand, berg, dschungel).
+- **`laeden.js`**: 285 begehbare Läden, 40 Arten (`TYP`), Plätze vorab in `LADENORTE` (S/W/N-Blöcke, sonst neben der Tankstelle T oder mittleres Haus in R; vier Orte freistehend, `FREI`). Einrichtung ist ein eigenes Netz mit `nah:55` (neu in `E.mesh`, wird nur aus der Nähe gezeichnet). `W.laeden` = geladene Theken.
+- **`worte()`** in `models.js`: Schrift aus Einzelbuchstaben, braucht keinen Platz im vollen Schilder-Atlas. Für alles Neue benutzen. Schilder nehmen jetzt die Eckfarbe an.
+- **`ladenspiel.js`**: Waren, Andenken (`stat.and`), Spezialitäten (`stat.spez`), Reisepass, Lieferfahrten, Schatzkarten, Kasse ausrauben (Beute je Art, 5 Min. zu). `m.schwung` = schneller laufen bis G.t.
+- **`tiere.js`**: 16 Haustiere, `stat.tiere {hat,an}`, für Mitspieler über `look.tier`. **`spielhalle.js`**: zwei Automatenspiele.
+- **`wahrzeichen.js`/`wahrzeichen2.js`**: 73 Wahrzeichen, `stat.wahr`, Prämien bei 10/25/50/alle.
+- **`raub.js`**: Zugraub RE 4, Galerie Falkenstadt, Autotransporter, 16 Geldautomaten (Schrittart „eigen“ in `neuauftrag.js`).
+- **`einsatz.js`**: Feuerwehr, Eiswagen, Tierrettung, Sternenjagd (37 Startschilder, auch Kindermodus).
+- **`menschen.js`**: drei Entwürfe für neue Figuren (A natürlich, B Comic, C kantig), im Spiel noch NICHT eingeschaltet. Leif wählt; dann `figurSatz(ENTWURF.X())` in `initDraw` und `figurBild` in `hud.js` anpassen.
+- Tests: `laeden.mjs pruef|bild`, `ladenspiel.mjs [kinder] laden|einsatz|bild`, `raub.mjs [b]`, `wahrbild.mjs Ort…`, `menschen.mjs`.
+- Offen: nicht auf echtem iPad geprüft; Überfälle nur allein getestet; Sterne sind in Regennächten noch zu sehen.

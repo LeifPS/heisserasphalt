@@ -45,7 +45,7 @@ function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(!s||(m.to!=null||NU
   else if(m.k=='phit'){const p=G.peds.get(m.id);if(p?.own&&m.s>0)G.schlafe?.(p,Math.min(12,+m.s));else if(p?.own)G.pedSchaden(p,Math.min(400,+m.d||0),'mp'+m.von,+m.kx||0,+m.kz||0)}
   else if(m.k=='spot'){G.taken.set(m.s,G.t);const c=G.cars.get('k'+m.s);if(c?.own&&!c.frei&&m.von<G.pid&&!m.alt){if(me.car==c)G.rausgeworfen();if(me.steigt?.c==c){me.steigt=null;me.sitz=0}c.gesperrt=0;c.frei=true}if(c?.frei){c.frei=false;c.own=false;c.owner=m.von;c.nT=G.t+1;c.n=0;c.q2=[]}}
   else if(m.k=='tot'){if(s){s.tot=G.t;if(m.by==G.pid&&m.by){G.geld(120);G.hud?.meldung(`${s.name} ausgeschaltet`,'+120 $',2.5);G.verbrechen(40,'Mord',2)}else G.hud?.nachricht(`${s.name} wurde ausgeknockt`)}}
-  else if(m.k=='look'){if(s&&m.l&&typeof m.l=='object'){const k={};for(const f of['haut','oben','unten'])k[f]=/^#[0-9a-f]{6}$/i.test(m.l[f])?m.l[f]:'#888888';k.kopf=Math.min(11,Math.max(0,m.l.kopf|0));k.rumpf=Math.min(6,Math.max(0,m.l.rumpf|0));s.k=k}}
+  else if(m.k=='look'){if(s&&m.l&&typeof m.l=='object'){const k={};for(const f of['haut','oben','unten'])k[f]=/^#[0-9a-f]{6}$/i.test(m.l[f])?m.l[f]:'#888888';k.kopf=Math.min(11,Math.max(0,m.l.kopf|0));k.rumpf=Math.min(6,Math.max(0,m.l.rumpf|0));if(typeof m.l.tier=='string'&&/^[a-z0-9]{2,12}$/.test(m.l.tier))k.tier=m.l.tier;s.k=k}}
   else if(m.k=='delle'){const c=G.cars.get(m.id),v=m.v;if(c&&!c.own&&Array.isArray(v)&&v.length==5&&v.every(Number.isFinite))delle(c,v[0],v[1],v[2],Math.min(.7,Math.max(0,v[3])),Math.min(1.7,Math.max(.2,v[4])),false)}
   else if(m.k=='coup')G.coupEv?.(m);
   else if(m.k=='tu')G.tuEv?.(m);

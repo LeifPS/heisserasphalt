@@ -1,0 +1,33 @@
+// Neue Überfälle automatisch durchspielen: Zugraub, Galerie (Nacht und Tag), Autotransporter, Geldautomaten; Kindermodus. Bilder /tmp/raub_*.png
+import {auf} from '../spiel.mjs';const A=await auf(8211,{w:860,h:480}),p=await A.neu('Leif',false),e=(f,a)=>p.evaluate(f,a).catch(x=>'ERR '+x.message.slice(0,400));
+await e(async()=>{window.S=HA;window.R=await import('/js/raub.js');window.N=await import('/js/neuland.js');window.V=await import('/js/world.js');window.J=await import('/js/jobs.js');window.PH=await import('/js/physik.js');window.B=await import('/js/bahn.js');window.K=await import('/js/kinder.js');S.me.schutz=1e9;
+window.setz=(x,z)=>{const m=S.me,c=m.car,f=Math.hypot(x-m.x,z-m.z)>100;if(c){c.x=x;c.z=z;c.vx=c.vz=0}m.x=x;m.z=z;m.v=0;if(f)N.neuSofort(x,z);m.y=V.boden(x,z);if(c)c.y=m.y};
+window.raus=()=>{const c=S.me.car;if(c)c.drv=null;S.me.car=null};window.rein=c=>{raus();S.me.car=c;c.drv={t:'me'};setz(c.x,c.z)};window.weg=()=>{S.sterne=0;S.heat=0;S.punkte=0};
+window.start=o=>{raus();S.jobWeg(true);weg();const q=V.W.orte[o];setz(q.x,q.z);const a=J.angebot();a?.f();return a?.t};window.tag=h=>{S.uhrV=(S.uhrV||0)+((h-S.stunde+24)%24)/24*1500;S.stunde=h};
+// Rest: Polizei abhängen und zur Übergabe
+window.rest=()=>{const m=S.me,j=S.job,g=m.geld;let n=0;while(S.job==j&&n++<200){const s=j.S[j.i];weg();if(s.a=='hin'){if(j.wg&&m.car!=j.wg)rein(j.wg);if(!j.wg)raus();setz(s.p.x,s.p.z)}j.schritt(s.a=='frei'?1:.05)}return S.job==j?'HÄNGT '+j.text():'+'+(m.geld-g)}});
+const bild=async n=>{await e(()=>{zeig();zeig()});await p.screenshot({path:`/tmp/raub_${n}.png`,timeout:60000})},sag=(n,v)=>console.log(n,typeof v=='string'?v:JSON.stringify(v));
+// Argument b: nur zweite Hälfte (Galerie am Tag, Transporter, Automaten, Kinder)
+if(process.argv[2]!='b'){
+// Zugraub
+sag('Zug',await e(()=>{const t=start('rZug'),m=S.me;S.job.schritt(.05);const z0=S.ziel&&[S.ziel.x|0,S.ziel.z|0];let z,n=0;while(n++<4000&&!(z=B.ZUEGE.find(z=>z.l.i==3&&z.halt>2&&z.auf>.8&&z.rest>6))){S.uhrV+=.5;S.uhr+=.5;S.t+=.05;B.bahnSchritt(.5)}if(!z)return'kein Zug';m.x=z.w[1].x;m.z=z.w[1].z;N.neuSofort(m.x,m.z);const q=z.w[1];m.x=q.x+Math.cos(q.h)*0;m.y=1.1;const a=J.angebot();a?.f();window.Z=z;S.job.schritt(.05);return{t,z0,ein:a?.t,fahrt:!!m.fahrt}}));
+sag('Knacken',await e(()=>{const m=S.me,F=m.fahrt,j=S.job,s=j.S[0],T=[];F.l=0;F.q=R.HEBEL.q;let a=J.angebot();T.push(a?.t);a.f();let n=0;while(Z.halt>=0&&n++<900)lauf(.1);F.q=R.SAFE.q+.3;for(let i=0;i<3;i++){lauf(.2);a=S.ang;T.push(a?.t+(R.schaut(s)?' SCHAUT':''));if(i<2){S.haltT=.001;let k=0;const r=s.riegel;while(s.riegel==r&&k++<60)lauf(.1)}}S.cam.yaw=Z.w[2].h+Math.PI-.3;S.cam.mode=0;F.q=R.SAFE.q+3;s.fort=0;s.wq=-30.6;lauf(.1);F.q=-28.6;return{T,riegel:s.riegel,al:s.al||0,text:j.text()}}));await bild('zug');
+sag('Beute',await e(()=>{const m=S.me,j=S.job,s=j.S[0];m.fahrt.q=R.SAFE.q+.3;
+  // absichtlich unter den Augen des Wachmanns: Alarm muss kommen
+  s.t0=S.t;s.fort=0;s.wq=-30.6;S.haltT=.001;lauf(1);const al=s.al,st=S.sterne;let n=0;while(s.riegel<3&&n++<80){if(!S.haltT)S.haltT=.001;lauf(.1)}n=0;while(!(Z.halt>=0&&Z.auf>.8)&&n++<1500)lauf(.1);const a=J.angebot();a?.f();S.job?.schritt(.05);const st2=S.sterne;const r=rest();const p=(start('rZug'),J.angebot()?.t);return{alarm:al,st,aus:a?.t,st2,r,sperre:p,maske:!!S.maske}}));
+// Galerie nachts
+sag('Galerie Nacht',await e(()=>{tag(23);const t=start('rGalerie'),j=S.job,s=j.S[0],m=S.me,T=[];setz(R.GX,R.GZ+13);lauf(.2);T.push(S.ang?.t);const z0=m.z;S.ang?.f();lauf(.1);for(const i of[0,1]){const v=R.VI[i];m.x=R.GX+v[0];m.z=R.GZ+v[1]+1.2;m.y=.2;lauf(.1);T.push(S.ang?.t);S.ang?.f()}T.push('alarm '+(s.alT||0));m.x=R.GX+2;m.z=R.GZ+10.5;S.cam.yaw=Math.PI;S.cam.pitch=-.08;S.cam.mode=0;S.hud.update?.(.1);lauf(.3);return{t,T,s:s.summe,text:j.text()}}));await bild('galerie_nacht');
+sag('Laser',await e(()=>{const m=S.me,j=S.job,s=j.S[0],r=R.REIHE[1];m.x=R.GX+R.strahlX(r);m.z=R.GZ+r.z;j.schritt(.03);const al=!!s.alT,st=S.sterne,v=R.VI[2];m.x=R.GX+v[0];m.z=R.GZ+v[1]+1.2;const a=J.angebot();a?.f();const tx=j.text();m.x=R.GX;m.z=R.GZ+24;j.schritt(.05);const i=j.i;return{al,st,tx,i,r:rest(),sperre:(start('rGalerie'),J.angebot()?.t)}}));
+}
+// Galerie am Tag, Abbruch durch Tod
+sag('Galerie Tag',await e(()=>{tag(12);S.t+=601;start('rGalerie');const j=S.job;if(!j)return'kein Job '+J.angebot()?.t;const s=j.S[0],m=S.me;m.x=R.GX-10;m.z=R.GZ+6.3;j.schritt(.05);const w=s.w?.length;m.x+=0;S.cam.yaw=Math.PI*.8;lauf(.2);window.GA=[j,s];return{w,t:S.ang?.t,offen:V.W.zelle?1:0}}));await bild('galerie_tag');
+sag('Tag Alarm',await e(()=>{const[j,s]=GA;S.ang?.f?.();const al=!!s.alT,st=S.sterne;S.me.tot=S.t;j.schritt(.05);S.me.tot=0;const r={al,st,ende:S.job==null,maske:S.maske};for(const q of s.w)S.peds.delete(q.id);weg();return r}));
+// Autotransporter
+sag('Laster',await e(()=>{const t=start('rLaster'),j=S.job,s=j.S[0],m=S.me;rein(PH.neuesAuto({kind:'sport',x:m.x,z:m.z}));setz(s.p.x,s.p.z);let n=0;while(!s.c&&n++<80)j.schritt(1.1);if(!s.c)return'kein Laster';const c=s.c;let v=0;n=0;setz(c.x,c.z);while(!s.beute&&n++<900){const h=R.heck(c,5);m.car.x=h.x;m.car.z=h.z;m.car.h=c.aim;m.car.y=c.y;m.car.vx=c.vx;m.car.vz=c.vz;m.x=h.x;m.z=h.z;lauf(.033);v=Math.max(v,Math.hypot(c.vx,c.vz));if(n==170)window.TX=j.text()}S.cam.yaw=c.aim;lauf(.5);return{t,beute:s.beute?.kind,v:v|0,n,TX:window.TX,text:j.text()}}));await bild('laster');
+sag('Laster Ende',await e(()=>{const s=S.job.S[0];rein(s.beute);S.job.schritt(.05);const st=S.sterne;return{st,i:S.job.i,r:rest()}}));
+// Geldautomaten
+sag('Automaten',await e(()=>{weg();raus();const X=R.AUTOMAT.map((a,i)=>{setz(a.x+Math.sin(a.h)*1.3,a.z+Math.cos(a.h)*1.3);const q=J.angebot();return q?.t=='Geldautomat aufbrechen'?1:i+':'+q?.t});const a=R.AUTOMAT[6];setz(a.x+Math.sin(a.h)*1.3,a.z+Math.cos(a.h)*1.3);const g=S.me.geld;J.angebot().f();const r={X,plus:S.me.geld-g,st:S.sterne,danach:J.angebot()?.t};weg();const b=R.AUTOMAT[9],S1=Math.sin(b.h),K1=Math.cos(b.h),g2=S.me.geld;setz(b.x+S1*9,b.z+K1*9);const c=PH.neuesAuto({kind:'limousine',x:b.x+S1*9,z:b.z+K1*9,h:b.h+Math.PI});rein(c);c.vx=-S1*15;c.vz=-K1*15;lauf(1);return{...r,ramm:S.me.geld-g2,um:b.um,st2:S.sterne}}));await bild('ramm');
+await e(()=>{raus();weg();const a=R.AUTOMAT[12];setz(a.x+Math.sin(a.h)*3+1,a.z+Math.cos(a.h)*3);S.cam.yaw=a.h+Math.PI;S.cam.pitch=-.1;lauf(.4)});await bild('automat');
+// Kindermodus
+sag('Kinder',await e(()=>{S.jobWeg(true);K.aktiviere();raus();const T=[];for(const o of R.NEU){const q=V.W.orte[o.o];setz(q.x,q.z);T.push(J.angebot()?.t||'-')}for(const a of R.AUTOMAT.slice(0,4)){setz(a.x+1.2,a.z);T.push(J.angebot()?.t||'-')}lauf(.1);return{T,karte:[...S.freizeit,...S.kartenOrte].filter(f=>/^r(Zug|Galerie|Laster)$/.test(f.o)||/Geldautomat/.test(f.n)).filter(f=>K.passt(f)).length,atlas:0}}));
+await A.ende();

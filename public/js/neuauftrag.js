@@ -24,6 +24,7 @@ const y0=(x,z)=>hoehe(x,z,boden(x,z)+1.2);
 // Freie Stelle für Figuren und Ware, erst sinnvoll, wenn die Kachel steht
 const platz=(x,z,r=.7)=>{for(let i=0;i<120;i++){const a=i*2.4,d=Math.sqrt(i)*1.3,X=x+Math.sin(a)*d,Z=z+Math.cos(a)*d,y=boden(X,Z);if(aussen(X,Z)>39)continue;if(!nah(X,Z).some(c=>X>c.x0-r&&X<c.x1+r&&Z>c.z0-r&&Z<c.z1+r&&c.y1>y+.4&&c.y0<y+2))return{x:X,z:Z}}return{x,z}};
 // ---------- Schritte ----------
+// eigen: Schritt mit eigener Ablauflogik (raub.js): tick(dt,s,j,weiter,aus), ang(s,j,weiter), weg(s) räumt auf
 // hin: hinfahren und halten · tu: zu Fuß E halten · kampf: alle ausschalten · frei: Polizei abhängen · auto: Wagen holen · folge: beschatten · stop: Geldtransporter anhalten
 const hin=(p,t,d,x)=>({a:'hin',p,t,d,...x}),tu=(p,t,e,x)=>({a:'tu',p,t,e,h:2,...x}),kampf=(p,t,n,x)=>({a:'kampf',p,t,n,wer:'Bande',...x}),frei={a:'frei',t:'Häng die Polizei ab'};
 const laenge=(S,von)=>{let l=0,a=von;for(const s of S)if(s.p){l+=hyp(s.p.x-a.x,s.p.z-a.z);a=s.p}return l};
@@ -35,6 +36,7 @@ function starte(o,von){const S=o.S().map(s=>({...s})),l=laenge(S,von),lohn=o.gel
   const weiter=()=>{const s=S[j.i++];if(G.job!=j)return;G.ton?.tor();if(s.cr)G.verbrechen(s.cr[0],s.cr[1],s.cr[2],{laut:1});if(j.i>=S.length){const q=j.wg?cl(j.wg.hp/j.hp,.25,1):1;if(o.coup){pause[o.o]=G.t+600;G.me.stat.coups=(G.me.stat.coups||0)+1}fertig(o.n,j.lohn*(.4+.6*q)*(o.eng?1+.4*cl(j.zeit/90,0,1):1),o.ende||(j.wg?`Zustand ${Math.round(q*100)} %.`:'Erledigt.'));return}if(s.d)sag(s.d,S[j.i].t,2.2)};
   j.schritt=dt=>{const m=G.me,s=S[j.i];if(!s)return;if(m.tot){aus(o.n,'Auftrag gescheitert.');return}if(j.zeit&&(j.zeit-=dt)<=0){aus(o.n,'Die Zeit ist um.');return}
     if(j.wg&&(j.wg.hp<=0||!G.cars.has(j.wg.id)&&m.car!=j.wg)){aus(o.n,'Das Fahrzeug ist verloren.');return}o.jeder?.(j,dt);if(G.job!=j)return;const c=m.car,v=c?Math.abs(vF(c)):m.v||0;
+    if(s.a=='eigen'){s.tick(dt,s,j,weiter,t=>aus(o.n,t));return}
     if(s.a=='hin'){if(ohneWg(s)){ziel(j.wg,4);return}ziel(s.p,7);if(zu(s.p)<8&&v<2.6){if(s.ohne&&G.sterne){if(!(j.wT>G.t)){j.wT=G.t+6;sag('Nicht mit Polizei','Erst abhängen, dann zur Übergabe.',2.5)}return}weiter()}}
     else if(s.a=='tu'){if(!s.fest&&zu(s.p)<130){s.fest=1;s.p=platz(s.p.x,s.p.z)}ziel(s.p,2)}
     else if(s.a=='frei'){G.ziel=null;s.r=G.sterne?0:(s.r||0)+dt;if(s.r>1.5)weiter()}
@@ -45,8 +47,8 @@ function starte(o,von){const S=o.S().map(s=>({...s})),l=laenge(S,von),lohn=o.gel
     else if(s.a=='folge'){if(!s.c){ziel(s.p,20);if(zu(s.p)<150)s.c=unterwegs(s.p.x,s.p.z,k=>k.typ=='land',25,170,'limousine');return}if(s.c.hp<=0||!G.cars.has(s.c.id)){aus(o.n,'Die Zielperson ist weg.');return}const d=zu(s.c);ziel(s.c,3);s.z??=0;s.nahT??=0;s.weitT??=0;if(d>14&&d<110){s.z+=dt;s.weitT=0}else if(d<=14)s.nahT+=dt;else s.weitT+=dt;s.info=s=>`Bleib dran, nicht zu dicht: ${Math.min(100,s.z/s.dauer*100)|0} %`;if(s.nahT>8)aus(o.n,'Du bist aufgeflogen.');else if(s.weitT>25)aus(o.n,'Du hast den Wagen verloren.');else if(s.z>=s.dauer){s.c.auftrag=0;weiter()}}
     else if(s.a=='stop'){const g=s.c;if(!g){ziel(s.p,20);if((s.sT=(s.sT||0)-dt)<0){s.sT=1;if(m.z<-3100){s.c=unterwegs(m.x,m.z,k=>k.typ=='bahn'&&k.p[0][1]<-2900,180,520,'geld');if(s.c)s.c.gesperrt=1}}return}if(!G.cars.has(g.id)||zu(g)>1300){G.cars.delete(g.id);s.c=null;return}if(g.hp<=0){aus(o.n,'Das Geld ist verbrannt.');return}ziel(g,6);if(!s.warn&&g.hp<g.max*.97){s.warn=1;if(g.ai)g.ai.v=13;G.verbrechen(40,'Angriff auf Geldtransporter',2,{laut:1})}s.st=zu(g)<16&&Math.abs(vF(g))<.8?(s.st||0)+dt:0;
       if(g.hp<g.max*.5||s.st>5){g.drv=g.ai=null;g.th=g.st=0;g.hb=1;g.vx=g.vz=0;g.fest=1;g.hp=Math.max(g.hp,g.max*.5);for(let i=0;i<8;i++)rauch(g.x,g.y+1,g.z,.8,.4,1.6,.5);const q={x:g.x-Math.sin(g.h)*(g.L/2+1),z:g.z-Math.cos(g.h)*(g.L/2+1),y:g.y};for(let i=j.i+1;i<S.length;i++)if(S[i].heck){S[i].p=q;S[i].fest=1}weiter()}}};
-  j.angebot=()=>{const s=S[j.i],m=G.me;if(!s||s.a!='tu'||m.car||zu(s.p)>2.7)return null;return{t:s.e,rot:s.cr?1:0,halt:s.h,f:()=>{if(G.job!=j||S[j.i]!=s)return;s.f?.(s);weiter()}}};
-  j.ende=()=>{for(const s of S){if(s.P){const P=s.P;s.P=null;setTimeout(()=>{for(const p of P)G.peds.delete(p.id)},4000)}if(s.c){s.c.auftrag=0;s.c.gesperrt=0}}if(j.wg)j.wg.auftrag=0;if(o.coup){G.maske=null;G.zeigLook?.()}};
+  j.angebot=()=>{const s=S[j.i],m=G.me;if(s?.a=='eigen')return s.ang?.(s,j,weiter)||null;if(!s||s.a!='tu'||m.car||zu(s.p)>2.7)return null;return{t:s.e,rot:s.cr?1:0,halt:s.h,f:()=>{if(G.job!=j||S[j.i]!=s)return;s.f?.(s);weiter()}}};
+  j.ende=()=>{for(const s of S){s.weg?.(s);if(s.P){const P=s.P;s.P=null;setTimeout(()=>{for(const p of P)G.peds.delete(p.id)},4000)}if(s.c){s.c.auftrag=0;s.c.gesperrt=0}}if(j.wg)j.wg.auftrag=0;if(o.coup){G.maske=null;G.zeigLook?.()}};
   an(j,o.b);if(o.coup){G.maske={oben:'#3a4650',unten:'#3a4650',rumpf:3,kopf:10};G.zeigLook?.()}}
 // Wagen, der schon auf der Straße fährt
 function unterwegs(x,z,ok,r0,r1,kind){const L=[];for(const k of KA)if(ok(k)&&!k.privat)for(let i=3;i<k.p.length-3;i+=3){const d=hyp(k.p[i][0]-x,k.p[i][1]-z);if(d>r0&&d<r1)L.push([k,i])}if(!L.length)return null;const[k,i]=pick(L),q=spurP(k,i,1,0);for(const c of[...G.cars.values()])if(c.own&&c!=G.me.car&&hyp(c.x-q.x,c.z-q.z)<12)G.cars.delete(c.id);const c=neuesAuto({kind,x:q.x,z:q.z,h:Math.atan2(q.dx,q.dz),drv:{t:'npc',seed:77},extra:{auftrag:1}});c.y=hoehe(q.x,q.z,(k.h?.[i]||0)+1);c.ai={...einfaedeln(c),v:9,blk:0};return c}
@@ -113,4 +115,4 @@ EXTRA.push(E=>{const B=[new MB(),new MB()],pf=(p,f)=>B[p.z<0?0:1].cyl(p.x+1.1,1.
 ANGEBOTE.push(()=>{const m=G.me,c=m.car;if(G.job||m.x>-6700&&m.z>-2790&&m.z<1290||(c?hyp(c.vx,c.vz):m.v)>4)return null;
   for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)&&passt({q:o})){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}
   if(!c){const s=st(),F=s.foto||(s.foto=[]);for(const o of ORTE_SEHEN)if(!F.includes(o.k)&&zu(o)<o.r+15)return{t:'Foto machen: '+o.n,f:()=>{F.push(o.k);G.ton?.klick();G.geld(200);if(F.length==ORTE_SEHEN.length){G.geld(5000);G.ton?.jubel();sag('Fotosafari vollständig','Der Reiseverlag zahlt 5.000 $ Bonus.',5)}else sag('Foto für den Reiseführer',`${o.n}: +200 $. Noch ${ORTE_SEHEN.length-F.length} Motive im neuen Land.`,3.5)}}}return null});
-export {LISTE as NEU_AUFTRAEGE,LADEN as NEU_LADEN};
+export {starte,pause,LISTE as NEU_AUFTRAEGE,LADEN as NEU_LADEN,hin,frei,strasse,unterwegs};

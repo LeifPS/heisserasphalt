@@ -1,0 +1,8 @@
+// Entwürfe der Menschen als Bilder: /tmp/m_<Satz>.png (Reihe) und /tmp/m_<Satz>k.png (nah)
+import {auf} from '../spiel.mjs';const A=await auf(8199,{w:1500,h:560}),p=await A.neu('Leif',false),e=(f,a)=>p.evaluate(f,a);
+await e(async()=>{window.ME=await import('/js/menschen.js');window.D=await import('/js/draw.js');window.G=(await import('/js/state.js')).G;window.V=await import('/js/world.js');HA.me.schutz=1e9;const h=((HA.uhr/1500*24)+15.5)%24;HA.uhrV=(HA.uhrV||0)+((11.5-h+24)%24)/24*1500;HA.schritt(.01);
+  const o=V.W.orte.brunnen2;window.O={x:o.x-15,z:o.z-7};HA.me.x=O.x+30;HA.me.z=O.z+8;lauf(1);G.cars.clear();G.peds.clear();document.getElementById('hud').style.visibility='hidden';
+  const L=[{kopf:0,rumpf:0,haut:'#e0ac82',oben:'#c8503a',unten:'#2c3a55',v:1.6,gang:1.1},{kopf:2,rumpf:6,haut:'#f0c8a4',oben:'#3f9a8a',unten:'#22242a'},{kopf:1,rumpf:1,haut:'#c68a5c',oben:'#3a5a8a',unten:'#22242a',v:6,gang:2.2},{kopf:8,rumpf:3,haut:'#8f5a38',oben:'#e8b84a',unten:'#5a6a8a'},{kopf:4,rumpf:2,haut:'#f0c8a4',oben:'#2a2d35',unten:'#2a2d35'},{kopf:7,rumpf:0,haut:'#5f3a26',oben:'#f0ece2',unten:'#8a7a5a',v:1.6,gang:4},{kopf:9,rumpf:4,haut:'#e0ac82',oben:'#4a6a9a',unten:'#1c2436'}];
+  const sc=HA.E.setCam.bind(HA.E);HA.E.setCam=(a,b,f,n)=>{sc(KAM[0],KAM[1],KAM[2],n);L.forEach((k,i)=>D.drawPed({x:O.x-3.15+i*1.05,y:.15,z:O.z,h:[.25,-.1,.75,0,-.2,-.8,-.25][i],k,v:k.v||0,gang:k.gang||0}))}});
+for(const s of['A','B','C']){await e(s=>{D.figurSatz(ME.ENTWURF[s]());window.KAM=[[O.x,1.45,O.z+5.6],[O.x,.92,O.z],.42];zeig();zeig()},s);await p.screenshot({path:`/tmp/m_${s}.png`,timeout:90000});await e(()=>{KAM=[[O.x-.55,1.6,O.z+2.9],[O.x-.55,1.4,O.z],.42];zeig();zeig()});await p.screenshot({path:`/tmp/m_${s}k.png`,timeout:90000})}
+await A.ende();

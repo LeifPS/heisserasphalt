@@ -15,7 +15,7 @@ function garten(k,tx,w){k.zaun(tx+1,8.4,w/2+1.4,8.4);k.zaun(-w/2-1.4,8.4,tx-1,8.
 
 const HAUS=[
   // Walmdach-Haus mit Gaube
-  k=>{const{b,r}=k,c=pick(r,PUTZ),da=pick(r,DACH),w=10.5,d=7.6,h=6,Z=d/2;b.box(0,G0+.15,0,w+.3,.3,d+.3,'#8b857a');k.fas(0,0,w,d,G0,h,c,{keinRand:1,offen:1,uw:2.8});b.box(0,3.15,0,w+.14,.18,d+.14,HELL);walm(b,0,0,w,d,h+.2,2.7,da);
+  k=>{const{b,r}=k,c=pick(r,WAND),da=pick(r,DACH),w=10.5,d=7.6,h=6,Z=d/2;b.box(0,G0+.15,0,w+.3,.3,d+.3,'#8b857a');k.fas(0,0,w,d,G0,h,c,{keinRand:1,offen:1,uw:2.8});b.box(0,3.15,0,w+.14,.18,d+.14,HELL);walm(b,0,0,w,d,h+.2,2.7,da);
     b.box(-1.8,h+1.05,Z-.9,1.9,1.5,1.8,c).box(-1.8,h+1.1,Z+.03,1.3,1,.05,GL,M.METALL).box(-1.8,h+1.88,Z-.9,2.3,.14,2.2,da);kamin(b,2.2,h+2.5,-1);tuer(k,2.4,Z,da);garten(k,2.4,w)},
   // Fachwerk
   k=>{const{b,r}=k,c=pick(r,['#f0e8d6','#efe0c0','#e8e2d6']),da=pick(r,['#8a3f30','#a3563a','#6a4034']),H=pick(r,['#4a3222','#5a3a26','#3c2c24']),w=10,d=7.4,h=6,Z=d/2,g=3.6;b.box(0,G0+.2,0,w+.3,.4,d+.3,'#7d776c');k.fas(0,0,w,d,G0,h,c,{keinRand:1,offen:1,uw:2.5,vh:2.95});k.sattel(0,0,w,d,h,g,da,.6,c);
@@ -29,7 +29,7 @@ const HAUS=[
     b.box(-3.6,1.85,Z+.06,3.2,2.9,.1,a).box(-3.6,1.85,Z+.13,2.8,2.4,.05,GL,M.METALL).box(-3.6,1.85,Z+.17,.08,2.4,.05,HELL);b.box(5.4,1.35,2.56,3,2.2,.08,'#e9e6df');for(let i=0;i<4;i++)b.box(5.4,.5+i*.55,2.62,3,.04,.04,'#b5b0a6');b.poly([[3.9,G0+.02,2.6],[6.9,G0+.02,2.6],[6.9,G0+.02,9.2],[3.9,G0+.02,9.2]],'#a7a59f',M.ASPHALT);
     b.box(-3,4.75,-1.6,.9,1.7,.7,'#8a5a48').box(-3,5.65,-1.6,1.06,.12,.86,'#5a4a42');for(let i=0;i<3;i++)b.box(-.6+i*1.5,4.2,-1.2,1.3,.06,2,'#1c2a48',M.METALL,{rx:.3});tuer(k,1.2,Z,a,0);k.zaun(-5.8,8.4,.2,8.4,'#5b5f64',.8);k.hecke(-5.9,2,.7,11);k.prop('briefkasten',2.4,8.9,0);k.baum(-3.8,6.4,r()*3|0)},
   // Doppelhaus: zwei Farben, zwei Türen
-  k=>{const{b,r}=k,c1=pick(r,PUTZ),c2=pick(r,['#b86f52','#e9e4dc','#8fa3a8','#d9b46a']),da=pick(r,DACH),d=7.6,h=6,Z=d/2;b.box(0,G0+.15,0,13.3,.3,d+.3,'#8b857a');for(const s of[1,-1]){const c=s>0?c1:c2;k.fas(s*3.25,0,6.5,d,G0,h,c,{keinRand:1,offen:1,uw:2.2});
+  k=>{const{b,r}=k,c1=pick(r,WAND),c2=pick(r,['#b86f52','#e9e4dc','#8fa3a8','#d9b46a']),da=pick(r,DACH),d=7.6,h=6,Z=d/2;b.box(0,G0+.15,0,13.3,.3,d+.3,'#8b857a');for(const s of[1,-1]){const c=s>0?c1:c2;k.fas(s*3.25,0,6.5,d,G0,h,c,{keinRand:1,offen:1,uw:2.2});
       b.box(s*4.6,3.2,Z+.55,2.6,5.8,1.1,c).box(s*4.6,1.7,Z+1.12,2,1.6,.05,GL,M.METALL).box(s*4.6,4.7,Z+1.12,2,1.5,.05,GL,M.METALL).box(s*4.6,3.2,Z+1.14,2.7,.2,.12,HELL);b.box(s*4.6,6.02,Z+.75,3,.2,1.7,da);
       tuer(k,s*1.5,Z,da,0);b.box(s*1.5,2.85,Z+.5,1.9,.12,1,da);kamin(b,s*4,h+2.5,-1);k.zaun(s*2.4,8.4,s*6.8,8.4);k.kol(s*4.6-1.3,Z,s*4.6+1.3,Z+1.1,0,6)}
     k.sattel(0,0,13,d,h,2.9,da,.5,c1);b.box(0,2.95,Z+.05,.2,5.4,.12,HELL);k.hecke(0,6.6,.5,3.4,.9);k.prop('briefkasten',2.8,8.9,0)}
