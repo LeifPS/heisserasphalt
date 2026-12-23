@@ -1,4 +1,5 @@
 // Umland westlich der Stadt: Küste, Orte, Straßennetz. Nur Daten und Rechnung, gezeichnet wird in umland.js
+import {ORTE_NEU,SEEN_NEU,kuesteNeu,strassenNeu,RASTER_NEU,NZ,SZ as SUEDZ} from './neugeo.js';
 export const P=72,RW=14,HB=29,CITY=288,RA=295;
 // ---------- Küste ----------
 export const LW={x0:-3560,x1:-250,zn:-3140,zs:2260};                     // grober Rahmen
@@ -14,8 +15,9 @@ function westland(x,z){let d=1e12,c=false;for(let i=0,j=WK.length-1;i<WK.length;
   const h=Math.min(1,Math.max(0,(Math.max(Math.abs(x+4064)-90,Math.abs(z-255)-240))/120)),r=(c?-1:1)*Math.sqrt(d)+h*(20*Math.sin(x*.0113+z*.0171)+11*Math.sin(x*.031-z*.027)+5*Math.sin(x*.07+z*.061));return aufKai(x,z)?Math.min(r,40):r}
 // Meter außerhalb des Umlands (negativ = innen)
 const inselRand=w=>INSEL.r*(1+.13*Math.sin(w*2+.7)+.08*Math.sin(w*3+2)+.03*Math.sin(w*7));
-export const kueste=(x,z)=>{const a=Math.max(west(z)-x,x-ost(z),nord(x)-z,z-sued(x));if(x<-3690)return Math.min(a,westland(x,z));if(z<1300)return a;const dx=x-INSEL.x,dz=z-INSEL.z;return Math.min(a,Math.hypot(dx,dz)-inselRand(Math.atan2(dx,dz)))};
-export const SEEN=[{x:-800,z:600,r:105,n:'Seebacher See'},{x:-2060,z:430,r:120,n:'Moorsee'},{x:-1390,z:-560,r:62,n:'Waldsee'},{x:-1480,z:-2190,r:135,n:'Großer Nordsee'},{x:-640,z:-2330,r:80,n:'Krähensee'},{x:-4270,z:-1330,r:72,n:'Kellersee',west:1},{x:-5110,z:-500,r:46,n:'Oase',west:1}];
+const kuesteAlt=(x,z)=>{const a=Math.max(west(z)-x,x-ost(z),nord(x)-z,z-sued(x));if(x<-3690)return Math.min(a,westland(x,z));if(z<1300)return a;const dx=x-INSEL.x,dz=z-INSEL.z;return Math.min(a,Math.hypot(dx,dz)-inselRand(Math.atan2(dx,dz)))};
+export const kueste=(x,z)=>z<-3400||z>2500?kuesteNeu(x,z):z<-2420||z>1000?Math.min(kuesteAlt(x,z),kuesteNeu(x,z)):kuesteAlt(x,z);
+export const SEEN=[{x:-800,z:600,r:105,n:'Seebacher See'},{x:-2060,z:430,r:120,n:'Moorsee'},{x:-1390,z:-560,r:62,n:'Waldsee'},{x:-1480,z:-2190,r:135,n:'Großer Nordsee'},{x:-640,z:-2330,r:80,n:'Krähensee'},{x:-4270,z:-1330,r:72,n:'Kellersee',west:1},{x:-5110,z:-500,r:46,n:'Oase',west:1},...SEEN_NEU.map(s=>({...s,neu:1}))];
 export const seeTiefe=(x,z)=>{let t=0;for(const s of SEEN){const w=Math.atan2(x-s.x,z-s.z),r=seeRand(s,w)-Math.hypot(x-s.x,z-s.z);if(r>t)t=r}return t};
 export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.04*Math.sin(w*7));
 // ---------- Orte: eigene Raster, '.' = kein Block ----------
@@ -39,7 +41,7 @@ export const VORORTE=[
   {n:'Dürrbach',x:-5560,z:-235,art:'wueste',west:1,plan:['mwl','lTw']},
   {n:'Silberstein',x:-6000,z:-180,art:'geist',west:1,plan:['vx','.v']},
   {n:'Rebental',x:-4480,z:-1000,art:'wein',west:1,plan:['uR','Mt','qu']},
-  {n:'Klippenau',x:-4700,z:-1960,art:'hafen',west:1,plan:['fUi','.Rf']}].map((v,id)=>({...v,id,ni:v.plan[0].length,nj:v.plan.length}));
+  {n:'Klippenau',x:-4700,z:-1960,art:'hafen',west:1,plan:['fUi','.Rf']},...ORTE_NEU.map(v=>({...v,neu:1}))].map((v,id)=>({...v,id,ni:v.plan[0].length,nj:v.plan.length}));
 export const vkx=(v,i)=>v.x+(i-v.ni/2)*P,vkz=(v,j)=>v.z+(j-v.nj/2)*P;                    // Kreuzung
 export const vmx=(v,i)=>vkx(v,i)+P/2,vmz=(v,j)=>vkz(v,j)+P/2;                              // Blockmitte
 export const zelle=(v,i,j)=>i>=0&&j>=0&&i<v.ni&&j<v.nj&&v.plan[j][i]!='.';
@@ -177,6 +179,9 @@ berg([[VP,46],[-5970,-1680,46],[-5880,-1770,42],[-5740,-1810,34],[-5580,-1826,24
 // Rennstrecke
 weg('renn',[R0,[-1935,-818],[-1846,-900],[-1868,-1010],[-1960,-1030],[-2010,-960],[-2090,-940],[-2130,-1030],[-2080,-1120],[-2180,-1160],[-2290,-1130],R1,[-2240,-960],[-2210,-890],[-2300,-850],[-2270,-780],[-2170,-776]],{rund:1,privat:1});
 for(const k of KA){const x=k.p[0][0],y=k.p[k.p.length-1][0];if(x<-3690||y<-3690)k.west=1}
+// ---------- Nordland und Südland ----------
+export const K_ALT=KA.length;strassenNeu({kn,weg,bau,fertig,dreieck,anschluss,berg,at,rahmen,hoehen,O:VORORTE,NO,AL,IN,KN,KA,RAMPEN,OT});for(let i=K_ALT;i<KA.length;i++)KA[i].neu=1;
+for(const k of KA){k.x0=k.z0=1e9;k.x1=k.z1=-1e9;for(const p of k.p){k.x0=Math.min(k.x0,p[0]);k.x1=Math.max(k.x1,p[0]);k.z0=Math.min(k.z0,p[1]);k.z1=Math.max(k.z1,p[1])}}
 export const andere=(k,a)=>KA[k].a==a?KA[k].b:KA[k].a;
 // Übergang Autobahn – Landstraße
 export const ENDEN=KN.filter(q=>q.e.filter(e=>KA[e].typ=='bahn').length==1&&q.e.some(e=>KA[e].typ=='land'));
@@ -186,11 +191,14 @@ export const ZST=KA.length*2;const RV=[],RH=[];for(const k of KA)for(const r of[
 export const zst=(k,r)=>k*2+(r>0?0:1),zEnde=s=>s&1?KA[s>>1].a:KA[s>>1].b;
 // mögliche Fortsetzungen am Ende eines Zustands
 export const WEITER=[];for(let s=0;s<ZST;s++){const e=zEnde(s),L=[];for(const q of KN[e].e){if(q==s>>1)continue;const k=KA[q],r=k.a==e?1:-1;if(k.ein&&r<0)continue;const t=zst(q,r),g=RH[s][0]*RV[t][0]+RH[s][1]*RV[t][1];if(g<(KN[e].glatt?.2:-.975))continue;L.push(t)}if(!L.length&&!KA[s>>1].ein)L.push(s^1);WEITER.push(L)}
-const INF=1e9,D=new Float64Array(ZST*KN.length).fill(INF),NX=new Int16Array(ZST*KN.length).fill(-1),NK=KN.length,kost=s=>KA[s>>1].l/KA[s>>1].v*10;
-{const VOR=Array.from({length:ZST},()=>[]);for(let s=0;s<ZST;s++)for(const t of WEITER[s])VOR[t].push(s);for(let z=0;z<NK;z++){const Q=[];for(let s=0;s<ZST;s++)if(zEnde(s)==z){D[s*NK+z]=0;Q.push([0,s])}while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[c,s]=Q[m];Q[m]=Q[Q.length-1];Q.pop();if(c>D[s*NK+z])continue;const w=c+kost(s);for(const v of VOR[s])if(w<D[v*NK+z]-1e-6){D[v*NK+z]=w;NX[v*NK+z]=s;Q.push([w,v])}}}}
+// Kosten zu einem Zielknoten werden beim ersten Bedarf für das ganze Netz gerechnet und gemerkt
+const INF=1e9,kost=s=>KA[s>>1].l/KA[s>>1].v*10,VOR=Array.from({length:ZST},()=>[]),ENDET=KN.map(()=>[]);for(let s=0;s<ZST;s++){for(const t of WEITER[s])VOR[t].push(s);ENDET[zEnde(s)].push(s)}
+const LAGER=new Map();function feld(z){let f=LAGER.get(z);if(f){if(LAGER.size>300){LAGER.delete(z);LAGER.set(z,f)}return f}const D=new Float32Array(ZST).fill(INF),NX=new Int16Array(ZST).fill(-1),H=[],W=[];const rein=(w,s)=>{let i=H.length;H.push(s);W.push(w);while(i){const p=i-1>>1;if(W[p]<=w)break;H[i]=H[p];W[i]=W[p];i=p}H[i]=s;W[i]=w};
+  for(const s of ENDET[z]){D[s]=0;rein(0,s)}while(H.length){const s=H[0],c=W[0],l=H.pop(),lw=W.pop(),n=H.length;if(n){let i=0;for(;;){let q=2*i+1;if(q>=n)break;if(q+1<n&&W[q+1]<W[q])q++;if(W[q]>=lw)break;H[i]=H[q];W[i]=W[q];i=q}H[i]=l;W[i]=lw}if(c>D[s]+1e-3)continue;const w=c+kost(s);for(const v of VOR[s])if(w<D[v]-1e-3){D[v]=w;NX[v]=s;rein(w,v)}}
+  f={D,NX};LAGER.set(z,f);if(LAGER.size>600)LAGER.delete(LAGER.keys().next().value);return f}
 // Kosten vom Ende des Zustands s bis zum Knoten z; nächster Zustand dorthin
-export const kosten=(s,z)=>D[s*NK+z],naechster=(s,z)=>NX[s*NK+z];
-export const vonKnoten=(n,z)=>{if(n==z)return 0;let b=INF;for(const q of KN[n].e){const k=KA[q],r=k.a==n?1:-1;if(k.ein&&r<0)continue;const c=kost(zst(q,r))+D[zst(q,r)*NK+z];if(c<b)b=c}return b};
+export const kosten=(s,z)=>feld(z).D[s],naechster=(s,z)=>feld(z).NX[s];
+export const vonKnoten=(n,z)=>{if(n==z)return 0;let b=INF;for(const q of KN[n].e){const k=KA[q],r=k.a==n?1:-1;if(k.ein&&r<0)continue;const c=kost(zst(q,r))+feld(z).D[zst(q,r)];if(c<b)b=c}return b};
 // Straßenfläche schnell finden: Stützpunkte in Zellen
 const Z=24,zell=new Map(),zk=(x,z)=>Math.floor(x/Z)*1000+Math.floor(z/Z);
 for(const k of KA)k.p.forEach((p,i)=>{const q=zk(p[0],p[1]);(zell.get(q)||zell.set(q,[]).get(q)).push([p[0],p[1],k.id,i])});
@@ -260,10 +268,11 @@ export const LOCHR=raster(-5370,10,-5110,270,10,(x,z)=>{const d=Math.hypot(x-KRA
 // Die Raster überschneiden sich nicht
 const kuppen=L=>(x,z)=>{let h=0;for(const[a,b,H,r]of L)h+=H*Math.exp(-(((x-a)**2+(z-b)**2)/(r*r))*1.4);return h+Math.min(1,h/6)*(Math.sin(x*.031+z*.017)+Math.sin(z*.043-x*.022))*1.1};
 export const HUEGEL=[raster(-4960,-1540,-4580,-1120,10,kuppen([[-4830,-1400,27,95],[-4690,-1260,21,80],[-4870,-1230,17,75],[-4680,-1440,15,70]]),{rand:70}),raster(-4380,-1240,-4030,-980,10,kuppen([[-4210,-1110,23,90],[-4300,-1160,12,60],[-4130,-1050,15,70]]),{rand:60}),raster(-4290,820,-4020,1140,10,kuppen([[-4170,980,26,90],[-4100,900,15,60],[-4230,1070,12,55]]),{rand:60})];
-export const RASTER=[BG,CANYON,TAFEL,LOCHR,...HUEGEL];
+export const RASTER=[BG,CANYON,TAFEL,LOCHR,...HUEGEL];const NALT=RASTER.length-1;
+export const RNEU=RASTER_NEU.map(q=>raster(q.x0,q.z0,q.x1,q.z1,q.m,q.f,q.o));RASTER.push(...RNEU);
 const inR=(g,x,z)=>x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1;
 export function rasterH(g,x,z){const u=(x-g.x0)/g.m,v=(z-g.z0)/g.m;if(u<0||v<0||u>=g.nx||v>=g.nz)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=g.nx+1,H=g.h,h0=H[j*n+i],h1=H[j*n+i+1],h2=H[(j+1)*n+i+1],h3=H[(j+1)*n+i];return a>b?h0+(h1-h0)*a+(h2-h1)*b:h0+(h2-h3)*a+(h3-h0)*b}
-export const bergH=(x,z)=>{if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<RASTER.length;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
+export const bergH=(x,z)=>{if(z<NZ-460||z>SUEDZ+400){for(const g of RNEU)if(inR(g,x,z))return rasterH(g,x,z);return 0}if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<=NALT;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
 export const inBerg=(x,z)=>RASTER.some(g=>inR(g,x,z));
 // ---------- Für die Verfolgung: Lage auf dem Netz, durchgehende Autobahnen, Lücken in der Mittelleitplanke ----------
 // alle Kanten im Umkreis mit ihrem nächsten Stützpunkt: Map Kante -> [Abstand², Index]

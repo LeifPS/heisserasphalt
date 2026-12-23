@@ -9,7 +9,7 @@ export const SCHILDER=[],SCHRIFT=[];
 // Vorrat an Kennzeichen: jedes Auto bekommt eins davon, sichtbar vorn und hinten
 export const KZL=Array.from({length:96},(_,i)=>{const h=Math.imul(i+11,2654435761)>>>0,B='ABCDEFGHJKLMNPRSTUVWXYZ',O=['K','GL','LEV','BM','MR','AB','FB','SU'];return`${O[i%8]} ${B[(h>>>4)%23]}${B[(h>>>10)%23]} ${10+(h>>>15)%980}`});
 export function makeAtlas(){
-  const S=2048,HO=7168,cv=document.createElement('canvas');cv.width=S;cv.height=HO;const g=cv.getContext('2d');let x=4,y=4,row=0;
+  const S=2048,HO=8192,cv=document.createElement('canvas');cv.width=S;cv.height=HO;const g=cv.getContext('2d');let x=4,y=4,row=0;
   const put=(name,w,h,fn)=>{if(x+w+8>S){x=4;y+=row+8;row=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();fn(w,h);g.restore();if(y+h>HO)console.warn('Atlas voll',name);UV[name]=[(x+1)/S,(y+1)/HO,(x+w-1)/S,(y+h-1)/HO,w/h];x+=w+8;row=Math.max(row,h)};
   const txt=(t,w,h,c,k=.72,f='900',ff='"Arial Narrow",Arial,sans-serif')=>{g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';let s=h*k;g.font=`${f} ${s}px ${ff}`;const m=g.measureText(t).width;if(m>w*.92){s*=w*.92/m;g.font=`${f} ${s}px ${ff}`}g.fillText(t,w/2,h/2+s*.05)};
   const sign=(n,t,bg,fg,w=512,h=112,o={})=>put(n,w,h,(W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);if(o.rand){g.strokeStyle=o.rand;g.lineWidth=8;g.strokeRect(8,8,W-16,H-16)}txt(t,W,H,fg,o.k||.66,o.f||'900',o.ff)});
@@ -18,7 +18,7 @@ export function makeAtlas(){
   sign('taxischild','TAXI','#ffd21a','#111',256,96);
   sign('waffen','WAFFEN KRAUSE','#2a1512','#ffb52e',1024,128,{rand:'#ffb52e'});sign('revier','POLIZEI','#0f3b8f','#fff',768,128);sign('klinik','STADTKLINIK','#fff','#c8141e',768,128);sign('tanke','TANKO','#d8232a','#fff',512,128);
   [['kiosk','KIOSK','#f2c230','#7a1010'],['doener','DÖNER HAUS','#c2261d','#fff'],['cafe','CAFÉ LUISE','#3b2417','#f3dfb8'],['baecker','BÄCKEREI','#8a4b1e','#ffe9c4'],['mode','MODEHAUS','#111','#fff'],['pizza','PIZZA NAPOLI','#176b3a','#fff'],['buch','BUCHLADEN','#25405f','#f2ead8'],['bank','STADTBANK','#0a4a4a','#fff'],['kino','LICHTSPIELE','#6a1030','#ffd9a0'],['hotel','HOTEL PARK','#1c2340','#ffd27a'],['markt','FRISCHMARKT','#1f7a34','#fff'],['fitness','FITNESS 24','#e8571c','#111'],['friseur','FRISEUR','#e9e2d2','#a01f45'],['spiel','SPIELHALLE','#2a0f4a','#57f0d0'],['auto','AUTOHAUS','#0d4d8c','#fff'],['diner','DINER','#b81f2d','#fff'],['lager','LAGER 7','#d5d2c8','#333'],['spedition','SPEDITION','#224a6b','#fff'],['werft','HAFEN','#334','#fff'],['schule','GESAMTSCHULE','#2a5a8a','#fff'],['passage','STADTPASSAGE','#e8571c','#fff'],['club','CLUB NEBEL','#170f22','#ff5ad0'],['bar','ZUM ANKER','#1d1626','#ffc847'],['lack','LACK UND LECK','#222428','#ffd21a'],['stadion','WESTSTADION','#c8342c','#fff'],['feuer2','FEUERWACHE 3','#7a1a12','#fff'],['flughafen','FLUGHAFEN','#1d3a5a','#fff'],['eisb','EIS','#fff','#e0457b'],['fisch','FISCHBUDE','#1d5a7a','#fff'],['zucker','ZUCKERWATTE','#c83a7a','#fff']].forEach(a=>sign(a[0],a[1],a[2],a[3]));
-  SCHILDER.forEach(a=>sign(a[0],a[1],a[2],a[3],a[4]||512,a[5]||112));SCHRIFT.forEach(a=>bare(a[0],a[1],a[2]));
+  SCHILDER.sort((a,b)=>(b[5]||112)-(a[5]||112)||(b[4]||512)-(a[4]||512)).forEach(a=>sign(a[0],a[1],a[2],a[3],a[4]||512,a[5]||112));SCHRIFT.forEach(a=>bare(a[0],a[1],a[2]));
   // Werbetafeln
   const ad=(n,a,b,t,u,fg,deco)=>put(n,512,256,(w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,0,w,h);deco(w,h);g.fillStyle=fg;g.textAlign='left';g.textBaseline='alphabetic';g.font='900 62px "Arial Narrow",Arial,sans-serif';g.fillText(t,26,h-70);g.font='600 27px Arial,sans-serif';g.fillText(u,28,h-30)});
   const circ=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -26,14 +26,14 @@ export function makeAtlas(){
   ad('ad2','#0c2a4a','#1a7a8a','Fahr nach Süden','Reisebüro Möwe','#fff',(w,h)=>{circ(380,120,60,'#ffce5a');g.fillStyle='#0a4560';g.fillRect(0,150,w,40);g.fillStyle='#fff';g.beginPath();g.moveTo(300,150);g.lineTo(330,80);g.lineTo(340,150);g.fill()});
   ad('ad3','#f3e7c9','#e8c98a','Reifen Rudi','Grip bis es quietscht','#23201c',(w,h)=>{circ(400,105,85,'#23201c');circ(400,105,50,'#c9c5ba');circ(400,105,14,'#23201c')});
   ad('ad4','#1b1430','#5a1a6a','Radio Asphalt','99,5 – die ganze Nacht','#57f0d0',(w,h)=>{for(let i=0;i<18;i++){g.fillStyle='#ff4f9a';const H=20+70*Math.abs(Math.sin(i*1.3));g.fillRect(270+i*12,140-H,7,H)}});
-  KZL.forEach((t,i)=>put('kz'+i,150,36,(w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w,h);g.fillStyle='#1548a8';g.fillRect(0,0,16,h);g.fillStyle='#111';g.font='800 27px "Arial Narrow",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2+8,h/2+1,w-22)}));
+  KZL.forEach((t,i)=>put('kz'+i,112,28,(w,h)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,w,h);g.fillStyle='#1548a8';g.fillRect(0,0,12,h);g.fillStyle='#111';g.font='800 21px "Arial Narrow",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2+6,h/2+1,w-16)}));
   put('kreuz',128,128,(w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#d8141e';g.fillRect(48,16,32,96);g.fillRect(16,48,96,32)});
   put('stern',128,128,(w,h)=>{g.fillStyle='#ffd24a';g.beginPath();for(let i=0;i<10;i++){const r=i&1?26:58,a=i*Math.PI/5-Math.PI/2;g.lineTo(64+r*Math.cos(a),64+r*Math.sin(a))}g.fill()});
   put('gitter',256,128,(w,h)=>{g.strokeStyle='#8a8f94';g.lineWidth=5;for(let i=-8;i<24;i++){g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16+128,128);g.moveTo(i*16+128,0);g.lineTo(i*16,128);g.stroke()}});
   put('pfeilU',96,192,(w,h)=>{g.fillStyle='#e8e6dc';g.fillRect(42,60,12,120);g.beginPath();g.moveTo(48,8);g.lineTo(80,66);g.lineTo(16,66);g.fill()});
   ['ASPHALT','KS 99','NEBEL','WEST'].forEach((t,i)=>put('tag'+i,384,144,(w,h)=>{g.translate(w/2,h/2);g.rotate(-.07);g.font='italic 900 92px Impact,"Arial Black",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const m=g.measureText(t).width,q=Math.min(1,350/m);g.scale(q,1);g.lineWidth=22;g.strokeStyle='#15121c';g.strokeText(t,0,4);g.lineWidth=11;g.strokeStyle='#fff';g.strokeText(t,0,4);const f=g.createLinearGradient(0,-45,0,45);f.addColorStop(0,['#ff5ad0','#57f0d0','#ffd21a','#8be05a'][i]);f.addColorStop(1,['#6a3aff','#1a6ad0','#ff5a2a','#1a9a8a'][i]);g.fillStyle=f;g.fillText(t,0,4)}));
   ['Hauptstr.','Hafenweg','Lindenallee','Parkring','Bahnhofstr.','Marktgasse'].forEach((t,i)=>put('str'+i,256,56,(w,h)=>{g.fillStyle='#0d3f8a';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8);txt(t,w,h,'#fff',.6,'700')}));
-  return cv}
+  UV._voll=(y+row)/HO;return cv}
 // Schild-Fläche, schaut nach +Z
 export function decal(b,name,x,y,z,w,o={}){const u=UV[name],h=o.h||w/u[4],ry=o.ry||0;b.at(x,y,z,ry,()=>b.poly([[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]],'#ffffff',o.licht?M.SCHILDLEUCHT:M.SCHILD,[[u[0],u[3]],[u[2],u[3]],[u[2],u[1]],[u[0],u[1]]]),o.rx||0);return b}
 

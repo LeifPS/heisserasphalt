@@ -28,6 +28,7 @@ import {tafelnZeichne} from './tafeln.js';
 import {ampelZeichne,blinkZeichne,blinkTaste,blinkSchritt} from './signale.js';
 import {benzinSchritt} from './benzin.js';
 import {schichtZeichne} from './schicht.js';
+import {neuSchritt} from './neuland.js';
 import {naviSchritt,naviZeichne,naviStimme} from './navi.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';
 import {freizeitSchritt,freizeitZeichne} from './freizeit.js';
@@ -118,7 +119,7 @@ export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);
   const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0){if(!c.ai.warte)kiFahrer(c,dt)}else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
   polizeiSchritt(dt);for(let i=0;i<n;i++){spielerSchritt(h);autosSchritt(h);projSchritt(h)}
   for(const p of G.peds.values()){pedSchritt(p,dt);if(!p.own||p.tot||p.liegt>G.t)continue;for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>5||Math.abs(c.z-p.z)>5||c.kind=='heli'||Math.abs((c.y||0)-(p.y||0))>1.6)continue;const v=hyp(c.vx,c.vz);if(v<4.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx*S+dz*K)<c.L/2+.4&&Math.abs(dx*K-dz*S)<c.W/2+.32){if(G.t-(p.ueT||0)<.6)continue;p.ueT=G.t;G.ton?.schlag(p.x,p.z);G.pedSchaden(p,v*v*.42,c==G.me.car?'ich':null,c.vx*.75+rnd(-1,1),c.vz*.75+rnd(-1,1));if(c==G.me.car){c.vx*=.96;c.vz*=.96}}}}
-  blinkSchritt(dt);naviSchritt(dt);benzinSchritt(dt);bootSchritt(dt);haftSchritt(dt);bahnSchritt(dt);busSchritt(dt);freizeitSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();wirkSchritt(dt);seltenSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
+  neuSchritt(G.me.x,G.me.z);blinkSchritt(dt);naviSchritt(dt);benzinSchritt(dt);bootSchritt(dt);haftSchritt(dt);bahnSchritt(dt);busSchritt(dt);freizeitSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();wirkSchritt(dt);seltenSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
 let owT=0,sp=0,fm=16,fz=0,orb=0;
