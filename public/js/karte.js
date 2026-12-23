@@ -10,6 +10,8 @@ import {JOBS} from './jobs.js';
 import {GESCH} from './inhalt.js';
 import {LINIEN} from './bus.js';
 import {vF} from './physik.js';
+import {naviWeg,naviRest} from './navi.js';
+import {strassenName,STRASSEN} from './strassen.js';
 import {CARS} from './models.js';
 import {GRUPPEN,symbol,symbolBild,nadel} from './symbole.js';
 const $=i=>document.getElementById(i),MEER='#235d73',ruhig=matchMedia('(prefers-reduced-motion:reduce)');
@@ -55,21 +57,11 @@ export function orte(neu){if(!neu&&G.t-listeT<1&&G.t>=listeT)return liste;listeT
   for(const f of[...(Array.isArray(G.freizeit)?G.freizeit:[]),...(Array.isArray(G.kartenOrte)?G.kartenOrte:[])])da(f.art||'ort',typeof f.o=='string'?O[f.o]:f.o||f,f.n,f.d);for(const q of W.orteWest||[])da('ort',q,q.n);
   return liste=L}
 // Kurzer Name der Gegend: Ort, Straße oder Stadtteil
-export function ortName(x,z){if(draussen(x,z)){const v=vorort(x,z,20);if(v)return v.n;if(kueste(x,z)>45){const s=strasse(x,z);return s&&s.d<BREIT[KA[s.k].typ]+2&&KA[s.k].name||'Auf See'}for(const[k,r,n]of[['fort',110,'Fort Kessel'],['gipfel',90,'Hochkopf'],['burg',70,'Burg Altenstein'],['heide',130,'Flugplatz Heide']]){const o=W.orte[k];if(o&&hyp(o.x-x,o.z-z)<r)return n}for(const q of W.orteWest||[])if(hyp(q.x-x,q.z-z)<(q.r||50))return q.n;
+export function ortName(x,z){const n=strassenName(x,z);if(n){const v=draussen(x,z)&&vorort(x,z,20);return v?n+', '+v.n:n}if(draussen(x,z)){const v=vorort(x,z,20);if(v)return v.n;if(kueste(x,z)>45){const s=strasse(x,z);return s&&s.d<BREIT[KA[s.k].typ]+2&&KA[s.k].name||'Auf See'}for(const[k,r,n]of[['fort',110,'Fort Kessel'],['gipfel',90,'Hochkopf'],['burg',70,'Burg Altenstein'],['heide',130,'Flugplatz Heide']]){const o=W.orte[k];if(o&&hyp(o.x-x,o.z-z)<r)return n}for(const q of W.orteWest||[])if(hyp(q.x-x,q.z-z)<(q.r||50))return q.n;
     const s=strasse(x,z),k=s&&s.d<BREIT[KA[s.k].typ]+4?KA[s.k]:null,o=ortBei(x,z),bei=o.v&&o.d<700?' bei '+o.v.n:'';if(k?.name)return k.name;if(k?.nr)return k.nr;if(k?.typ=='renn')return'Nordheide-Ring';if(k?.typ=='rampe')return'Auffahrt'+bei;return(k?'Landstraße':'Umland')+bei}
   if(hyp(x-GEF.x,z-GEF.z)<150)return'Felsgrund';if(aussen(x,z)>58)return'Auf See';if(x>RA+75||z>RA+45)return'Küstenwiese';if(z<-RA)return'Flughafen';return x>235?'Strandviertel':z>195?'Hafenviertel':z<-150?'Nordstadt':x<-150?'Weststadt':'Innenstadt'}
 // ---------- Route ----------
-// Beste Kombination aus Einstieg, Straßennetz und Ausstieg. Start: Kante in beide Richtungen (Autobahn nur in Fahrtrichtung) oder Stadttore
-const strecke=(k,i,j)=>i<=j?KA[k].p.slice(i,j+1):KA[k].p.slice(j,i+1).reverse();
-function weg(){const z=G.ziel||G.marke,m=G.me;if(!z)return null;if(!draussen(m.x,m.z)&&!draussen(z.x,z.z))return stadtPfad(m,z);const A=[],B=[];
-  if(draussen(m.x,m.z)){const s=naechsteKante(m.x,m.z),k=KA[s.k],n=k.p.length-1,p=k.p[Math.max(0,s.i-1)],q=k.p[Math.min(n,s.i+1)],c=m.car,h=c?Math.sin(c.h)*(q[0]-p[0])+Math.cos(c.h)*(q[1]-p[1]):0;for(const r of[1,-1]){if(k.ein&&r<0||c&&k.typ=='bahn'&&h*r<0)continue;A.push({s:zst(k.id,r),c:k.l/k.v*10*(r>0?1-s.i/n:s.i/n),p:strecke(k.id,s.i,r>0?n:0),k:s})}}
-  else for(const t in TORE)for(const e of KN[TORE[t]].e){const k=KA[e],r=k.a==TORE[t]?1:-1,T=KN[TORE[t]];A.push({s:zst(e,r),c:(Math.abs(m.x-T.x)+Math.abs(m.z-T.z))/1.2+k.l/k.v*10,p:[...stadtPfad(m,T),...strecke(e,r>0?0:k.p.length-1,r>0?k.p.length-1:0)]})}
-  if(draussen(z.x,z.z)){const s=naechsteKante(z.x,z.z),k=KA[s.k],n=k.p.length-1,c=k.l/k.v*10;for(const a of A)if(a.s>>1==s.k){const vor=a.s&1?-1:1,von=a.k?a.k.i:vor>0?0:n;if((s.i-von)*vor>=0)return[...(a.k?[[m.x,m.z]]:a.p.slice(0,-(n+1))),...strecke(s.k,von,s.i),[z.x,z.z]]}B.push({n:k.a,c:c*s.i/n,p:strecke(s.k,0,s.i)});if(!k.ein)B.push({n:k.b,c:c*(1-s.i/n),p:strecke(s.k,n,s.i)})}
-  else for(const t in TORE){const T=KN[TORE[t]];B.push({n:T.id,c:(Math.abs(z.x-T.x)+Math.abs(z.z-T.z))/1.2,p:stadtPfad(T,z)})}
-  let best=1e9,R=null;for(const a of A)for(const b of B){const c=a.c+b.c+kosten(a.s,b.n);if(c<best){best=c;R=[a,b]}}if(!R)return null;const[a,b]=R,L=[[m.x,m.z],...a.p];let s=a.s,i=0;while(zEnde(s)!=b.n&&i++<90){s=naechster(s,b.n);if(s<0)break;const k=KA[s>>1];L.push(...(s&1?[...k.p].reverse():k.p))}L.push(...b.p,[z.x,z.z]);return L}
-function stadtPfad(m,z){const L=[[m.x,m.z]],q=v=>cl(Math.round((v+N*P/2)/P),0,N);let i=q(m.x),j=q(m.z);const a=q(z.x),b=q(z.z);if(hyp(m.x-z.x,m.z-z.z)>50){for(let k=0;k<20;k++){L.push([knoten(i),knoten(j)]);if(i==a&&j==b)break;if(Math.abs(a-i)>Math.abs(b-j))i+=Math.sign(a-i);else j+=Math.sign(b-j)}}L.push([z.x,z.z]);return L}
-let route=null,routeT=-9,routeL=0,routeZ='';
-function routeJetzt(){const z=G.ziel||G.marke,k=z?z.x+','+z.z:'';if(k!=routeZ||G.t-routeT>.25||G.t<routeT){routeZ=k;routeT=G.t;route=z?weg():null;routeL=0;if(route)for(let i=1;i<route.length;i++)routeL+=hyp(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1])}return route}
+let routeL=0;const routeJetzt=()=>{routeL=naviRest();return naviWeg()};
 // ---------- Untergrund ----------
 let GK;const NAMEN=[],KB=[];
 // Gelände einmal malen lassen. Die Ortsnamen darin werden abgefangen und später scharf und ohne Überlappung gesetzt
@@ -159,6 +151,8 @@ export function macheKarte(hud){bereite();const mini=$('mini'),mg=mini.getContex
     // Beschriftung der Symbole ebenfalls am Ziel auswählen, dann alles an die augenblickliche Stelle setzen
     const SN=[];if(fz>.62){for(const q of punkte)nimm(q.x,q.y,q.s,q.s);g.font='600 13px "Barlow Semi Condensed",Arial,sans-serif';for(const q of punkte){if(q.o.p>6&&fz<1.1||T.some(t=>t[0].t==q.o.n))continue;const t=q.o.n.replace('Haltestelle ',''),w=g.measureText(t).width+4;let y=q.s/2+9;if(!frei(q.x,q.y+y,w,14)){y=-y;if(!frei(q.x,q.y+y,w,14))continue}nimm(q.x,q.y+y,w,14);SN.push([q,t,y])}}
     for(const q of punkte){const[x,y]=X(q.o.x,q.o.z);q.x=x;q.y=y}
+    // Straßennamen entlang der Straße, erst wenn man nah genug dran ist
+    if(fz>.85){g.font='600 12.5px "Barlow Semi Condensed",Arial,sans-serif';g.lineJoin='round';for(const t of STRASSEN){const[x0,y0]=XZ(t.x,t.z);if(!drin(x0,y0,0))continue;const w=g.measureText(t.n).width+8,q=Math.abs(Math.sin(t.w)),c=Math.abs(Math.cos(t.w)),bw_=w*c+14*q,bh_=w*q+14*c;if(!frei(x0,y0,bw_,bh_))continue;nimm(x0,y0,bw_,bh_);const[x,y]=X(t.x,t.z);g.save();g.translate(x,y);g.rotate(t.w>1.5?-Math.PI/2:t.w);g.strokeStyle='#1b2a33';g.lineWidth=3.5;g.strokeText(t.n,0,0);g.fillStyle='#fff';g.fillText(t.n,0,0);g.restore()}}
     const zi=G.ziel,ma=G.marke;for(const q of[...punkte].reverse()){const s=q.s*(q.o==schwebt?.o?1.2:1);if(q.o.art==hell||q.o==schwebt?.o){g.fillStyle='#ffffff55';g.beginPath();g.arc(q.x,q.y,s*.5+5,0,7);g.fill()}g.globalAlpha=hell&&q.o.art!=hell?.35:1;g.drawImage(artBild(q.o.art,q.o.eigen),q.x-s/2,q.y-s/2,s,s);if(q.mehr.length&&q.mehr.some(o=>o.p<7)){const n=q.mehr.filter(o=>o.p<7).length;g.fillStyle='#08191e';g.beginPath();g.arc(q.x+s*.42,q.y-s*.42,7.5,0,7);g.fill();g.fillStyle='#fff1d6';g.font='700 10.5px "Barlow Semi Condensed",Arial,sans-serif';g.fillText('+'+n,q.x+s*.42,q.y-s*.42+.5)}g.globalAlpha=1}
     for(const[q,wx,wz,s,w,h,vb]of T){let[x,y]=X(wx,wz);y+=vb;g.font=`700 ${s}px "Barlow Semi Condensed",Arial,sans-serif`;if(q.a==3){g.fillStyle='#fff';g.beginPath();g.roundRect(x-w/2-1.2,y-h/2-1.2,w+2.4,h+2.4,4.4);g.fill();g.fillStyle='#1557b0';g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,3.4);g.fill();g.fillStyle='#fff'}else{g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#08191ee6';g.strokeText(q.t,x,y);g.fillStyle=q.a==2?'#d5e6e4':'#fff1d6'}g.fillText(q.t,x,y+(q.a==3?.5:0))}
     if(SN.length){g.font='600 13px "Barlow Semi Condensed",Arial,sans-serif';g.lineWidth=3.6;for(const[q,t,y]of SN){g.strokeStyle='#08191eee';g.strokeText(t,q.x,q.y+y);g.fillStyle='#fff';g.fillText(t,q.x,q.y+y)}}

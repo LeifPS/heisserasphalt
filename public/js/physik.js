@@ -28,8 +28,8 @@ export function aufprall(c,v,x,z){if(G.t-(c.lt||0)<.12)return;c.lt=G.t;const d=M
 export function autoGegenAuto(a,b){const R=(a.L+b.L)/2+.5;if(Math.abs(a.x-b.x)>R||Math.abs(a.z-b.z)>R||Math.abs((a.y||0)-(b.y||0))>2.5)return;const ma=CARS[a.kind].m,mb=CARS[b.kind].m,sa=Math.sin(a.h),ka=Math.cos(a.h),sb=Math.sin(b.h),kb=Math.cos(b.h);
   for(const o of a.off)for(const q of b.off){const ax=sa*o,az=ka*o,bx=sb*q,bz=kb*q;let dx=a.x+ax-b.x-bx,dz=a.z+az-b.z-bz;const r=a.r+b.r,d2=dx*dx+dz*dz;if(d2>=r*r||d2<1e-6)continue;const d=Math.sqrt(d2);dx/=d;dz/=d;const t=r-d,wa=mb/(ma+mb),wb=1-wa;
     beruehrt(a,b);if(a.own){a.x+=dx*t*wa;a.z+=dz*t*wa}if(b.own){b.x-=dx*t*wb;b.z-=dz*t*wb}
-    const rx=a.vx+a.w*az-b.vx-b.w*bz,rz=a.vz-a.w*ax-b.vz+b.w*bx,v=rx*dx+rz*dz;if(v<0){const j=-v*1.18/(1/ma+1/mb);if(a.own){a.vx+=dx*j/ma;a.vz+=dz*j/ma;a.w=cl(a.w+(az*dx-ax*dz)*j/ma*.17,-4,4)}if(b.own){b.vx-=dx*j/mb;b.vz-=dz*j/mb;b.w=cl(b.w-(bz*dx-bx*dz)*j/mb*.17,-4,4)}
-      if(v<-3){const x=a.x+ax-dx*a.r,z=a.z+az-dz*a.r;a.stossVon=b.drv;b.stossVon=a.drv;if(a.own)aufprall(a,-v*1.6*wa,x,z);if(b.own)aufprall(b,-v*1.6*wb,x,z);if((a==G.me?.car||b==G.me?.car))G.rempler?.(a==G.me.car?b:a,-v)}}}}
+    const rx=a.vx+a.w*az-b.vx-b.w*bz,rz=a.vz-a.w*ax-b.vz+b.w*bx,v=rx*dx+rz*dz;const na=-(a.vx*dx+a.vz*dz),nb=b.vx*dx+b.vz*dz;if(v<0){const j=-v*1.18/(1/ma+1/mb);if(a.own){a.vx+=dx*j/ma;a.vz+=dz*j/ma;a.w=cl(a.w+(az*dx-ax*dz)*j/ma*.17,-4,4)}if(b.own){b.vx-=dx*j/mb;b.vz-=dz*j/mb;b.w=cl(b.w-(bz*dx-bx*dz)*j/mb*.17,-4,4)}
+      if(v<-3){const x=a.x+ax-dx*a.r,z=a.z+az-dz*a.r;a.stossVon=b.drv;b.stossVon=a.drv;if(a.own)aufprall(a,-v*1.6*wa,x,z);if(b.own)aufprall(b,-v*1.6*wb,x,z);if((a==G.me?.car||b==G.me?.car))G.rempler?.(a==G.me.car?b:a,-v,a==G.me.car?na:nb)}}}}
 // Geparkte Autos gehören niemandem, bis sie jemand berührt
 function beruehrt(a,b){for(const[c,o]of[[a,b],[b,a]])if(c.frei&&o.own&&!o.frei)uebernimm(c)}
 export function uebernimm(c){if(c.frei){c.frei=false;c.own=true;c.owner=G.pid;if(c.spot!=null){G.taken.set(c.spot,G.t);G.netz?.ev({k:'spot',s:c.spot})}}}

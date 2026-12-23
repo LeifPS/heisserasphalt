@@ -33,4 +33,6 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - Figuren: Leif wollte die alten eckigen zurück (23.12.). Die runden stehen nur noch in Commit 6bc9a77 bis aa01bf3.
 - Tests dazu: `schicht.mjs`, `ton.mjs` (misst Pegel, Aufnahme nach /tmp/ton.wav).
 - Musik: fünf eigene Lieder als MP3 in `public/musik`, erzeugt mit `python3 werkstatt/musik/lieder.py [1..5]` (`band.py` = Studio: Saitenmodell, Verstärker, Mischung). Instrumentenaufnahmen aus dem SoundFont TimGM6mb (GPL-2, liegt nicht im Repo). `radio.js` spielt sie nur noch ab. Test: `radio.mjs`.
+- Navi: `navi.js` plant einmal (Dijkstra über Umland und Stadtraster) und bleibt bei der Route, bis man sie verlässt. Anzeige `#navi`, Stimme über speechSynthesis (Schalter im Pausenmenü), Pfeile in `naviZeichne`. Namen und Schilder: `strassen.js`. Autobahnen heißen A 1 (war A 99), A 2 (A 7), A 3 (A 5). Test: `navi.mjs`.
+- Unfall mit Polizeiautos: `G.rempler` in `polizei.js`.
 - Offen: `werkstatt/story`.

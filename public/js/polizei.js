@@ -110,3 +110,12 @@ function cop(p,dt,s,ges,Z){const m=G.me,d=dist(p,m),D=d3(p,m),swat=p.typ=='swat'
   else if(scharf&&sieht&&D<(swat?55:34)){p.pose='ziel';p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*7);p.sT=(p.sT??.8)-dt;if(p.sT<0){if(swat){p.sal=p.sal>0?p.sal-1:4;p.sT=p.sal?.12:rnd(1.1,1.9)}else p.sT=rnd(.75,1.4);copSchuss(p,swat?.55:.5,swat?4.5:6,swat?'gewehr':'pistole',swat?'SWAT':'Polizei')}}
   // Festnahme
   if(s<=2&&!m.tot&&Math.abs(m.y-p.y)<1.5&&(m.car?d<3.1&&hyp(m.car.vx,m.car.vz)<1.6:d<1.75&&m.v<2.6)&&!m.steigt){G.fest=(G.fest||0)+dt*1.0;G.festT=G.t;if(G.fest>1.9)G.verhaftet()}}
+
+// ---------- Unfall mit einem Polizeiauto ----------
+// v = Aufprall in m/s, mein = Anteil, mit dem ich selbst darauf zugefahren bin
+let remT=-99;G.rempler=(o,v,mein)=>{const m=G.me,pol=CARS[o.kind].pol||o.drv?.t=='cop';if(!pol||m.tot||!m.car||G.sport||o.wreck||v<3.2||G.t-remT<2.5||!o.drv)return;remT=G.t;const kmh=Math.round(v*3.6),dienst=G.schicht?.art=='polizei',schuld=mein>v*.45;
+  if(G.sterne){if(schuld&&v>6)G.verbrechen(v>12?14:7,'Polizeiauto gerammt',0,{laut:1});return}
+  if(dienst){G.hud?.meldung('Vorsicht, Kollege!','Das war ein Dienstwagen.',2.4);return}
+  if(!schuld){G.hud?.meldung('Unfall mit der Polizei','Die Streife ist dir reingefahren. Du kannst weiterfahren.',3);return}
+  if(v<6.5){const b=Math.min(m.geld??m.stat?.geld??0,120);G.geld(-b);G.ton?.funk();G.hud?.meldung('Polizeiauto angefahren',b?`Blechschaden bei ${kmh} km/h. ${b} $ Bußgeld.`:`Blechschaden bei ${kmh} km/h. Diesmal nur eine Verwarnung.`,3.4);return}
+  G.verbrechen(v>13?50:26,v>13?'Polizeiauto gerammt':'Unfall mit der Polizei',v>13?2:1,{laut:1})};

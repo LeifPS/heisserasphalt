@@ -28,6 +28,7 @@ import {tafelnZeichne} from './tafeln.js';
 import {ampelZeichne,blinkZeichne,blinkTaste,blinkSchritt} from './signale.js';
 import {benzinSchritt} from './benzin.js';
 import {schichtZeichne} from './schicht.js';
+import {naviSchritt,naviZeichne,naviStimme} from './navi.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';
 import {freizeitSchritt,freizeitZeichne} from './freizeit.js';
 import {SPERREN} from './taktik.js';
@@ -73,7 +74,7 @@ addEventListener('keydown',e=>{if(!laeuft||e.target.tagName=='INPUT')return;cons
   else if(k=='KeyN'&&m.car){G.sender=((G.sender??0)+2)%(SENDER.length+1)-1;G.hud.meldung(G.sender<0?'Radio aus':SENDER[G.sender],G.sender<0?'':'„'+TITEL[G.sender]+'“',1.8)}
   else if(m.car&&blinkTaste(k)){}else if(k=='KeyL'&&m.car)m.car.lights=m.car.lights?0:1;else if(/^Digit[1-9]$/.test(k))fach(+k[5]-1);else if(k=='KeyQ')fach(-1)});
 addEventListener('keyup',e=>{T.delete(e.code);if(e.code=='KeyE')G.haltT=0});addEventListener('blur',()=>{T.clear();M.l=M.r=0});
-$('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
+$('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('navist').checked=naviStimme();$('navist').onchange=e=>naviStimme(e.target.checked);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
 $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').oninput=e=>{G.ton?.laut(+e.target.value);merke('laut',+e.target.value)};$('quali').oninput=e=>{E.scale=+e.target.value;G.festQ=1;merke('quali',E.scale)};
 // ---------- Himmel ----------
@@ -100,7 +101,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const p of G.peds.values()){const d=hyp(p.x-ex,p.z-ez);if(d>105||d>8&&!E.vis(p.x,1,p.z,1.4))continue;drawPed({x:p.x,y:p.y||0,z:p.z,h:p.h,k:p.k,gang:p.gang,v:p.v,fall:p.fall,fd:p.fd||1,waffe:p.waffe,pose:p.st=='hoch'?'hand':p.pose||(p.st=='kampf'?'kampf':0),schlag:p.sl,links:p.links})}
   for(const s of G.spieler.values()){if(!s.da||s.car&&!s.tot&&G.cars.has(s.car))continue;drawPed({x:s.x,y:s.y,z:s.z,h:s.h,k:s.k,gang:s.gang,v:s.v,fall:s.fall,waffe:schwimmt(s)?null:s.waffe,nick:s.nick,luft:s.luft,pose:schwimmt(s)?'schwimm':(s.zielt||G.t-(s.schussT||-9)<.7)&&!WAFFEN[s.waffe].nah?'ziel':G.t-(s.schlagT||-9)<.45?(s.waffe=='schlaeger'?'schlag':'kampf'):0,schlag:cl((G.t-(s.schlagT||-9))/.4,0,1)})}
   if(!m.car&&!m.fahrt){const zi=(G.zielt||G.t-(m.schussT||-9)<.8)&&!WAFFEN[m.waffe].nah,sl=G.t-(m.schlagT||-9);G.mf=G.mf||[0,0,0];const st=m.steigt;if(!(G.zielt&&WAFFEN[m.waffe].zoom))drawPed({x:m.x,y:st&&m.sitz?st.c.y+modell(st.c.kind).seat[1]*m.sitz*.9:m.y,z:m.z,h:st&&m.sitz?lerp(st.c.h-Math.PI/2,st.c.h,m.sitz):m.h,k:G.meinLook(),gang:m.gang,v:m.v,fall:m.art=='fest'&&m.tot?0:m.fall,waffe:st||m.schw||m.tot&&m.art=='fest'?null:G.trommel(m),mf:G.mf,nick:c.pitch,luft:m.luft,links:m.links,pose:m.tot&&m.art=='fest'?'hand':st&&m.sitz>.4?'sitz':m.schw&&!m.tot?'schwimm':zi?'ziel':sl<.45?(m.waffe=='schlaeger'?'schlag':'kampf'):0,schlag:cl(sl/.4,0,1)});if(zi)G.mf.t=G.t}
-  naturZeichne(E);dekoZeichne(E,dt);bahnZeichne(E);busZeichne(E);tafelnZeichne(E);haftZeichne(E);schichtZeichne(E);freizeitZeichne(E,dt);wirkZeichne(E);seltenZeichne(E);
+  naturZeichne(E);dekoZeichne(E,dt);bahnZeichne(E);busZeichne(E);tafelnZeichne(E);haftZeichne(E);schichtZeichne(E);naviZeichne(E);freizeitZeichne(E,dt);wirkZeichne(E);seltenZeichne(E);
   // Beute, Markierungen, Leuchtspuren
   for(const p of G.pick){const y=p.y+.55+Math.sin(G.t*3+p.x)*.08;if(p.w)waffeAt(p.w,p.x,y,p.z,G.t*2,1.5);else{M4.trs(m1,p.x,y,p.z,G.t*2.4,.5,0,2.3);E.add(schein,m1)}E.part(p.x,y,p.z,.7,.5,.9,.4,.22,1)}
   const mark=(x,z,r,f,h=1.5)=>{const d=hyp(x-ex,z-ez);if(d>190)return;const y=boden(x,z),q=1+Math.sin(G.t*3)*.04;for(let i=0;i<4;i++)E.part(x,y+.4+i*.5,z,r*1.1,...f,.10,1);M4.trs(m1,x,y+.03,z,G.t*.4,0,0,r*q,.16,r*q);E.add(ring,m1,...f);M4.trs(m1,x,y+h+1+Math.sin(G.t*2.4)*.15,z,G.t*1.6,.785,.6,.34);E.add(wuerfel,m1,...f)};
@@ -117,7 +118,7 @@ export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);
   const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0){if(!c.ai.warte)kiFahrer(c,dt)}else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
   polizeiSchritt(dt);for(let i=0;i<n;i++){spielerSchritt(h);autosSchritt(h);projSchritt(h)}
   for(const p of G.peds.values()){pedSchritt(p,dt);if(!p.own||p.tot||p.liegt>G.t)continue;for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>5||Math.abs(c.z-p.z)>5||c.kind=='heli'||Math.abs((c.y||0)-(p.y||0))>1.6)continue;const v=hyp(c.vx,c.vz);if(v<4.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx*S+dz*K)<c.L/2+.4&&Math.abs(dx*K-dz*S)<c.W/2+.32){if(G.t-(p.ueT||0)<.6)continue;p.ueT=G.t;G.ton?.schlag(p.x,p.z);G.pedSchaden(p,v*v*.42,c==G.me.car?'ich':null,c.vx*.75+rnd(-1,1),c.vz*.75+rnd(-1,1));if(c==G.me.car){c.vx*=.96;c.vz*=.96}}}}
-  blinkSchritt(dt);benzinSchritt(dt);bootSchritt(dt);haftSchritt(dt);bahnSchritt(dt);busSchritt(dt);freizeitSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();wirkSchritt(dt);seltenSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
+  blinkSchritt(dt);naviSchritt(dt);benzinSchritt(dt);bootSchritt(dt);haftSchritt(dt);bahnSchritt(dt);busSchritt(dt);freizeitSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();wirkSchritt(dt);seltenSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
 let owT=0,sp=0,fm=16,fz=0,orb=0;
