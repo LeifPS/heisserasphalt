@@ -25,6 +25,8 @@ import './westland.js';
 import {bootSchritt,schwimmt} from './boote.js';
 import {busSchritt,busZeichne} from './bus.js';
 import {tafelnZeichne} from './tafeln.js';
+import {ampelZeichne,blinkZeichne,blinkTaste,blinkSchritt} from './signale.js';
+import {benzinSchritt} from './benzin.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';
 import {freizeitSchritt,freizeitZeichne} from './freizeit.js';
 import {SPERREN} from './taktik.js';
@@ -68,7 +70,7 @@ addEventListener('keydown',e=>{if(!laeuft||e.target.tagName=='INPUT')return;cons
   else if(k=='KeyR')nachladen();else if(k=='KeyC'){G.cam.mode=(G.cam.mode+1)%3;G.hud.meldung(['Kamera nah','Kamera weit','Cockpit'][G.cam.mode],'',1)}
   else if(k=='KeyH'){const c=m.car;if(c){if(CARS[c.kind].si)c.siren=c.siren?0:1;else{G.ton?.hupe(c.x,c.z);G.netz?.ev({k:'hupe'});for(const p of G.peds.values())if(p.own&&dist(p,c)<9&&p.st=='geh'){p.st='flucht';p.vor={x:c.x,z:c.z};p.bis=G.t+1.2}}}}
   else if(k=='KeyN'&&m.car){G.sender=((G.sender??0)+2)%(SENDER.length+1)-1;G.hud.meldung(G.sender<0?'Radio aus':SENDER[G.sender],'',1.4)}
-  else if(k=='KeyL'&&m.car)m.car.lights=m.car.lights?0:1;else if(/^Digit[1-9]$/.test(k))fach(+k[5]-1);else if(k=='KeyQ')fach(-1)});
+  else if(m.car&&blinkTaste(k)){}else if(k=='KeyL'&&m.car)m.car.lights=m.car.lights?0:1;else if(/^Digit[1-9]$/.test(k))fach(+k[5]-1);else if(k=='KeyQ')fach(-1)});
 addEventListener('keyup',e=>{T.delete(e.code);if(e.code=='KeyE')G.haltT=0});addEventListener('blur',()=>{T.clear();M.l=M.r=0});
 $('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
@@ -83,12 +85,12 @@ function balken(a,b,d,r,g,bl){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Mat
 const KL={oben:0};
 function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const p of W.props){const d=hyp(p.x-ex,p.z-ez);if(d>170||d>25&&!E.vis(p.x,3,p.z,5))continue;const f=p.um?p.fall:0;if(f){M4.trs(m1,p.x,p.y+.05,p.z,p.rv,f);M4.trs(m2,0,0,0,p.ry-p.rv);M4.mul(m1,m1,m2);drawPropM(p.k,m1)}else drawProp(p.k,p.x,p.y,p.z,p.ry);
-    if(p.k=='ampel'&&!p.um&&d<130){const a=ampel(p.i,p.j,p.ns),S=Math.sin(p.ry),K=Math.cos(p.ry);const F=[[1,.05,.03],[1,.55,.05],[.05,1,.35]];const pt=(x,y,z,r)=>{for(let i=0;i<3;i++){const on=a==i,k=on?1:.13;M4.trs(m1,p.x+x*K+z*S,p.y+y+(1-i)*r*2.4,p.z-x*S+z*K,p.ry,0,0,r*1.8,r*1.8,.04);E.add(wuerfel,m1,F[i][0]*k+.02,F[i][1]*k+.02,F[i][2]*k+.02);if(on&&d<90)E.part(p.x+x*K+(z+.1)*S,p.y+y+(1-i)*r*2.4,p.z-x*S+(z+.1)*K,r*4,...F[i].map(v=>v*.7),.5+n*.4,1)}};pt(-3,4.4,.155,.115);pt(0,2.6,.23,.08)}
+    if(p.k=='ampel'&&!p.um&&d<150)ampelZeichne(E,p,d,n);
     else if(p.k=='laterne'&&!p.um&&n>.15&&d<150){const S=Math.sin(p.ry),K=Math.cos(p.ry),x=p.x+1.4*K,z=p.z-1.4*S;E.part(x,p.y+5.6,z,1.5,1,.75,.42,.55*n,1);if(d<62)LICHT.push([d,x,p.y+5.2,z])}}
   for(const n of G.nagel)if(hyp(n.x-ex,n.z-ez)<150)drawProp('nagelband',n.x,n.y,n.z,n.h);for(const q of SPERREN)for(const h of q.huetchen)if(hyp(h.x-ex,h.z-ez)<150)drawProp('huetchen',h.x,boden(h.x,h.z),h.z,0);
   LICHT.sort((a,b)=>a[0]-b[0]);for(const l of LICHT.slice(0,6))E.light(l[1],l[2],l[3],17,2.5*n,1.75*n,.95*n);LICHT.length=0;for(const l of W.lichter)if(hyp(l[0]-ex,l[2]-ez)<60)E.light(...l.slice(0,7));
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-ex,v.z-ez)<45){if(v.tisch)waffeLiegt(v);else waffeAt(v.w,v.x,v.y,v.z,v.h,1.25)}
-  for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.kind=='sattelzug'?14:k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);if(k.kz==null)kennzeichen(k);const eig=k==m.car,X=drawCar(k,eig?0:d);const mo=modell(k.kind);
+  for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.kind=='sattelzug'?14:k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);if(k.kz==null)kennzeichen(k);const eig=k==m.car,X=drawCar(k,eig?0:d);if(k.blink)blinkZeichne(E,k,X,d);const mo=modell(k.kind);
     if(k.drv&&k.kind!='panzer'&&d<60){const t=k.drv.t;let kk,kopf=false;if(t=='me'){kk=G.meinLook();kopf=c.mode==2}else if(t=='rp'||!k.own&&k.drv.t=='me'){const s=[...G.spieler.values()].find(s=>s.car==k.id);kk=s?s.k:look(k.drv.seed)}else kk=look(k.drv.seed,t=='cop'?k.kind=='swat'?'swat':'cop':'zivil');if(!(kopf&&eig))drawPed({x:mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:kk,pose:'sitz',keinKopf:kopf},X);if(k.ai?.pol&&!k.ai.halt&&k.kind!='heli')drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(k.drv.seed+5,k.kind=='swat'?'swat':'cop'),pose:'sitz'},X)}
     if(eig&&G.job?.k=='taxi'&&G.job.phase)drawPed({x:-mo.seat[0],y:mo.seat[1]-.03,z:mo.seat[2],h:0,k:look(G.job.seed),pose:'sitz'},X);
     if(k.lights&&!k.wreck&&k.kind!='heli'){const S=Math.sin(k.h),K=Math.cos(k.h),f=k.L/2+.15;if(n>.1&&d<110)for(const s of[1,-1]){const x=k.x+S*f+K*s*k.W*.33,z=k.z+K*f-S*s*k.W*.33,ry=(ex-x)*S+(ez-z)*K;if(ry>0)E.part(x,k.y+.72,z,.9,1,.95,.8,.55*n,1)}if((eig||d<35)&&n>.15)E.light(k.x+S*(f+.3),k.y+.85,k.z+K*(f+.3),eig?46:26,4.2*n,3.9*n,3.2*n,[S,-.1,K],.80)}
@@ -110,11 +112,11 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
 const LICHT=[];
 function waffeLiegt(v){M4.trs(m1,v.x,v.y,v.z,v.h,0,Math.PI/2,1.25);drawWaffe(v.w,m1)}
 // ---------- Schleife ----------
-export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);G.t+=dt;G.uhr=performance.now()/1000+G.uhrD+(G.uhrV||0);
+export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);G.t+=dt;G.uhrB=(G.uhrB??performance.now()/1000+G.uhrD)+dt;G.uhr=(G.netz?performance.now()/1000+G.uhrD:G.uhrB)+(G.uhrV||0);
   const n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(const c of G.cars.values())if(c.own&&c.ai&&!c.ai.pol&&c.drv&&!c.wreck&&c.hp>0){if(!c.ai.warte)kiFahrer(c,dt)}else if(c.own&&!c.frei&&!c.drv&&!c.wreck&&c.kind!='heli'){c.th=0;if(!c.gesperrt)c.hb=c.hb||0}
   polizeiSchritt(dt);for(let i=0;i<n;i++){spielerSchritt(h);autosSchritt(h);projSchritt(h)}
   for(const p of G.peds.values()){pedSchritt(p,dt);if(!p.own||p.tot||p.liegt>G.t)continue;for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>5||Math.abs(c.z-p.z)>5||c.kind=='heli'||Math.abs((c.y||0)-(p.y||0))>1.6)continue;const v=hyp(c.vx,c.vz);if(v<4.2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z;if(Math.abs(dx*S+dz*K)<c.L/2+.4&&Math.abs(dx*K-dz*S)<c.W/2+.32){if(G.t-(p.ueT||0)<.6)continue;p.ueT=G.t;G.ton?.schlag(p.x,p.z);G.pedSchaden(p,v*v*.42,c==G.me.car?'ich':null,c.vx*.75+rnd(-1,1),c.vz*.75+rnd(-1,1));if(c==G.me.car){c.vx*=.96;c.vz*=.96}}}}
-  bootSchritt(dt);haftSchritt(dt);bahnSchritt(dt);busSchritt(dt);freizeitSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();wirkSchritt(dt);seltenSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
+  blinkSchritt(dt);benzinSchritt(dt);bootSchritt(dt);haftSchritt(dt);bahnSchritt(dt);busSchritt(dt);freizeitSchritt(dt);fortSchritt(dt);jobSchritt(dt);coupSchritt();wirkSchritt(dt);seltenSchritt(dt);ladenSchritt(dt);leuteSchritt(dt);geschSchritt(dt);paketSchritt();blitzSchritt();if(G.t>owT){owT=G.t+.5;ortWahl(G.me.x,G.me.z)}nachschub(dt);mitspielerSchritt(dt);sende(dt);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
 let owT=0,sp=0,fm=16,fz=0,orb=0;

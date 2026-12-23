@@ -30,6 +30,7 @@ export const ARTEN={
   halt:{n:'Bushaltestelle',d:'',g:'verkehr',p:7,ab:.4},
   flughafen:{n:'Flughafen',d:'Hubschrauber und Rollfeld',g:'verkehr',p:3},
   fort:{n:'Sperrgebiet',d:'Militärgelände, streng bewacht',g:'gefahr',p:3},
+  tanke:{n:'Tankstelle',d:'Tanken und Kanister kaufen',g:'laden',p:4},
   revier:{n:'Polizeiwache',d:'Hier wimmelt es von Streifen',g:'gefahr',p:5,ab:.2},
   gang:{n:'Revier der KS 99',d:'Bewaffnete Bande, hält zusammen',g:'gefahr',p:5,ab:.3},
   blitzer:{n:'Blitzer',d:'Fester Blitzer an der Straße',g:'gefahr',p:9,ab:.3},
@@ -46,7 +47,7 @@ const artUrl=a=>{const q=GRUPPEN[ARTEN[a]?.g]||GRUPPEN.frei;return symbolBild(a,
 let liste=[],listeT=-9;
 export function orte(neu){if(!neu&&G.t-listeT<1&&G.t>=listeT)return liste;listeT=G.t;const O=W.orte,L=[],da=(art,o,n,d,x)=>{if(o&&Number.isFinite(o.x)&&Number.isFinite(o.z)){const A=ARTEN[art]||(ARTEN[art]={n:n||'Ort',g:'frei',p:6});L.push({art,o,x:o.x,z:o.z,y:o.y,n:n||A.n,d:d||A.d||A.n,g:A.g,p:A.p,ab:A.ab||0,...x})}};
   for(const[k,a,n]of[['laden','waffen','Waffen Krause'],['kleidung','kleid','Modehaus'],['lack','lack'],['garage','garage'],['klinik','klinik'],['revier','revier']])for(const o of W.alle[k]||[])da(a,o,n);
-  da('autohaus',O.autohaus);da('plan',O.plan);da('bank',O.tresor);da('flughafen',O.flughafen);da('fort',O.fort,'Fort Kessel');da('gipfel',O.gipfel,'Sternwarte Hochkopf');da('burg',O.burg,'Burg Altenstein');for(const k of['gang1','gang2','gang3'])da('gang',O[k]);da('knast',O.gefaengnis,'JVA Felsgrund');for(const l of W.liegen)da('boot',{x:l.x,z:l.z},'Anleger '+l.n,'Hier liegen Boote',{p:6,ab:.12});
+  da('autohaus',O.autohaus);da('plan',O.plan);da('bank',O.tresor);da('flughafen',O.flughafen);da('fort',O.fort,'Fort Kessel');da('gipfel',O.gipfel,'Sternwarte Hochkopf');da('burg',O.burg,'Burg Altenstein');for(const k of['gang1','gang2','gang3'])da('gang',O[k]);da('knast',O.gefaengnis,'JVA Felsgrund');for(const t of W.tanken)da('tanke',t,'Tankstelle');for(const l of W.liegen)da('boot',{x:l.x,z:l.z},'Anleger '+l.n,'Hier liegen Boote',{p:6,ab:.12});
   for(const k in JOBS){if(!ARTEN['j_'+k])ARTEN['j_'+k]={n:JOBS[k].n,d:JOBS[k].b,g:'auftrag',p:2,job:1};da('j_'+k,O[JOBS[k].o],0,0,{job:1})}
   const b=G.me?.stat.besitz||[];for(const k in GESCH){const q=GESCH[k],hat=b.includes(k);da('haus',O[k],q.n,hat?q.e?`Gehört dir, ${q.e} $ pro Minute`:'Gehört dir':`${q.p.toLocaleString('de-DE')} $${q.e?`, bringt ${q.e} $ pro Minute`:', eigenes Zuhause'}`,{eigen:hat,preis:hat?'':`${q.p.toLocaleString('de-DE')} $`})}
   for(const o of W.kassen)da('kasse',o);for(const s of W.bhf||[])da('bhf',s,'Bahnhof '+s.n);for(const h of W.halte||[])da('halt',{x:h.sx,z:h.sz},'Haltestelle '+h.n,h.L.map(i=>`Linie ${LINIEN[i].nr}`).join(', '));for(const q of W.blitzer||[])da('blitzer',{x:q.px??q.x,z:q.pz??q.z},0,q.max?`Erlaubt sind ${q.max} km/h`:0);
