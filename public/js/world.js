@@ -11,10 +11,13 @@ export const RA=RAND+RW/2;                                     // Kante der äu�
 const wegvon=(v,a,b)=>{const t=Math.max(a-v,v-b,0)/110;return t>=1?1:t*t*(3-2*t)};
 const vorland=(x,z)=>{let m=1;if(x>RA)m*=wegvon(z,-125,185);if(z>RA)m*=wegvon(x,-185,-10);if(m<=0)return 0;const w=.5+.23*Math.sin(x*.0121+z*.0087+1.1)+.17*Math.sin(x*.0232-z*.0271+4.2)+.10*Math.sin(x*.051+z*.047+.6);return m*w*165};
 export const stadtrand=(x,z)=>{const dx=Math.abs(x)-RA,dz=Math.max(z-RA,-z-RA-NORD);if(dx<=0&&dz<=0)return Math.max(dx,dz);const ex=Math.max(dx,0),ez=Math.max(dz,0),d=Math.hypot(ex,ez);if(d>420)return d-165;const sx=x<0?-1:1,sz=z>RA?1:-1,h=70/d;return d-vorland(x-sx*ex*(1-h),z-sz*ez*(1-h))*Math.min(1,d/42)};
-export const aussen=(x,z)=>Math.min(stadtrand(x,z),kueste(x,z));
+// Gefängnisinsel vor der Ostküste
+export const GEF={x:860,z:-200};export const inselRandG=a=>104+7*Math.sin(a*3+1)+5*Math.sin(a*5+2.2)+3*Math.sin(a*9);
+const inselG=(x,z)=>{const dx=x-GEF.x,dz=z-GEF.z,d=Math.hypot(dx,dz);return d>420?d-80:d-inselRandG(Math.atan2(dx,dz))+42};
+export const aussen=(x,z)=>x>400?Math.min(stadtrand(x,z),inselG(x,z)):Math.min(stadtrand(x,z),kueste(x,z),inselG(x,z));
 export const imNetz=(x,z)=>Math.abs(x)<RA&&Math.abs(z)<RA;
 export const flugfeld=(x,z)=>z<-RA-4&&z>-RA-186&&Math.abs(x)<262;
-export const wiese=(x,z)=>!imNetz(x,z)&&!flugfeld(x,z)&&!(x>RA&&x<RA+40&&Math.abs(z-30)<130)&&!(x<-RA&&(vorort(x,z)||aufStrasse(x,z)||aufPlatz(x,z)));
+export const wiese=(x,z)=>!imNetz(x,z)&&!flugfeld(x,z)&&!(x>764&&Math.abs(x-GEF.x)<96&&Math.abs(z-GEF.z)<54)&&!(x>RA&&x<RA+40&&Math.abs(z-30)<130)&&!(x<-RA&&(vorort(x,z)||aufStrasse(x,z)||aufPlatz(x,z)));
 // Schiebt o zurück, wenn es mehr als b Meter vor der Küste ist; Bit 1 = X, Bit 2 = Z
 // Weit draußen (b > 200: Boote, Schwimmer, Flieger) ist auch vor den fernen Bergen Schluss
 const weit=(x,z,b)=>{let a=aussen(x,z)-b;if(b>200)a=Math.max(a,(Math.hypot((x+2900)/4750,(z+430)/3750)-.83)*3750);return a};

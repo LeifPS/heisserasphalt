@@ -48,4 +48,4 @@ export function ferneBerge(E){const b=new MB(),r=(a,s)=>{let v=0,g=1;for(let o=0
     for(let i=0;i<n;i++)for(let l=0;l<5;l++){if(Math.max(R[i][l][1],R[i+1][l][1],R[i][l+1][1],R[i+1][l+1][1])<=-5)continue;b.i.push(id[i][l],id[i+1][l],id[i+1][l+1],id[i][l],id[i+1][l+1],id[i][l+1])}}
   E.mesh(b,{stat:1,noShadow:1})}
 // ---------- Uferkarte für den Wasser-Effekt ----------
-export function uferkarte(E){const n=640,r=[-6760,-3340,7500,5900],d=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=r[0]+(i+.5)/n*r[2],z=r[1]+(j+.5)/n*r[3],a=aussen(x,z)-60;let t=a;if(a<-20){const s=seeTiefe(x,z);if(s>0)t=s}d[j*n+i]=Math.max(0,Math.min(255,(t+10)/90*255))}E.eff.uferkarte(d,n,r)}
+export function uferkarte(E){const n=640,r=[-6760,-3340,7900,5900],d=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=r[0]+(i+.5)/n*r[2],z=r[1]+(j+.5)/n*r[3],a=aussen(x,z)-60;let t=a;if(a<-20){const s=seeTiefe(x,z);if(s>0)t=s}d[j*n+i]=Math.max(0,Math.min(255,(t+10)/90*255))}E.eff.uferkarte(d,n,r)}
