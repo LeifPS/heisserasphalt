@@ -1,0 +1,18 @@
+// Züge von innen: Bilder /tmp/zi_*.png, Durchlaufen des ganzen Zuges, Hinsetzen, Aussteigen durch die Tür. Aufruf: zuginnen.mjs [bild|lauf]
+import {auf} from '../spiel.mjs';const A=await auf(8185,{w:1000,h:562}),p=await A.neu('Leif',false),e=(f,a)=>p.evaluate(f,a),NUR=process.argv[2];
+await e(async()=>{window.B=await import('/js/bahn.js');window.L=await import('/js/land.js');window.J=await import('/js/jobs.js');window.N=await import('/js/neuland.js');window.G=(await import('/js/state.js')).G;window.T=(await import('/js/spieler.js')).T;HA.me.schutz=1e9;HA.me.geld=999;HA.dichte=.3;
+ window.tag=(h=13)=>{const s=((HA.uhr/1500*24)+15.5)%24;HA.uhrV=(HA.uhrV||0)+((h-s+24)%24)/24*1500;HA.schritt(.01)};
+ window.rein=async i=>{const l=L.LINIEN_B[i],m=HA.me,h=l.st.findIndex(s=>s.hbf),g=L.gleisP(l,l.st[h].s);m.fahrt=null;for(let k=0;k<9000;k++){m.x=g.x;m.z=g.z;m.y=.95;HA.schritt(.05);if(k%100==0)await new Promise(r=>setTimeout(r,1));if(k%5)continue;const z=B.ZUEGE.find(z=>z.l==l&&z.halt==h&&z.auf>.6);if(!z)continue;const w=z.w[1];for(const o of[3.4,-3.4]){m.x=w.x-g.dz*o;m.z=w.z+g.dx*o;const q=J.angebot();if(q&&q.t.startsWith(l.n+' ')){q.f();return q.t}}}return'nichts'}});
+const bild=async n=>{await e(()=>{for(let i=0;i<4;i++){HA.schritt(.03);HA.kamT?.(.03);HA.bild(.03)}});await p.screenshot({path:`/tmp/zi_${n}.png`,timeout:60000})},fahr=(s,bis)=>e(async([s,x])=>{for(let i=0;i<s*12;i++){HA.schritt(.083);if(i%60==0)await new Promise(r=>setTimeout(r,1));if(x&&HA.me.x<x)break}return[HA.me.x|0,HA.me.z|0]},[s,bis]);
+if(NUR!='lauf'){await e(()=>tag(13));console.log(await e(()=>rein(3)));await bild('tuer');
+ await fahr(75);await e(()=>{HA.me.fahrt.l=.3;HA.me.fahrt.q=3.3});console.log('fährt',await e(()=>{const F=HA.me.fahrt,a=J.angebot();a.f();return a.t+' '+JSON.stringify(F.sitz)}));await fahr(3);await bild('sitz');
+ await e(()=>{HA.me.fahrt.sitz=null;HA.me.fahrt.l=0;HA.me.fahrt.q=2;HA.cam.yaw=HA.me.fahrt.lh;HA.cam.pitch=-.12});await bild('gang');
+ await e(()=>{HA.me.fahrt.q=33.6;HA.me.fahrt.l=-.4;HA.cam.pitch=-.05});await bild('vorn');
+ await e(()=>{HA.cam.mode=1;HA.me.fahrt.q=0;HA.me.fahrt.l=0;HA.cam.pitch=-.15});await bild('hinten');
+ await e(()=>{HA.cam.mode=2;HA.cam.yaw=HA.me.fahrt.lh+1.9;HA.cam.ruhe=G.t+99});await bild('aussen');await e(()=>{HA.cam.mode=0});
+ console.log('Meer',await fahr(500,-6500));await e(()=>{const F=HA.me.fahrt;tag(12);F.l=.3;F.q=1.2;const a=J.angebot();if(a.t=='Hinsetzen')a.f()});await fahr(2);await bild('meer');
+ await e(()=>{const h=HA.uhr;HA.me.fahrt.sitz=null;HA.me.fahrt.l=0;HA.me.fahrt.q=3;HA.cam.yaw=HA.me.fahrt.lh+.5;HA.uhrV+=180*Math.round(500/180)});await bild('nacht')}
+if(NUR!='bild'){await e(()=>tag(13));console.log(await e(()=>rein(0)));console.log(await e(async()=>{const F=HA.me.fahrt,R=[];const lh=()=>HA.cam.yaw=F.lh;F.l=.9;let mi=0;for(const[t,n]of[['KeyW',34],['KeyS',-34]]){T.add(t);let i=0;for(;i<900&&Math.abs(F.q-n)>1&&HA.me.fahrt;i++){lh();HA.schritt(.05);if(i%60==0)await new Promise(r=>setTimeout(r,1))}T.delete(t);R.push(t+' bis q '+F.q.toFixed(1)+' l '+F.l.toFixed(2)+' nach '+(i*.05).toFixed(0)+' s, im Zug '+!!HA.me.fahrt)}
+  // am nächsten Halt durch die Tür hinaus
+  let k=0;while(HA.me.fahrt&&F.zug.halt<0&&k++<4000){HA.schritt(.05);if(k%100==0)await new Promise(r=>setTimeout(r,1))}while(F.zug.auf<.9&&k++<9000)HA.schritt(.05);F.q=6.2;F.l=0;const w=F.zug.w[1];const o=J.angebot().t;for(const s of[1,-1]){if(!HA.me.fahrt)break;T.add('KeyW');for(let i=0;i<40&&HA.me.fahrt;i++){HA.cam.yaw=w.h+s*Math.PI/2;HA.schritt(.05)}T.delete('KeyW')}HA.schritt(.05);R.push(o+' / durch die Tür: '+(HA.me.fahrt?'NEIN':'ja')+', Höhe '+HA.me.y.toFixed(2)+' Bahnsteig '+F.zug.l.st[F.zug.halt]?.t);return R.join('\n')}))}
+await A.ende();

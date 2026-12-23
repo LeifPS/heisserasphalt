@@ -1,10 +1,10 @@
 // Regen: alle Streifen und Aufschläge in EINEM Zeichenaufruf, ohne Eckpunktdaten (alles aus gl_InstanceID gewürfelt).
 // Drei Tiefenschichten hängen an der Welt und laufen in Kästen um die Kamera um; eine kleine Höhenkarte hält Dächer und Brücken trocken.
-import {hoehe} from './world.js';
+import {hoehe} from './world.js';import {G} from './state.js';
 const HN=48,S=[[7,1300,9.5],[18,5000,8.6],[42,9000,7.8]],NS=S.reduce((a,s)=>a+s[1],0),NP=2400; // Kasten m, Anzahl, Fallgeschwindigkeit
 const VS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
-uniform mat4 uVP;uniform vec3 uEye,uVel,uFarbe;uniform vec4 uO[3],uK[3];uniform vec2 uPx;uniform float uT,uAn,uNah;uniform sampler2D uH;
+uniform mat4 uVP;uniform vec3 uEye,uVel,uFarbe;uniform vec4 uO[3],uK[3];uniform vec2 uPx;uniform float uT,uAn,uNah;uniform vec4 uZug;uniform float uZugY;uniform sampler2D uH;
 uniform vec4 uLP[6],uLC[6],uLD[6];uniform int uLN;out vec2 q;out vec4 c;flat out float art;
 uint mi(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
 vec3 w3(uint a,uint b){uint x=mi(a+mi(b+77u)),y=mi(x+1u),z=mi(y+2u);return vec3(x>>8,y>>8,z>>8)/16777216.;}
@@ -15,7 +15,7 @@ void main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=v;c=vec4(0);art=0.
   // Höhe läuft durch; bei jedem Umlauf wird der Ort neu gewürfelt, darum wiederholt sich nichts
   float y=w3(uint(id),9u).x*B-uO[l].y,n=floor(y/B);y-=n*B;vec3 r=w3(uint(id),uint(int(n)+100000));if(r.z>uAn)return;
   vec2 xz=mod(r.xy*B-uO[l].xz,B);vec3 p=vec3(xz.x,y,xz.y)-B*.5;float e=length(p);vec3 g=vec3(uK[l].z,-uK[l].y,uK[l].w)-uVel;vec3 d=g*.017*(.7+.6*fract(r.z*37.));
-  float a=smoothstep(B*.5,B*.36,e)*smoothstep(uNah,uNah+.9,e);vec3 w=p+uEye;if(a<=0.||w.y<dach(w.xz))return;
+  float a=smoothstep(B*.5,B*.36,e)*smoothstep(uNah,uNah+.9,e);vec3 w=p+uEye;if(a<=0.||w.y<dach(w.xz))return;if(uZugY>-90.){vec2 z=w.xz-uZug.xy;if(abs(z.x*uZug.w-z.y*uZug.z)<1.5&&abs(z.x*uZug.z+z.y*uZug.w)<38.&&w.y<uZugY)return;}
   vec4 A=uVP*vec4(w-d,1.),Z=uVP*vec4(w+d,1.);if(A.w<.25||Z.w<.25)return;vec2 s=(Z.xy/Z.w-A.xy/A.w)/uPx;float L=length(s);s=L>.01?s/L:vec2(0,1);
   vec4 P=v.y<0.?A:Z;float br=.0034*uVP[1][1]/uPx.y/P.w,b=clamp(br,.75,3.5);P.xy+=vec2(-s.y,s.x)*v.x*b*uPx*P.w;gl_Position=P;
   // schnelle Streifen verteilen ihr Licht auf mehr Länge
@@ -44,7 +44,7 @@ export class Regen{
     if(dt>0){const l=this.le||e,k=1-Math.exp(-dt*14);for(let i=0;i<3;i++){let v=(e[i]-l[i])/dt;if(Math.abs(v)>95)v=0;this.v[i]+=(v-this.v[i])*k}this.le=[...e]}
     S.forEach((s,i)=>{this.D[i]+=s[2]*dt;this.x[i][0]+=wind[0]*dt;this.x[i][1]+=wind[1]*dt});if(an<.02){this.D.fill(0);return}
     this.karte(e);const{p,u}=this.p,O=[],K=[],mo=(a,b)=>((a%b)+b)%b;S.forEach(([B,,f],i)=>{O.push(mo(e[0]-this.x[i][0]-B/2,B),e[1]+this.D[i]-B/2,mo(e[2]-this.x[i][1]-B/2,B),0);K.push(B,f,wind[0],wind[1])});
-    gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,E.VP);gl.uniform3fv(u.uEye,e);gl.uniform3fv(u.uVel,this.v);gl.uniform4fv(u.uO,O);gl.uniform4fv(u.uK,K);gl.uniform2f(u.uPx,2/E.w,2/E.h);gl.uniform1f(u.uT,t%3600);gl.uniform1f(u.uAn,an);gl.uniform1f(u.uNah,nah);
+    gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,E.VP);gl.uniform3fv(u.uEye,e);gl.uniform3fv(u.uVel,this.v);gl.uniform4fv(u.uO,O);gl.uniform4fv(u.uK,K);gl.uniform2f(u.uPx,2/E.w,2/E.h);gl.uniform1f(u.uT,t%3600);gl.uniform1f(u.uAn,an);gl.uniform1f(u.uNah,nah);{const F=G.me?.fahrt,w=F?.zug?.w[F.i];gl.uniform4f(u.uZug,w?.x||0,w?.z||0,w?Math.sin(w.h):0,w?Math.cos(w.h):1);gl.uniform1f(u.uZugY,w?w.y+3.75:-99)}
     const v=E.env,m=(v.hor[0]+v.hor[1]+v.hor[2])/3;gl.uniform3f(u.uFarbe,...v.hor.map(x=>(x*.4+m*.6)*1.1+.012));
     const L=E.lights,n=Math.min(6,L.length),A=[0,1,2].map(()=>new Float32Array(24));for(let i=0;i<n;i++){A[0].set(L[i].slice(0,4),i*4);A[1].set(L[i].slice(4,7),i*4);A[2].set(L[i].slice(7,11),i*4)}gl.uniform4fv(u.uLP,A[0]);gl.uniform4fv(u.uLC,A[1]);gl.uniform4fv(u.uLD,A[2]);gl.uniform1i(u.uLN,n);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.t);gl.uniform1i(u.uH,0);gl.bindVertexArray(E.eva);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,NS+NP)}

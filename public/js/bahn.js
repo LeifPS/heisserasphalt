@@ -7,12 +7,13 @@ import {W,kol,kolS,EXTRA,GL as GLAS} from './world.js';
 import {LINIEN_B,gleisP,gleisArt,gleisD,kueste,UEB,aufStrasse} from './land.js';
 import {TAKT,ZL,SP,spur,zugPos,zugAbfahrten} from './fahrplan.js';
 import {schaden,funken} from './physik.js';
+import {baueInnen,zeichneInnen,einsteigen,zugFahrt as fahrtInnen,zugRaus,raus} from './zuginnen.js';
 // alle Bahnsteiganlagen in fester Reihenfolge; der Hauptbahnhof kommt je Linie einmal vor
 export const HALTE=LINIEN_B.flatMap(l=>l.st.map((st,i)=>({l,st,i})));
 HALTE.forEach(({st},i)=>SCHILDER.push(['bhf'+i,st.t,'#123a8c','#fff',284,44]));
 LINIEN_B.forEach((l,i)=>SCHILDER.push(['re'+i,l.n,l.farbe,'#fff',106,44]));SCHILDER.push(['bahnhof','BAHNHOF','#123a8c','#fff',420,80],['hbf','MARIENTHAL HBF','#123a8c','#fff',640,80]);
 export {TAKT,ZL,zugPos,zugAbfahrten};
-export const ZUEGE=LINIEN_B.flatMap(l=>Array.from({length:l.nz},(_,n)=>({l,n,s:0,dir:1,v:0,halt:-1,w:[{},{},{}],auf:0})));
+export const ZUEGE=LINIEN_B.flatMap(l=>Array.from({length:l.nz},(_,n)=>({l,n,s:0,dir:1,v:0,halt:-1,w:[{},{},{}],auf:0})));ZUEGE.forEach((z,i)=>z.nr=i);
 // ---------- Bauen ----------
 let me={};
 EXTRA.push(E=>{
@@ -87,7 +88,7 @@ EXTRA.push(E=>{
     for(const x of[1,-1]){for(let i=0;i<11;i++){const z=-10.4+i*2.08;if(Math.abs(Math.abs(z)-6.2)<1)continue;b.box(x*1.44,2.42,z,.05,1.36,.16,'#d9dcde',M.LACK)}for(const z of[6.2,-6.2])b.box(x*1.44,2.0,z,.05,2.2,1.5,'#0f1215');decal(b,re,x*1.47,1.36,0,1.5,{ry:x*Math.PI/2});for(const z of[8.6,-8.6])for(const q of[1.2,-1.2])b.cyl(x*.75,.62,z+q,.44,.44,.14,'#3a3d42',M.METALL,14,'x')}for(const z of[8.6,-8.6])b.box(0,.55,z,2.1,.3,3.4,'#24272b');
     if(kopf){const z=L/2;b.poly([[-1.43,1.75,z-.02],[1.43,1.75,z-.02],[1.25,3.1,z-1.5],[-1.25,3.1,z-1.5]],'#10151a',M.METALL).box(0,3.3,z-1.75,2.7,.5,.9,R,M.LACK,{ch:.12}).box(0,1.3,z+.02,2.7,.75,.12,'#f2f0ea',M.LACK,{ch:.05});for(const s of[1,-1]){b.poly([[s*1.43,1.75,z-.02],[s*1.25,3.1,z-1.5],[s*1.43,3.1,z-1.9],[s*1.43,1.75,z-1.9]],'#1c2228',M.METALL);b.poly([[s*1.43,1.75,z-1.9],[s*1.43,3.1,z-1.9],[s*1.25,3.1,z-1.5],[s*1.43,1.75,z-.02]],'#1c2228',M.METALL);b.box(s*.95,1.4,z+.1,.42,.2,.06,'#fff6dc',M.LAMPE).box(s*.5,1.4,z+.1,.2,.14,.06,'#ff2a1a',M.LAMPE)}b.box(0,.75,z+.1,1.6,.3,.5,'#24272b');decal(b,re,0,3.28,z-1.28,.9,{licht:1})}
     else{b.box(0,4,-7,1.4,.12,.3,'#555');for(const s of[1,-1])b.box(0,4.5,-7+s*.45,.1,.08,1.5,'#444',M.METALL,{rx:s*.72});b.box(0,5.05,-7,1.7,.06,.3,'#333')}b.box(0,2,-L/2-.3,1.9,2.6,.7,'#22262a');if(!kopf)b.box(0,2,L/2+.3,1.9,2.6,.7,'#22262a');return E.mesh(b)};
-  me.kopf=LINIEN_B.map(l=>wagen(1,l));me.mitte=LINIEN_B.map(l=>wagen(0,l));let b=new MB();b.box(0,0,0,.06,2.15,1.46,'#e6e8ea',M.LACK).box(.02,.35,0,.05,1,.9,'#1c2228',M.METALL);me.tuer=E.mesh(b);b=new MB();b.box(2.9,0,0,5.8,.13,.1,'#f4f2ec');for(let i=0;i<4;i++)b.box(.9+i*1.45,0,0,.7,.135,.105,'#d8241c');b.box(-.5,0,0,.9,.3,.22,'#8d9398');me.arm=E.mesh(b)});
+  me.kopf=LINIEN_B.map(l=>wagen(1,l));me.mitte=LINIEN_B.map(l=>wagen(0,l));let b=new MB();b.box(0,0,0,.06,2.15,1.46,'#e6e8ea',M.LACK).box(.02,.35,0,.05,1,.9,'#1c2228',M.METALL);me.tuer=E.mesh(b);b=new MB();b.box(2.9,0,0,5.8,.13,.1,'#f4f2ec');for(let i=0;i<4;i++)b.box(.9+i*1.45,0,0,.7,.135,.105,'#d8241c');b.box(-.5,0,0,.9,.3,.22,'#8d9398');me.arm=E.mesh(b);baueInnen(E,HALTE)});
 // ---------- Jeder Schritt ----------
 const lok=(w,x,z)=>{const S=Math.sin(w.h),K=Math.cos(w.h),a=x-w.x,b=z-w.z;return[a*K-b*S,a*S+b*K]};
 let glT=0;
@@ -108,14 +109,11 @@ export function schranke(c,weit=60){for(const u of UEB){if(!u.zu)continue;const 
 // ---------- Mitfahren ----------
 export const preis=3;
 const ziele=z=>z.l.st[z.dir>0?z.l.st.length-1:0].t,umst=s=>s.hbf?' (Umsteigen: '+LINIEN_B.map(l=>l.n).join(', ')+')':'';
-export function zugAngebot(){const m=G.me;for(const z of ZUEGE){if(z.halt<0||z.auf<.5)continue;for(let i=0;i<3;i++){const w=z.w[i],[l,f]=lok(w,m.x,m.z);if(Math.abs(l)<4.6&&Math.abs(f)<12&&m.y>.6)return{t:`${z.l.n} nach ${ziele(z)} einsteigen (${preis} $)`,j:1,f:()=>{if(m.geld<preis){G.hud.meldung('Kein Ticket',`Die Fahrt kostet ${preis} $.`,2);return}G.geld(-preis);m.fahrt={zug:z,i,seite:Math.sign(l)||1,k:{kind:'bus',L:15,W:3,w:0}};G.ton?.tuer(m.x,m.z);G.hud.meldung(z.l.n,`Richtung ${ziele(z)}. Nächster Halt: ${z.l.st[z.next]?.t}`,3)}}}}return null}
-export function zugFahrt(F){const m=G.me,z=F.zug,w=z.w[F.i],k=F.k;Object.assign(k,{x:w.x,y:w.y+.6,z:w.z,h:w.h,vx:w.vx,vz:w.vz});m.x=w.x;m.z=w.z;m.y=w.y+.95;m.h=w.h;m.v=0;m.vy=0;if(z.ab!=F.ab&&z.halt<0){if(F.ab!=null)G.hud.meldung('Nächster Halt',z.l.st[z.next].t+umst(z.l.st[z.next]),z.l.st[z.next].hbf?4:2.6);F.ab=z.ab}}
-export function zugRaus(F){const z=F.zug;if(z.halt<0||z.auf<.4)return{t:`Nächster Halt: ${z.l.st[z.halt<0?z.next:z.halt].t}`,f:()=>{}};return{t:`In ${z.l.st[z.halt].t} aussteigen`,f:()=>{const m=G.me,w=z.w[F.i],p=gleisP(z.l,z.s),S=Math.sin(w.h),K=Math.cos(w.h);
-  // rechts in Fahrtrichtung liegt der Bahnsteig des eigenen Gleises
-  const o=spur(z.l,z.s,z.dir)>0?1:-1;m.x=w.x-p.dz*o*3.4+p.dx*rnd(-3,3);m.z=w.z+p.dx*o*3.4+p.dz*rnd(-3,3);m.y=.95;m.fahrt=null;G.cam.yaw=Math.atan2(-p.dz*o,p.dx*o);G.ton?.tuer(m.x,m.z)}}}
+export function zugAngebot(){const m=G.me;for(const z of ZUEGE){if(z.halt<0||z.auf<.5)continue;for(let i=0;i<3;i++){const w=z.w[i],[l,f]=lok(w,m.x,m.z);if(Math.abs(l)<4.6&&Math.abs(f)<12&&m.y>.6)return{t:`${z.l.n} nach ${ziele(z)} einsteigen (${preis} $)`,j:1,f:()=>{if(m.geld<preis){G.hud.meldung('Kein Ticket',`Die Fahrt kostet ${preis} $.`,2);return}G.geld(-preis);m.fahrt=einsteigen(z,i,l);m.fahrt.nr=z.nr;G.ton?.tuer(m.x,m.z);G.hud.meldung(z.l.n,`Richtung ${ziele(z)}. Nächster Halt: ${z.l.st[z.next]?.t}`,3)}}}}return null}
+export function zugFahrt(F,dt){const z=F.zug;fahrtInnen(F,dt);if(z.ab!=F.ab&&z.halt<0){if(F.ab!=null)G.hud.meldung('Nächster Halt',z.l.st[z.next].t+umst(z.l.st[z.next]),z.l.st[z.next].hbf?4:2.6);F.ab=z.ab}}
 // ---------- Zeichnen ----------
 const A=M4.id();
-export function bahnZeichne(E){const c=G.cam,n=E.env.night;for(const z of ZUEGE)z.w.forEach((w,i)=>{const d=hyp(w.x-c.x,w.z-c.z);if(d>750||d>40&&!E.vis(w.x,w.y+2,w.z,14))return;M4.trs(A,w.x,w.y+.12,w.z,w.h+(i==2?Math.PI:0),i==2?w.n:-w.n);E.add((i==1?me.mitte:me.kopf)[z.l.i],A);const S=Math.sin(w.h),K=Math.cos(w.h);if(d<160)for(const s of[1,-1])for(const q of[6.2,-6.2]){const a=z.auf*1.35,x=s*(1.475+Math.min(.05,a)),f=q+a;M4.trs(A,w.x+K*x+S*f,w.y+2.1,w.z-S*x+K*f,w.h+(s>0?0:Math.PI));E.add(me.tuer,A)}
-    if(n>.15&&d<260){if(i==0)for(const s of[1,-1])E.part(w.x+S*12.6+K*s*.95,w.y+1.55,w.z+K*12.6-S*s*.95,1.6,1,.95,.8,.6*n,1);if(i==0&&d<90)E.light(w.x+S*13,w.y+1.8,w.z+K*13,46,4*n,3.8*n,3.2*n,[S,-.06,K],.85);if(d<70)E.light(w.x,w.y+3,w.z,14,1.5*n,1.35*n,1*n)}});
+export function bahnZeichne(E){const c=G.cam,n=E.env.night;for(const z of ZUEGE)z.w.forEach((w,i)=>{const d=hyp(w.x-c.x,w.z-c.z);if(d>750||d>40&&!E.vis(w.x,w.y+2,w.z,14))return;M4.trs(A,w.x,w.y+.12,w.z,w.h+(i==2?Math.PI:0),i==2?w.n:-w.n);const S=Math.sin(w.h),K=Math.cos(w.h),innen=d<55||G.me.fahrt?.zug==z;if(innen)zeichneInnen(E,z,i,A,d);else E.add((i==1?me.mitte:me.kopf)[z.l.i],A);if(d<160&&!innen)for(const s of[1,-1])for(const q of[6.2,-6.2]){const a=z.auf*1.35,x=s*(1.475+Math.min(.05,a)),f=q+a;M4.trs(A,w.x+K*x+S*f,w.y+2.1,w.z-S*x+K*f,w.h+(s>0?0:Math.PI));E.add(me.tuer,A)}
+    if(n>.15&&d<260){if(i==0)for(const s of[1,-1])E.part(w.x+S*12.6+K*s*.95,w.y+1.55,w.z+K*12.6-S*s*.95,1.6,1,.95,.8,.6*n,1);if(i==0&&d<90)E.light(w.x+S*13,w.y+1.8,w.z+K*13,46,4*n,3.8*n,3.2*n,[S,-.06,K],.85);if(d<70&&!innen)E.light(w.x,w.y+3,w.z,14,1.5*n,1.35*n,1*n)}});
   for(const u of UEB)if(hyp(u.x-c.x,u.z-c.z)<320)u.arm.forEach((a,i)=>{const w=(1-(u.w||0))*1.45;M4.trs(A,a.x,1.05,a.z,Math.atan2(-a.dz,a.dx),0,w);E.add(me.arm,A);if(u.zu&&(G.t*1.8+i*.5)%1<.5)E.part(a.x,2.3,a.z,.8,1,.1,.05,.9,1)})}
-G.fahrtSchritt=F=>F.zug?zugFahrt(F):F.schritt(F);G.fahrtRaus=F=>F.zug?zugRaus(F):F.raus(F);
+G.fahrtSchritt=(F,dt)=>F.zug?zugFahrt(F,dt):F.schritt(F);G.fahrtRaus=F=>F.zug?zugRaus(F):F.raus(F);

@@ -28,6 +28,6 @@ export class Raum{
 const zahlen=(a,i,j)=>{for(;i<=j;i++)if(!Number.isFinite(a[i]))return false;return true};
 const id24=a=>Array.isArray(a)&&typeof a[0]=='string'&&a[0].length<24;
 // Kaputte Einträge fallen einzeln raus. Früher ging dadurch der ganze Stand verloren und der Spieler fror für alle ein
-const sauberS=m=>Array.isArray(m.m)&&zahlen(m.m,0,7)&&Array.isArray(m.c)&&Array.isArray(m.p)?{t:'s',z:Number.isFinite(m.z)?m.z:undefined,m:m.m.slice(0,12),c:m.c.slice(0,60).filter(c=>id24(c)&&zahlen(c,1,12)),p:m.p.slice(0,60).filter(p=>id24(p)&&zahlen(p,1,9))}:null;
+const sauberS=m=>Array.isArray(m.m)&&zahlen(m.m,0,7)&&Array.isArray(m.c)&&Array.isArray(m.p)?{t:'s',z:Number.isFinite(m.z)?m.z:undefined,m:m.m.slice(0,13).map((v,i)=>i==12&&!Number.isFinite(v)?0:v),c:m.c.slice(0,60).filter(c=>id24(c)&&zahlen(c,1,12)),p:m.p.slice(0,60).filter(p=>id24(p)&&zahlen(p,1,9))}:null;
 export const sauber=n=>String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,16);
 export const raumName=n=>/^[a-z0-9-]{3,24}$/.test(n)?n:null;
