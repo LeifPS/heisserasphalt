@@ -2,6 +2,7 @@
 import {MB,M4,rgb} from './engine.js';
 import {KZL,decal,SPEC,CARS,WMODELL,LENKRAD,figuren,PROPS,BAEUME} from './models.js';
 import {netzFuer} from './schaeden.js';
+import {felge,tuneZeichne} from './tuning.js';
 let KZ,E,F,WM={},PM={},LR,modelle={};const A=M4.id(),B=M4.id(),C=M4.id(),D=M4.id(),R=M4.id();
 export const FARBE={};
 const f3=c=>FARBE[c]||(FARBE[c]=rgb(c));
@@ -18,7 +19,7 @@ const BLENDKZ={sport:[[0,.5,-2.244,Math.PI]],keil:[[0,.64,-2.219,Math.PI]],hyper
 export function drawCar(c,dist=0){const m=modell(c.kind),t=c.color?f3(c.color):[1,1,1],f=(c.lights?1:0)|(c.brake?2:0)|(c.siren?4:0)|(c.wreck?8:0);
   M4.trs(X,c.x,c.y||0,c.z,c.h,c.pitch||0,c.roll||0);const dn=c.dm?netzFuer(E,c,dist):null;E.add(dn?dn.body:m.body,X,...t,f);const gm=dn?dn.glass:m.glass;if(gm&&!c.wreck)E.add(gm,X,1,1,1,0);if(dn?.extra)E.add(dn.extra,X,1,1,1,f&8);if(m.inner&&dist<55)E.add(m.inner,X,1,1,1,c.wreck?8:0);
   for(let di=0;di<m.doors.length;di++){const d=m.doors[di],dt=dn?.tuer[di],a=d.s>0?c.doorL||0:c.doorR||0;M4.trs(B,d.p[0],d.p[1],d.p[2],-d.s*a);M4.mul(C,X,B);E.add(dt?dt.m:d.m,C,...t,f&8);if(!c.wreck){const g=dt?dt.g:d.g;if(g)E.add(g,C,1,1,1,0);if(dt?.ri)E.add(dt.ri,C)}}
-  if(!c.wreck||c.kind!='x')m.wheels.forEach((w,i)=>{const me=m.wheel4?m.wheel4[i]:m.wheel;if(!me)return;M4.trs(B,w[0],w[1]-(c.pitch||0)*0,w[2],w[3]?c.steer||0:0,c.rot||0);M4.trs(D,c.x,c.y||0,c.z,c.h);M4.mul(C,D,B);E.add(me,C,1,1,1,f&8)});
+  if(!c.wreck||c.kind!='x')m.wheels.forEach((w,i)=>{let me=m.wheel4?m.wheel4[i]:m.wheel;if(!me)return;if(c.tu?.fe)me=felge(m.R,c.tu.fe)||me;M4.trs(B,w[0],w[1]-(c.pitch||0)*0,w[2],w[3]?c.steer||0:0,c.rot||0);M4.trs(D,c.x,c.y||0,c.z,c.h);M4.mul(C,D,B);E.add(me,C,1,1,1,f&8)});
   if(dist<30&&m.steer){M4.trs(B,m.steer[0],m.steer[1],m.steer[2],Math.PI,m.steer[3]*-1);M4.mul(C,X,B);M4.trs(B,0,0,0,0,0,(c.steer||0)*3);M4.mul(D,C,B);E.add(LR,D)}
   if(dist<45&&!c.wreck&&c.kzI!=null){const q=m.kzP||(m.kzP=BLENDKZ[c.kind]||[]);for(const p of q){M4.trs(B,p[0],p[1],p[2],p[3]);M4.mul(C,X,B);E.add(KZ[c.kzI],C)}}
   if(m.steerB&&dist<30){const r=m.steerB.r,p=m.steerB.p;R.set([r[0],r[1],r[2],0,r[3],r[4],r[5],0,r[6],r[7],r[8],0,p[0],p[1],p[2],1]);M4.trs(B,0,0,0,(c.steer||0)*3);M4.mul(C,R,B);M4.mul(D,X,C);E.add(m.steerB.m,D)}
@@ -27,6 +28,7 @@ export function drawCar(c,dist=0){const m=modell(c.kind),t=c.color?f3(c.color):[
   if(m.turret){M4.trs(B,...m.turret.p,(c.aim??c.h)-c.h);M4.mul(C,X,B);E.add(m.turret.m,C,...t,f)}
   if(m.prop){M4.trs(B,...m.prop.p,0,0,c.spin||0);M4.mul(C,X,B);E.add(m.prop.m,C,...t)}
   if(m.rotor){M4.trs(B,...m.rotor.p,c.spin||0);M4.mul(C,X,B);E.add(m.rotor.m,C);M4.trs(B,...m.heck.p,0,(c.spin||0)*1.7);M4.mul(C,X,B);E.add(m.heck.m,C)}
+  if(c.tu)tuneZeichne(E,c,X,t,f,dist);
   return X}
 // Stoffliste je Figur: {kopf,rumpf,haut,oben,unten}
 export const HAUT=['#f0c8a4','#e0ac82','#c68a5c','#8f5a38','#5f3a26'];

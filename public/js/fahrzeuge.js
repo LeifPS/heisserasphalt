@@ -1,6 +1,7 @@
 // Zusätzliche Fahrzeuge: erweitert SPEC, CARS, ZIVIL, PARK beim Import.
 import {MB,MAT as M} from './engine.js';
 import {SPEC,CARS,ZIVIL,PARK,SCHRIFT,loft,truckBase,cab,blaulicht,wheel,SED,decal,polFarbe,polTuer,DK,GU,CH,IN} from './models.js';
+import './flotte.js';
 SCHRIFT.push(['fzKutter','TRUDE','#ffffff'],['fzBest','BESTATTUNGEN','#d8c890'],['fzSpur','NORDSPUR LOGISTIK','#1f3a5a'],['fzWasser','WASSERSCHUTZ','#0d47b8'],['fzAbs','PANNENHILFE','#1b1d21'],['fzMuell','STADTREINIGUNG','#ffffff']);
 const PI=Math.PI,LK=['#ffffff',M.LACK],ME=[CH,M.METALL],SW=[DK,0];
 // Rohr von Punkt a nach c

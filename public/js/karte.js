@@ -21,7 +21,7 @@ export const weite=d=>d<995?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).
 export const ARTEN={
   waffen:{n:'Waffenladen',d:'Waffen, Munition und Schutzwesten',g:'laden',p:1},
   kleid:{n:'Kleidung',d:'Neues Outfit, damit dich niemand wiedererkennt',g:'laden',p:3},
-  lack:{n:'Lackiererei',d:'Neue Farbe, neue Schilder und Reparatur für 150 $',g:'laden',p:2},
+  lack:{n:'Tuning-Werkstatt',d:'Eigene Autos umbauen und abholen, andere umlackieren',g:'laden',p:2},
   garage:{n:'Autoankauf',d:'Hier verkaufst du Autos',g:'laden',p:3},
   autohaus:{n:'Autohaus',d:'Autos kaufen und kostenlos wieder abholen',g:'laden',p:3},
   klinik:{n:'Klinik',d:'Hier kommst du nach einem K.o. wieder zu dir',g:'laden',p:2},

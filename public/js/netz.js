@@ -38,6 +38,7 @@ function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(document.hidden&&(m
   else if(m.k=='look'){if(s&&m.l&&typeof m.l=='object'){const k={};for(const f of['haut','oben','unten'])k[f]=/^#[0-9a-f]{6}$/i.test(m.l[f])?m.l[f]:'#888888';k.kopf=Math.min(11,Math.max(0,m.l.kopf|0));k.rumpf=Math.min(6,Math.max(0,m.l.rumpf|0));s.k=k}}
   else if(m.k=='delle'){const c=G.cars.get(m.id),v=m.v;if(c&&!c.own&&Array.isArray(v)&&v.length==5&&v.every(Number.isFinite))delle(c,v[0],v[1],v[2],Math.min(.7,Math.max(0,v[3])),Math.min(1.7,Math.max(.2,v[4])),false)}
   else if(m.k=='coup')G.coupEv?.(m);
+  else if(m.k=='tu')G.tuEv?.(m);
   else if(m.k=='hupe'){if(s)G.ton?.hupe(s.x,s.z)}
 }
 let sT=0,tick=0,schl=0,spT=0;

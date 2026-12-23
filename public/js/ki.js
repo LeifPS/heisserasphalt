@@ -103,23 +103,23 @@ G.pedSchaden=(p,d,von,kx=0,kz=0,o={})=>{if(p.tot)return;if(!p.own){G.netz?.ev({k
 
 // ---------- Nachschub ----------
 // Welche Autos wo stehen: Supersportwagen nur bei Villen, Lieferwagen im Gewerbe, normale Autos in Wohngegenden
-const WO={normal:['limousine','kombi','kleinwagen','kleinwagen','suv','limousine','kombi','kleinwagen','pickup','roller'],
-  R:['kombi','kleinwagen','limousine','suv','kombi','kleinwagen','limousine','roller','oldtimer','motorrad','kleinwagen','pickup'],
-  V:['suv','limousine','coupe','cabrio','suv','sport','limousine','suv','keil','coupe','kombi','hyper'],
+const WO={normal:['limousine','kombi','kleinwagen','knirps','suv','familie','kombi','kleinwagen','pickup','roller','wiesel','limousine'],
+  R:['kombi','kleinwagen','familie','suv','volta','knirps','kombi','kleinwagen','limousine','roller','oldtimer','motorrad','kleinwagen','pickup'],
+  V:['suv','limousine','coupe','cabrio','suv','sport','limousine','suv','keil','coupe','kombi','regent','volta','falke','familie'],
   D:['limousine','limousine','suv','taxi','kombi','coupe','limousine','kleinwagen','suv','roller'],
   I:['transporter','pickup','transporter','kombi','laster','pickup','kleinwagen'],G:['transporter','pickup','kombi','transporter'],
   3:['pickup','kleinwagen','gelaende','traktor','oldtimer','quad','pickup','kombi'],T:['kombi','limousine','kleinwagen','transporter','pickup'],c:['kombi','wohnmobil','suv','buggy','wohnmobil','quad','kleinwagen'],o:['limousine','wohnmobil','cabrio','suv','coupe','kombi','limousine'],J:['muscle','oldtimer','kombi','pickup'],Q:['bus','kombi','kleinwagen','limousine','suv']};WO[2]=WO[1]=WO.f=WO.g=WO.I;WO.b=WO[3];WO.h=WO.t=WO.R;WO.N=WO.K=WO.S=WO.X=['kleinwagen','limousine','kombi','taxi','suv','kleinwagen','roller','limousine','motorrad','coupe'];
 const parkAuto=s=>{const L=(WO[s.zo]||WO.normal).filter(k=>CARS[k]);return L[(s.id*7919+13)%L.length]};
 // Verkehr: fast nur Alltagsautos, selten mal etwas Teures
-const FAHRT={stadt:['limousine','limousine','kombi','kombi','kleinwagen','kleinwagen','kleinwagen','suv','suv','taxi','taxi','pickup','transporter','paket','roller','motorrad','oldtimer','gelaende','muellwagen'],land:['wohnmobil','limousine','kombi','kleinwagen','pickup','gelaende','suv','transporter','oldtimer','motorrad','kombi'],bahn:['limousine','kombi','suv','kleinwagen','laster','laster','transporter','limousine','kombi','motorrad','coupe','wohnmobil','wohnmobil','rennmaschine']};FAHRT.ort=FAHRT.land;
-const SELTEN=['leichenwagen','muscle','coupe','cabrio','eiswagen','abschlepper','rettung','feuerwehr','stretchlimo','muscle','coupe'],LUXUS=['sport','keil','hyper'];
+const FAHRT={stadt:['limousine','familie','knirps','wiesel','volta','limousine','kombi','kombi','kleinwagen','kleinwagen','kleinwagen','suv','suv','taxi','taxi','pickup','transporter','paket','roller','motorrad','oldtimer','gelaende','muellwagen'],land:['wohnmobil','familie','mammut','limousine','kombi','kleinwagen','pickup','gelaende','suv','transporter','oldtimer','motorrad','kombi'],bahn:['limousine','familie','volta','kombi','suv','kleinwagen','laster','laster','transporter','limousine','kombi','motorrad','coupe','wohnmobil','wohnmobil','rennmaschine']};FAHRT.ort=FAHRT.land;
+const SELTEN=['sakura','bueffel','polar','mammut','wiesel','volta','leichenwagen','muscle','coupe','cabrio','eiswagen','abschlepper','rettung','feuerwehr','stretchlimo','muscle','coupe'],LUXUS=['sport','keil','regent','falke'];
 export const verkehr=t=>{const z=Math.random(),k=z>.955?'polizei':z<.012?pick(LUXUS):z<.07?pick(SELTEN):pick(FAHRT[t]);return CARS[k]?k:'limousine'};
 // Streifenwagen im normalen Verkehr
 const streif=c=>{if(c.kind=='polizei'){c.drv.t='cop';c.ai.streife=1}return c};
 let nT=0;const ferne=(x,z)=>{let d=1e9;for(const s of[G.me,...G.spieler.values()])d=Math.min(d,hyp(s.x-x,s.z-z));return d};
 export function nachschub(dt){nT-=dt;if(nT>0)return;nT=G.t<4?.01:.22;const m=G.me,E=G.E;
   // Parkplätze
-  for(const s of W.park){const id='k'+s.id,d=hyp(s.x-m.x,s.z-m.z),c=G.cars.get(id);if(d<115&&!c&&!G.taken.has(s.id)&&(d>45||!E.vis(s.x,1,s.z,3)||G.t<2)){let k=s.pol||s.fest||parkAuto(s);if(!CARS[k])continue;const f=CARS[k].f;let fr=true;for(const o of G.cars.values())if(hyp(o.x-s.x,o.z-s.z)<4){fr=false;break}if(fr)neuesAuto({id,kind:k,color:f[(s.id*31)%f.length],x:s.x,z:s.z,y:s.y,h:s.h,spot:s.id,own:false,extra:{frei:true}})}else if(c&&c.frei&&d>150)G.cars.delete(id)}
+  for(const s of W.park){const id='k'+s.id,d=hyp(s.x-m.x,s.z-m.z),c=G.cars.get(id);if(d<115&&!c&&!G.taken.has(s.id)&&(d>45||!E.vis(s.x,1,s.z,3)||G.t<2)){let k=s.pol||s.fest||parkAuto(s);if(!CARS[k])continue;const f=CARS[k].f;let fr=true;for(const o of G.cars.values())if(hyp(o.x-s.x,o.z-s.z)<4){fr=false;break}if(fr)neuesAuto({id,kind:k,color:f[(s.id*31)%f.length],x:s.x,z:s.z,y:s.y,h:s.h,spot:s.id,own:false,extra:{frei:true,schau:s.schau}})}else if(c&&c.frei&&d>150)G.cars.delete(id)}
   for(const[s,t]of G.taken)if(G.t-t>240){const q=s>=1e5?W.park.find(p=>p.id==s):W.park[s];if(q&&ferne(q.x,q.z)>120&&!G.cars.has('k'+s))G.taken.delete(s)}
   // Verkehr
   let n=0,pn=0;for(const c of G.cars.values()){const d=dist(c,m);if(c.ai&&!c.ai.pol||!c.own&&!c.frei&&c.drv?.t=='npc')if(d<(m.x<-420?260:170))n++;if(c.own&&!c.frei&&c!=m.car&&!c.auftrag&&c.ai?.linie==null&&ferne(c.x,c.z)>(c.ai?(c.ai.g?300:185):c.meins?260:150)&&!(c.ai?.pol&&G.sterne))G.cars.delete(c.id);if(c.ai?.steh>(c.ai?.linie!=null?45:13)&&!c.ai.pol&&!c.auftrag&&c.own&&(d>45||!E.vis(c.x,1,c.z,3))){G.cars.delete(c.id);continue}if(c.wreck&&c.own&&G.t-c.wT>30&&!E.vis(c.x,1,c.z,3))G.cars.delete(c.id);if(!c.own&&!c.frei&&G.t-(c.nT||0)>3)G.cars.delete(c.id)}
