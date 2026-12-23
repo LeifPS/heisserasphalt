@@ -8,6 +8,7 @@ import {ANGEBOTE,LEBEN,IMMER} from './neuleben.js';
 import {KLEIDER} from './inhalt.js';
 import {TIERE,auswahl,kaufe,nimm,meins} from './tiere.js';
 import {automat} from './spielhalle.js';
+import {starteSchicht} from './schicht.js';
 import {heil} from './schaeden.js';
 import {aussen,nah,boden} from './world.js';
 import {aufStrasse,gleisD,kueste,bergH,vorort} from './land.js';
@@ -30,6 +31,7 @@ const gab={};
 function liefere(l){const P=LADENORTE.filter(q=>q!=l&&zu(q)>120&&zu(q)<4200),nahe=P.filter(q=>zu(q)<1600),q=(nahe.length>2?nahe:P)[Math.random()*(nahe.length>2?nahe:P).length|0];if(!q)return;const d=zu(q),lohn=Math.round((60+d*.16)/10)*10,was={baecker:'drei Brote',konditor:'eine Hochzeitstorte',buch:'ein Bücherpaket',blumen:'einen Blumenstrauß',fisch:'eine Kiste Fisch',eis:'eine Eisbombe',musik:'eine Gitarre',spielzeug:'ein Riesenkuscheltier',zoo:'einen Sack Futter',kunst:'ein Gemälde',juwelier:'einen Ring',pizza:'fünf Pizzen',elektro:'einen Fernseher',werkzeug:'eine Kiste Schrauben',schuhe:'zwei Paar Schuhe',post:'ein Eilpaket'}[l.typ]||'ein Paket';
   G.jobWeg(true);const j=G.job={k:'frei',n:'Lieferung für '+l.n,t:0,zeit:55+d*.11,text:()=>`Bring ${was} zu ${q.n} in ${q.ort}`,schritt(dt){if(G.me.tot){G.jobWeg(true);return}j.zeit-=dt;G.ziel={x:q.x,z:q.z,r:3};if(j.zeit<=0&&!j.spaet){j.spaet=1;sag('Etwas spät','Bring es trotzdem hin, es gibt noch die Hälfte.',3)}if(zu(q)<4.5&&!G.me.car){const g=Math.round(lohn*(j.spaet?.5:1)/10)*10;G.jobWeg(true);G.geld(g);G.me.stat.jobs++;G.me.stat.liefer=(G.me.stat.liefer||0)+1;G.ton?.jubel();sag('Geliefert!',`${q.n} zahlt ${eur(g)}.`,4)}}};G.hud.job(j.n,j.text());G.ton?.start();sag(j.n,`${was[0].toUpperCase()+was.slice(1)} nach ${q.ort}, ${weg(d)}. Lohn ${eur(lohn)}.`,5)}
 const liefer=l=>({id:'lief',kinder:true,n:'Lieferung übernehmen',p:0,gratis:G.job?'Du hast schon einen Auftrag':'Los',aus:!!G.job,i:'Ein Kunde wartet, Trinkgeld inklusive',mal:bild('📦','#6a4a2a'),f(){G.hud.zu();liefere(l)}});
+const arbeit=l=>({id:'arb',kinder:true,n:'Hier arbeiten',p:0,gratis:G.job?'Du hast schon einen Auftrag':'Schicht beginnen',aus:!!G.job,i:'Bediene die Kundschaft an der Theke, solange du willst',mal:bild('🛍️','#2f6a5a'),f(){G.hud.zu();G.verkaufIn=l;starteSchicht('verkauf')}});
 // ---------- Schatzkarten ----------
 const truhe={x:0,z:0,y:0,auf:0};
 function schatz(l){const v=VORORTE.find(v=>v.n==l.ort),cx=v?.x||0,cz=v?.z||0;let p=null;for(let i=0;i<500&&!p;i++){const a=Math.random()*6.283,r=(v?Math.max(v.ni,v.nj)*36:330)+40+Math.random()*260,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(kueste(x,z)>-15||aufStrasse(x,z,3)||gleisD(x,z)<14||vorort(x,z,12)||Math.abs(bergH(x+3,z)-bergH(x-3,z))>1.4||aussen(x,z)>30||nah(x,z).some(c=>x>c.x0-1.5&&x<c.x1+1.5&&z>c.z0-1.5&&z<c.z1+1.5))continue;p={x,z}}
@@ -52,7 +54,7 @@ const EXTRA={
   sport:()=>[{id:'riegel',kinder:true,n:'Energieriegel',p:20,i:'Drei Minuten schneller laufen',mal:bild('⚡'),f(){schwung(180);sag('Volle Energie','',2)}}],
   optiker:()=>[{id:'fern',kinder:true,n:'Sehtest',p:10,i:'Zeigt das nächste Wahrzeichen, das dir fehlt',mal:bild('👓'),f(){const b=(G.kartenOrte||[]).filter(o=>o.art=='wahrzeichen'&&/noch nicht/.test(o.d)).sort((a,b)=>zu(a)-zu(b))[0];if(b){G.hud.zu();G.marke={x:b.x,z:b.z};sag('Gestochen scharf',b.n+', '+weg(zu(b))+' entfernt.',4)}}}]};
 const karte=l=>({id:'schatz',kinder:true,n:'Schatzkarte',p:120,aus:!!G.job,gratis:G.job?'Erst den Auftrag beenden':'',i:'Führt zu einer vergrabenen Truhe in der Nähe',mal:bild('🗺️','#7a5a2a'),f(){G.hud.zu();schatz(l)}});
-const waren=l=>[...(EXTRA[l.typ]?.(l)||[]),...(TYP[l.typ].a=='essen'?essen(l):[]),...(['buch','antik','karten','angel','souvenir','foto'].includes(l.typ)?[karte(l)]:[]),andenken(l),liefer(l),pass()];
+const waren=l=>[...(EXTRA[l.typ]?.(l)||[]),...(TYP[l.typ].a=='essen'?essen(l):[]),...(['buch','antik','karten','angel','souvenir','foto'].includes(l.typ)?[karte(l)]:[]),andenken(l),liefer(l),...(l.typ!='spielhalle'?[arbeit(l)]:[]),pass()];
 const GRUSS=['Schön, dass du da bist.','Was darf es sein?','Heute alles frisch.','Sieh dich ruhig um.','Du warst lange nicht hier!','Für dich nur das Beste.'];
 ANGEBOTE.unshift(()=>{const m=G.me;if(m.car||m.tot||m.fahrt||G.menu)return null;for(const q of W.laeden){if(Math.abs(q.x-m.x)>4||Math.abs(q.z-m.z)>4||m.y>3)continue;const l=q.l,T=TYP[l.typ];
     if(hyp(q.kx-m.x,q.kz-m.z)<.75&&!G.kind){if(G.t<l.t+300)return{t:'Die Kasse ist leer',f(){}};const viel=T.k>=800;return{t:viel?`${l.n} ausrauben`:'Kasse ausrauben',rot:1,halt:viel?6:3,kinder:false,start(){for(const p of G.peds.values())if(dist(p,m)<14&&p.typ=='zivil'&&p.own){p.st='hoch';p.bis=G.t+9}},f(){const g=Math.round(T.k*(.8+Math.random()*.6)/10)*10;l.t=G.t;G.ton?.alarm();G.geld(g);G.verbrechen(viel?90:45,'Raubüberfall',viel?3:2,{laut:1});sag(viel?'Beute eingesackt':'Kasse geleert',`+${eur(g)}. Der Alarm läuft!`,3)}}}

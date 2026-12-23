@@ -35,7 +35,7 @@ export const ARTEN={
   flughafen:{n:'Flughafen',d:'Hubschrauber und Rollfeld',g:'verkehr',p:3},
   fort:{n:'Sperrgebiet',d:'Militärgelände, streng bewacht',g:'gefahr',p:3},
   tanke:{n:'Tankstelle',d:'Tanken und Kanister kaufen',g:'laden',p:4},
-  stelle:{n:'Stellenbörse',d:'Feste Jobs: Bus, Taxi, Polizei, Müllabfuhr, Paketbote',g:'auftrag',p:1},
+  stelle:{n:'Stellenbörse',d:'Zwölf feste Jobs, von Taxi bis Zugbegleiter',g:'auftrag',p:1},
   revier:{n:'Polizeiwache',d:'Hier wimmelt es von Streifen',g:'gefahr',p:5,ab:.2},
   gang:{n:'Revier der KS 99',d:'Bewaffnete Bande, hält zusammen',g:'gefahr',p:5,ab:.3},
   blitzer:{n:'Blitzer',d:'Fester Blitzer an der Straße',g:'gefahr',p:9,ab:.3},
@@ -44,7 +44,7 @@ export const ARTEN={
   angel:{n:'Angeln',g:'frei',p:5},berg:{n:'Bergrennen',g:'frei',p:4},schirm:{n:'Fallschirm',g:'frei',p:5},schuss:{n:'Schießstand',g:'frei',p:5},schlepp:{n:'Abschleppdienst',g:'frei',p:5},sprung:{n:'Sprungschanze',g:'frei',p:6},boot:{n:'Boote',g:'frei',p:4},
   boxen:{n:'Boxring',g:'frei',p:4},laster:{n:'Fracht und Lieferung',g:'auftrag',p:3},wein:{n:'Weinlieferung',g:'auftrag',p:3},rallye:{n:'Rallye',g:'auftrag',p:3},regatta:{n:'Bootsrennen',g:'auftrag',p:3},gold:{n:'Goldsuche',g:'frei',p:4},bande:{n:'Kampfauftrag',g:'auftrag',p:3},tacho:{n:'Rekordfahrt',g:'frei',p:4},luft:{n:'Luftrennen',g:'auftrag',p:3},post:{n:'Eilpost',g:'auftrag',p:3},tour:{n:'Stadtführung',g:'auftrag',p:3},panne:{n:'Pannenhilfe',g:'auftrag',p:3},foto:{n:'Fotomotiv',d:'Mach ein Foto für den Reiseführer',g:'frei',p:7,ab:.12},
   knast:{n:'Gefängnis',d:'JVA Felsgrund, Haftzeit oder Ausbruch',g:'gefahr',p:3},
-  scheune:{n:'Scheunenfund',g:'frei',p:4},drift:{n:'Driftzone',g:'frei',p:5},tempofalle:{n:'Tempofalle',g:'frei',p:5},aussicht:{n:'Aussichtspunkt',g:'frei',p:5},wahrzeichen:{n:'Wahrzeichen',g:'frei',p:5},l_essen:{n:'Essen und Trinken',g:'laden',p:8,ab:.35},l_shop:{n:'Laden',g:'laden',p:8,ab:.35},l_mode:{n:'Mode und Friseur',g:'laden',p:8,ab:.35},l_zoo:{n:'Zoohandlung',g:'laden',p:6,ab:.12},l_spiel:{n:'Spiel und Spaß',g:'laden',p:7,ab:.3},feuerwehr:{n:'Feuerwehreinsatz',g:'auftrag',p:4},eisw:{n:'Eiswagen',g:'auftrag',p:4},tierr:{n:'Tierrettung',g:'auftrag',p:4},sternj:{n:'Sternenjagd',g:'frei',p:4},
+  scheune:{n:'Scheunenfund',g:'frei',p:4},drift:{n:'Driftzone',g:'frei',p:5},tempofalle:{n:'Tempofalle',g:'frei',p:5},aussicht:{n:'Aussichtspunkt',g:'frei',p:5},wahrzeichen:{n:'Wahrzeichen',g:'frei',p:5},l_essen:{n:'Essen und Trinken',g:'laden',p:8,ab:.35},l_shop:{n:'Laden',g:'laden',p:8,ab:.35},l_mode:{n:'Mode und Friseur',g:'laden',p:8,ab:.35},l_zoo:{n:'Zoohandlung',g:'laden',p:6,ab:.12},l_spiel:{n:'Spiel und Spaß',g:'laden',p:7,ab:.3},feuerwehr:{n:'Feuerwehreinsatz',g:'auftrag',p:4},eisw:{n:'Eiswagen',g:'auftrag',p:4},tierr:{n:'Tierrettung',g:'auftrag',p:4},sternj:{n:'Sternenjagd',g:'frei',p:4},fest:{n:'Stadtfest',g:'frei',p:1},
   ort:{n:'Sehenswertes',g:'frei',p:7,ab:.1}};
 for(const k in JOBS)ARTEN['j_'+k]={n:JOBS[k].n,d:JOBS[k].b||'Eine Buslinie nach Fahrplan fahren',g:'auftrag',p:2,job:1};
 export const artBild=(a,eigen)=>{const q=GRUPPEN[ARTEN[a]?.g]||GRUPPEN.frei;return symbol(a,q.f,q.s,eigen)};

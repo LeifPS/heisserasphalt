@@ -93,3 +93,10 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 - **`menschen.js`**: drei Entwürfe für neue Figuren (A natürlich, B Comic, C kantig), im Spiel noch NICHT eingeschaltet. Leif wählt; dann `figurSatz(ENTWURF.X())` in `initDraw` und `figurBild` in `hud.js` anpassen.
 - Tests: `laeden.mjs pruef|bild`, `ladenspiel.mjs [kinder] laden|einsatz|bild`, `raub.mjs [b]`, `wahrbild.mjs Ort…`, `menschen.mjs`.
 - Offen: nicht auf echtem iPad geprüft; Überfälle nur allein getestet; Sterne sind in Regennächten noch zu sehen.
+
+## Stadtleben und mehr Jobs (24.12.)
+- **`stadtleben.js`**: Figuren mit `st:'leben'` laufen `p.weg` ab (`G.leben`, aufgerufen in `pedSchritt`). `szene(x,z,f,{wann,r})` = Gruppe, die nur in der Nähe steht (Cafégäste, Parkbänke, Marktbummel, Straßenmusik, Fest). Einkaufen über `kunde(q,p)`. Sprechblasen `sagt(p,text,s)`, gezeichnet in `hud.js`. `G.ansprech` ist das allerletzte E-Angebot. Alle Figuren sind lokal, Musik und Feste laufen nach `G.uhr` und sind für alle gleich.
+- Stadtfest: `FESTE` (drei Orte je Spieltag, 17 bis 24 Uhr, Feuerwerk ab 19:30), nur in Orten mit Block M.
+- **`jobs2.js`**: sieben neue Stellen (Pizzabote, Stadtgärtner, Rettungsdienst, Zugbegleiter, Hundesitter, Verkäufer, Straßenmusiker), hängen sich in `STELLEN` und `ART` von `schicht.js` ein (`neu`, `text`, `schritt`, `angebot`, `ende`; `kind:null` = ohne Dienstwagen). Verkäufer startet auch direkt an jeder Theke.
+- **`takt.js`**: Musikspiel auf drei Spuren. Ton: `G.ton.zupf(x,z,f,v,d,typ)`.
+- Tests: `jobs2.mjs [kinder] [art …]`, `stadtleben.mjs` (Bilder /tmp/s_*.png).

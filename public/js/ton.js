@@ -28,6 +28,7 @@ export function macheTon(){const A=new (window.AudioContext||window.webkitAudioC
     boom(x,z0,k=1){const[v,p,d]=laut(x,z0,520);spiel('explosion:'+z(2),2.3*v*Math.min(1.3,k),p,d,{rate:var_(.08),h:.5})},
     emp(x,z0){const[v,p]=laut(x,z0,200);tonn(.4*v,p,1400,60,.7,'sawtooth');tonn(.4*v,p,90,40,.9);spiel('glas:1',.3*v,p,0,{rate:1.6})},kling(x,z0){const[v,p,d]=laut(x,z0,60);spiel('huelse:'+z(4),.3*v,p,d,{rate:.7*var_(.15)})},piep(){tonn(.12,0,1760,0,.07);tonn(.12,0,2217,0,.12,'sine',.09)},anlauf(k){const t=A.currentTime;if(t<(S.anT||0))return;S.anT=t+.05;tonn(.05+.05*k,0,90+k*330,100+k*350,.09,'sawtooth')},
     platsch(x,z0,n){const[v,p,d]=laut(x,z0,70);spiel('platsch:'+z(2),Math.min(.9,.25+n*.03)*v,p,d,{rate:var_(.12)})},donner(){spiel('donner:'+z(3),.7,(Math.random()-.5),140,{rate:var_(.12),h:.3})},
+    zupf(x,z0,f,v=.1,d=.5,typ='triangle'){const[q,p]=ort(x,z0,60);if(q*v<.004)return;tonn(v*q,p,f,0,d,typ);if(typ=='triangle')tonn(v*q*.3,p,f*2,0,d*.5)},
     klingel(x,z0){const[v]=laut(x,z0,30);gong(.2*v,880,.5);gong(.2*v,698,.8,.38)},funk(){spiel('klick',.25);tonn(.05,0,1250,0,.07,'square',.06);spiel('klick',.2,0,0,{w:.2,rate:.8})},
     relais(an){spiel('klick',.13,0,0,{rate:an?.8:.62,h:0})},motorAus(x,z0){const[v,p]=laut(x,z0,40);tonn(.25*v,p,58,24,.55,'triangle');spiel('rempler:1',.12*v,p,0,{rate:.7})},
     krach(x,z0,k){const[v,p,d]=laut(x,z0,120);k>.38?spiel('aufprall:'+(k>.62?z(2):2),v*(.35+k*.75),p,d,{rate:var_(.12)*(1.12-k*.2),h:.22}):spiel('rempler:'+z(3),v*(.2+k*1.2),p,d,{rate:var_(.12)})},

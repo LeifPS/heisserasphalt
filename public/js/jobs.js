@@ -76,7 +76,7 @@ export function angebot(){const m=G.me,O=W.orte;if(m.tot||m.steigt)return null;i
   {const x=erstes(tuningAngebot,extraAngebot);if(x)return x}
   for(const k in JOBS)if(passt({...JOBS[k],art:'j_'+k,t:JOBS[k].b})&&abst(O[JOBS[k].o])<2.6&&!G.job)return{t:`${JOBS[k].n} annehmen`,f:()=>jobStart(k),j:1};
   const c=autoNah();if(c){const v=hyp(c.vx,c.vz);if(!c.own&&c.zuVon&&!c.drv&&G.spieler.has(c.zuVon))return{t:`Auto von ${G.spieler.get(c.zuVon).name}, abgeschlossen`,f:()=>G.ton?.klick?.()};if(c.schau&&!c.meins)return{t:`${CARS[c.kind].n} ansehen (Autohaus)`,f:()=>G.autohaus()};if(G.kind&&(c.drv||c.kind=='panzer'))return feierabend();if(teuer(c)&&!c.drv)return{t:`${CARS[c.kind].n}: Alarmanlage knacken`,rot:1,halt:istTop(c)?5:3,f:()=>einsteigen(c)};if(v<7.5)return{t:c.kind=='panzer'&&c.drv?'Panzer kapern':c.drv?.t=='rp'?'Mitspieler rauswerfen':c.drv?`${CARS[c.kind].n} rauben`:c.meins?'Einsteigen':`${CARS[c.kind].n} klauen`,rot:!!c.drv||!c.meins,f:()=>einsteigen(c)}}
-  return feierabend()}
+  return feierabend()||G.ansprech?.()||null}
 function klau(v){v.weg=G.t;G.gibWaffe(v.w,(WAFFEN[v.w].mag||0)*2);G.alarm=G.t+45;G.verbrechen(50,'Ladendiebstahl',2,{laut:1});G.ton?.alarm();G.hud.meldung(WAFFEN[v.w].n+' geklaut','Krause hat es gesehen!',2.5)}
 export function ladenSchritt(dt){if(G.kind)return;const o=W.orte.verkaeufer,m=G.me,d=abst(o);for(const v of W.vitrinen)if(v.weg&&G.t-v.weg>120&&d>40)v.weg=0;
   if(d<90&&(!G.verk||!G.peds.has(G.verk.id))&&G.t>(G.verkT||0)){G.verk=neuerPed({id:'v'+G.pid,typ:'verk',seed:3,x:o.x,z:o.z,h:o.h,hp:90,extra:{st:'laden',lokal:1}});G.verk.waffe=null}

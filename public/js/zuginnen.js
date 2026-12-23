@@ -66,6 +66,7 @@ const wurf=(a,b,c)=>{let h=Math.imul(a+17,2654435761)^Math.imul(b+5,1597334677)^
 function gast(z,i,n){const h=wurf(z.l.i*20+z.n,i*60+n,0),s=wurf(h&0xffff,((z.gast??z.next)+z.dir*9+(h>>>4)%2)>>1,z.dir+2);return s%100<34?s%9000+1:0}
 // ---------- Mitfahren ----------
 export function einsteigen(z,i,l){const m=G.me,F={zug:z,l:steig(z)*.95,q:(1-i)*AB+6.2*(i==2?-1:1),k:{kind:'bus',L:15,W:3,w:0},g:0,hin:0};F.i=wagenVon(F.q);F.lh=z.w[F.i].h;G.cam.yaw=F.lh-steig(z)*1.2;G.cam.pitch=-.05;m.mx=m.mz=0;return F}
+export {plaetze,platz,gast};
 const leerNah=F=>{let b=null,d=1.15;for(let i=Math.max(0,F.i-1);i<=Math.min(2,F.i+1);i++)plaetze(i).forEach((_,n)=>{const p=platz(i,n),e=hyp(p.l-F.l,(p.q-F.q)*1.3);if(e<d&&!gast(F.zug,i,n)){d=e;b={...p,i,n}}});return b};
 export function zugFahrt(F,dt=0){const m=G.me,z=F.zug,k=F.k,T=G.tasten,an=!G.pause&&!G.menu,w0=z.w[F.i];
   // Der Blick dreht sich mit dem Zug mit
