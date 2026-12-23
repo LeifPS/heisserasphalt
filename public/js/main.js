@@ -49,15 +49,19 @@ import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
-import './erlebnis.js';
+import './erlebnis.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
-const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,JSON.stringify(v))}catch{}};
+const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},ROH={},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,ROH[k]=JSON.stringify(v))}catch{}};
+// Alles speichern. Beim Verlassen nur, wenn niemand den Spielstand inzwischen ersetzt hat (Spielstand-Code, Hub), sonst wäre der neue gleich wieder weg
+function sichere(ende){if(!laeuft)return;const v=G.kind?'k-':'';if(ende)try{for(const k of['geld','stat','weiter'])if(ROH[v+k]!=null&&localStorage.getItem('ha-'+v+k)!==ROH[v+k])return}catch{return}
+  merke(v+'geld',G.me.geld);if(!G.kind)merke('waffen',G.me.waffen);merke(v+'stat',G.me.stat);try{merke(v+'weiter',weiterStand())}catch(e){console.warn(e)}}
+addEventListener('pagehide',()=>sichere(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)sichere(1)});
 let E,wuerfel,ring,schein,ampelM,bereit=false,laeuft=false,letzte=0,tz=0;
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),lade=(p,t)=>{const v=$('vor');if(!v)return;v.style.setProperty('--p',p/100);$('vorz').textContent=p+' %';if(t)$('vort').textContent=t};
 // Ladebildschirm weg: erst wenn dahinter schon ein fertiges Bild steht
 const vorWeg=()=>{const v=$('vor');if(!v)return;v.classList.add('weg');setTimeout(()=>v.remove(),800)};
 // Klare Meldung statt leerer Fläche. Kein automatischer Neuversuch: wiederholte Abstürze sperren WebGL im ganzen Browser.
-function kaputt(t){$('vor')?.remove();G.testStop=true;$('start').hidden=false;$('hud').hidden=true;$('online').disabled=$('solo').disabled=true;$('fehler').textContent=t}
+function kaputt(t){laufMerken(null);$('vor')?.remove();G.testStop=true;$('start').hidden=false;$('hud').hidden=true;$('online').disabled=$('solo').disabled=true;$('fehler').textContent=t}
 async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();E?.eff.verloren();kaputt('Die Grafik ist abgestürzt, das Spiel wurde angehalten. Starte den Browser neu, bevor du es noch einmal versuchst.')});try{E=G.E=new Engine(cv,G.grafikHoch===true)}catch(e){console.error(e);kaputt(e.message=='WebGL2 fehlt'?'WebGL2 ist gerade nicht verfügbar. Starte den Browser neu und prüfe, ob die Hardwarebeschleunigung eingeschaltet ist.':'Grafikfehler: '+String(e.message).slice(0,300));throw e}
   const freiP=holeFrei();lade(12,'Schilder werden aufgehängt');await pause(60);E.setAtlas(makeAtlas());try{document.fonts?.ready}catch{}initDraw(E);lade(30,'Städte, Straßen und Schienen werden gebaut');await pause(60);bauStadt(E);lade(74,'Autos rollen aus der Werkstatt');await pause(60);for(const k of['sport','limousine','polizei','kleinwagen','suv']){modell(k);await pause(1)}lade(88,'Die Ampeln gehen an');await pause(30);await freiP;
   let b=new MB();b.box(0,0,0,1,1,1,'#ffffff',MAT.LEUCHT);wuerfel=E.mesh(b,{noShadow:1});b=new MB();for(let i=0;i<28;i++){const a=i/28*TAU,q=(i+1)/28*TAU;b.poly([[Math.cos(a),0,Math.sin(a)],[Math.cos(q),0,Math.sin(q)],[Math.cos(q),1,Math.sin(q)],[Math.cos(a),1,Math.sin(a)]],'#ffffff',MAT.LEUCHT)}ring=E.mesh(b,{noShadow:1});b=new MB();b.box(0,0,0,.16,.02,.09,'#7ac07a').box(0,.012,0,.1,.012,.06,'#d8f0c8');schein=E.mesh(b);
@@ -71,18 +75,28 @@ async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault
     k.onchange=()=>{if(k.checked){merkeFrei('');auf(false)}else if(!freigabe()){k.checked=true;auf(!$('codef').classList.contains('an'))}z()};
     $('codef').onsubmit=async e=>{e.preventDefault();const b=$('codeb');if(b.disabled)return;b.disabled=true;$('codem').textContent='Wird geprüft …';const f=await pruefe($('code').value);b.disabled=false;if(f){$('codem').textContent=f;$('codef').classList.remove('nein');void $('codef').offsetWidth;$('codef').classList.add('nein');$('code').select();return}k.checked=false;auf(false);z()};
     z()}
-  bereit=true;$('online').disabled=$('solo').disabled=false;letzte=performance.now();requestAnimationFrame(bildlauf);lade(100,'Los geht’s');requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(vorWeg,350))))}
-async function starte(online){merke('name',$('name').value);const kind=erzwungen()||!freigabe()||$('kindan').checked;$('fehler').textContent='';if(online){$('online').disabled=true;const w=$('raum').value.toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');const L=kind?w?['kinder-'+w.replace(/^kinder-/,'')]:['kinder-1','kinder-2']:w?[(w.length<3?'raum-'+w:w).replace(/^kinder-/,'raum-')]:['stadt-1','stadt-2','stadt-3','stadt-4'];let e;for(const r of L){try{G.netz=await verbinde(r,$('name').value);break}catch(x){e=x;if(x.message!='voll')break}}$('online').disabled=false;if(!G.netz){$('fehler').textContent=e.message=='voll'?'Dieser Raum ist voll (8 Leute). Nimm einen anderen Namen.':'Der Server antwortet nicht. Du kannst allein spielen oder es gleich nochmal versuchen.';return}if(w)history.replaceState(null,'','#'+G.netz.raum)}
+  bereit=true;$('online').disabled=$('solo').disabled=false;
+  // Neu geladen, während gespielt wurde: gleich weiter. Das normale Spiel nur mit gültiger Freigabe, sonst Startseite im Kindermodus
+  {const l=laufDa();if(l&&(l.k||freigabe()&&!erzwungen())&&!(l.r&&r&&r!=l.r)){if(l.k)$('kindan').checked=true;wartet=true;try{await starte(l.o,l.r)}catch(e){console.error(e)}if(!laeuft)wartet=false}}
+  letzte=performance.now();requestAnimationFrame(bildlauf);lade(100,'Los geht’s');requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(vorWeg,350))))}
+async function starte(online,fest){merke('name',$('name').value);const kind=erzwungen()||!freigabe()||$('kindan').checked;$('fehler').textContent='';if(online){$('online').disabled=true;const w=$('raum').value.toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');const L=kind?w?['kinder-'+w.replace(/^kinder-/,'')]:['kinder-1','kinder-2']:w?[(w.length<3?'raum-'+w:w).replace(/^kinder-/,'raum-')]:['stadt-1','stadt-2','stadt-3','stadt-4'];if(fest&&/^kinder-/.test(fest)==kind)L.unshift(fest);let e;for(const r of L){try{G.netz=await verbinde(r,$('name').value);break}catch(x){e=x;if(x.message!='voll')break}}$('online').disabled=false;if(!G.netz){$('fehler').textContent=e.message=='voll'?'Dieser Raum ist voll (8 Leute). Nimm einen anderen Namen.':'Der Server antwortet nicht. Du kannst allein spielen oder es gleich nochmal versuchen.';return}if(w)history.replaceState(null,'','#'+G.netz.raum)}
   if(G.netz&&parent!==window)try{parent.postMessage({lgh:'status',spiel:'heisserasphalt',raum:G.netz.raum},'*')}catch{} // Freunde im Hub sehen den Raum
   if(kind){Object.assign(G.me,{geld:lies('k-geld',3000),waffen:{faust:{mag:1,res:0}},stat:{jobs:0,rennen:0,look:G.me.stat.look,...lies('k-stat',{})}});aktiviere()}
-  laeuft=true;G.pause=false;$('start').hidden=true;$('hud').hidden=false;if(G.me.stat.haft>2&&!G.haft)G.haftStart(G.me.stat.haftS||1,{},G.me.stat.haft);try{G.ton=G.ton||macheTon();G.ton.laut(+$('lautst').value);G.ton.ctx.resume();if(!G.radio){const g=G.ton.ctx.createGain();g.gain.value=.8;g.connect(G.ton.aus);G.radio=macheRadio(G.ton.ctx,g)}}catch(e){console.warn(e)}
-  const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+((G.pid-1)%4-1.5)*2;m.z=w.z+((G.pid-1)%8>3?2.2:0)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
+  laeuft=true;G.pause=false;$('start').hidden=true;$('hud').hidden=false;if(G.me.stat.haft>2&&!G.haft)G.haftStart(G.me.stat.haftS||1,{},G.me.stat.haft);if(!wartet)tonAn();
+  const m=G.me;if(G.pid&&!G.haft){const w=W.orte.spawn;m.x=w.x+((G.pid-1)%4-1.5)*2;m.z=w.z+((G.pid-1)%8>3?2.2:0)}
+  let w=null;try{w=weiterLade(lies((kind?'k-':'')+'weiter',null))}catch(e){console.error(e)}if(!w?.auto)startAuto();
+  laufMerken({o:!!G.netz,r:G.netz?.raum||'',k:kind});fang();G.hud.waffe();G.hud.liste();
+  if(w)G.hud.meldung('Weiter geht’s'+(w.n?': '+w.n:''),w.tot?'Du bist wieder auf den Beinen. Die Behandlung hat etwas gekostet.':w.job?'Dein Auftrag wurde beim Neuladen beendet. Neue findest du auf der Karte (M).':w.i?'Du sitzt noch in deinem Wagen.':w.auto?'Dein Wagen steht in der Nähe.':'Du machst da weiter, wo du warst.',5.5);
+  else if(!G.haft)G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5);sichere()}
+function tonAn(){try{G.ton=G.ton||macheTon();G.ton.laut(+$('lautst').value);G.ton.ctx.resume();if(!G.radio){const g=G.ton.ctx.createGain();g.gain.value=.8;g.connect(G.ton.aus);G.radio=macheRadio(G.ton.ctx,g)}}catch(e){console.warn(e)}}
+// Nach dem Neuladen ohne Startseite: Ton und Mausfang erlaubt der Browser erst nach der ersten Taste oder Berührung
+let wartet=false;for(const n of['mousedown','keydown','touchend'])addEventListener(n,e=>{if(!wartet||!laeuft||e.key=='Escape')return;wartet=false;tonAn();fang()},true);
 // Jeder bekommt seinen eigenen Platz in der Reihe am Straßenrand (Spielernummer), damit nie zwei Wagen ineinander stehen
 function startAuto(){const x=knoten(3)-5.9,z=-14-((Math.max(1,G.pid)-1)%8)*6.6;for(const c of[...G.cars.values()])if(c!=G.me.car&&hyp(c.x-x,c.z-z)<4.6&&(c.frei||c.own))G.cars.delete(c.id);alsEigen(neuesAuto({kind:'limousine',x,z,h:0,color:CARS.limousine.f[(G.pid||0)%6],extra:{meins:1}}))}
 // ---------- Eingabe ----------
-const fang=()=>{if(!laeuft||G.menu)return;cv.focus();if(G.touch)return;try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
+const fang=()=>{if(!laeuft||G.menu||wartet)return;cv.focus();if(G.touch)return;try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
 document.addEventListener('pointerlockerror',()=>{G.ohneLock=true});
-function pausiere(an){if(!laeuft)return;G.pause=an;G.ton?.pause(an&&!G.netz);$('pause').hidden=!an;T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Geld und deine Waffen werden in diesem Browser gespeichert.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
+function pausiere(an){if(!laeuft)return;G.pause=an;G.ton?.pause(an&&!G.netz);$('pause').hidden=!an;T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Spielstand wird in diesem Browser gespeichert, auch wo du gerade bist.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&laeuft&&!G.menu&&!G.ohneLock&&!G.pause)pausiere(true)});
 cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(G.touch)return;if(!document.pointerLockElement&&!G.ohneLock){fang();return}if(e.button==0)M.l=1;if(e.button==2)M.r=1});
 addEventListener('mouseup',e=>{if(e.button==0){M.l=0;mausHoch()}if(e.button==2)M.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -157,7 +171,7 @@ export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{o
 setInterval(()=>{if(document.hidden&&laeuft&&G.netz&&!G.testStop){for(let i=0;i<20;i++)schritt(.05);G.fx.length=G.spuren.length=0;letzte=performance.now()}},1000);
 function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;touchBild();let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;
   fz+=dt;if(fz>4&&!G.festQ&&!document.hidden){fz=0;if(fm>27&&!E.eff.weniger()){if(E.scale>.6)E.scale=Math.max(.6,E.scale*.85);else if(fm>34)E.eff.z.bloom='aus'}}
-  if(G.rand&&laeuft)M.dx+=G.rand*dt*500;if(!(G.pause&&!G.netz&&laeuft))schritt(Math.min(dt,.06));bild(dt);sp+=dt;if(sp>4&&laeuft){sp=0;const v=G.kind?'k-':'';merke(v+'geld',G.me.geld);if(!G.kind)merke('waffen',G.me.waffen);merke(v+'stat',G.me.stat)}}
+  if(G.rand&&laeuft)M.dx+=G.rand*dt*500;if(!(G.pause&&!G.netz&&laeuft))schritt(Math.min(dt,.06));bild(dt);sp+=dt;if(sp>4&&laeuft){sp=0;sichere()}}
 for(const q of[...SEHEN_NORD,...SEHEN_SUED,...SEHEN_WEST1,...SEHEN_WEST2,{o:'villen',n:'Villenviertel Goldküste'}])(G.kartenOrte??=[]).push({...q,art:'ort'});
 Object.assign(G,{schritt,bild,W,T,M,starte,kamT:kamera,modell});window.HA=G;
 los().catch(e=>{console.error(e);if($('vor'))kaputt('Beim Laden ist etwas schiefgegangen. Lade die Seite neu.')});
