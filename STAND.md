@@ -3,6 +3,28 @@ Zuerst `UEBERGABE.md` lesen (Aufbau, Regeln, Fallen), dann hier weitermachen. Di
 
 **Auftrag von Leif (23.12.):** Karte mindestens 4-mal so groß, nicht uninteressanter; dazu Autobahnen, Bahn, Städte, Aufgaben, Aufträge, Überfälle, Geschäfte, Ausflüge.
 
+## JETZT DRAN: Rückmeldung von Leif (23.12., 15:56)
+Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit auseinander, Straßen immer nur gerade, „viel gerade, ohne alles“. Eine einzige lange Zugstrecke ergibt keinen Sinn: lieber mehrere (eine von oben nach unten, eine von links nach rechts, eine quer) und ein kleiner Hauptbahnhof. Außerdem soll die Karte realistischer aussehen, die Form der Landmassen ergibt so keinen Sinn.
+
+### Etappe A: Straßen und Landschaft (Umfang: nur Kanten mit `k.neu`)
+- [ ] **Kurven:** in `land.js` direkt nach `strassenNeu(...)` jede neue Landstraße (`typ=='land'`, nicht `see/berg/bruecke/privat`, länger als 260 m) seitlich schwingen lassen: zwei Sinuswellen (Länge etwa 600 m/46 m Ausschlag und 260 m/16 m), an beiden Enden über 120 m ausgeblendet. Jede Kante gegen Küste, Seen, Orte, `ORTE_SEHEN`, Gleis und andere Straßen prüfen, sonst Ausschlag verkleinern oder spiegeln. Danach `k.l` neu rechnen. `test/land.mjs` muss sauber bleiben.
+- [ ] **Hügelland:** `bergH` ist außerhalb der Höhenraster 0, deshalb ist alles flach. Je Land ein 15-m-Raster (am Kachelgitter ausgerichtet, X0=-12720, Z0=-8160) mit weichem Rauschen: Nord bis 26 m, Süd 14, Wüste 12, Dschungel 22, Savanne 5, Salzebene 0. Rund um Orte, Küste, Seen, Sehenswürdigkeiten, Gleise und die alten Raster auf 0 auslaufen lassen; Straßenpunkte in das Raster „stempeln“ (flach bis 20 m, voll ab 75 m), nicht je Rasterpunkt suchen (zu langsam). `inBerg` darf diese sanften Raster nicht melden. In `schrittBoden` 15-m-Netz und zusätzliche Schnitte an den Landgrenzen (z=-3300, 2440, 1300, x=-2640, -3400).
+- [ ] Landstraßen zwischen flachen Abschnitten über Kuppen führen (`k.h` und `k.berg=1`, höchstens 5 % Steigung).
+- [ ] **Orte am Straßenrand:** Schnittstelle steht in `wegrand.js` (`typ(...)`, `Schraeg`, `baueRand(E,{x,z,w,typ,seed,reg})`), Baupläne in `wegrand1.js` (Dörfer, Versorgung) und `wegrand2.js` (Land, Gewerbe, Freizeit). Noch zu tun: Plätze alle 250 bis 400 m an den neuen Landstraßen suchen, flach halten, in `neuland.js` als Bauschritt je Kachel aufrufen, Bäume/Felder/Höfe davon fernhalten. Dazu Straßendörfer: 8 bis 14 Häuser (`haus`, `hausg`, `gasthof`, `dorfladen`, `kapelle`, `dorfplatz`) beidseitig entlang von 150 bis 250 m. Ansehen mit `test/skripte/randtypen.mjs PORT PRAEFIX typ…`.
+- [ ] Wald in Straßennähe deutlich dichter, Alleen, Büsche.
+- [ ] **Landform realistischer:** Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
+
+### Etappe B: drei Bahnlinien mit Hauptbahnhof
+- [ ] `bahn.js`, `gleisP`, `gleisD`, `UEB` (land.js), `karte.js`, `tafeln.js` kennen nur eine Linie `GL`. Auf eine Liste von Linien umbauen, Gleise mit Höhe (Brücken über Autobahn und Meer).
+- Vorschlag: **RE 1 Nord–Süd** Nordlicht – Steinach – Falkenstadt – Nordholm – Marienthal Hbf – Altenburg – Santa Rosa – Weizenfeld – Puerto Sol; **RE 2 West–Ost** Kap Horizont – Dorado – Salzgrund – Meeresbrücke – Dürrbach – Kronhafen – Fischbach – Marienthal Hbf – Asterburg; **RE 3 quer** Kohlenbach – Holzhausen – Falkenstadt – Nordholm – Neustadt – Kiefernau – Asterburg – Marienthal Hbf – Sonnenstrand – Möwenholm – Palmera.
+- Hauptbahnhof bei Marienthal (Platz und Trasse noch prüfen): drei Linien parallel im Abstand von 17 m, dazwischen Mittelbahnsteige, Halle. Alle Linien gleicher Takt; auf gemeinsamen Stücken die Wendezeiten so wählen, dass sich Züge nicht treffen (per Skript suchen). Gemeinsame Gleise nur einmal bauen.
+
+### Etappe C: kleine Fehler auf der Karte
+- [ ] Monte Fumo und der Berg bei Jadehain haben auf der Karte weiße Gipfel (Einfärbung nach Höhe in `gelaende.js` und `karteGross`), dort liegt kein Schnee.
+- [ ] Neue Aufträge teilen sich Symbol und Legendenname mit alten („Kopfgeld Westland 15x“): in `karte.js` `ARTEN` neutral benennen oder eigene Arten anlegen.
+- [ ] Harte Farbkante im Boden an der Landenge zum Südland (z um 1300 bis 2440).
+- Übersichtskarte als Bild: `node test/skripte/kartenbild.mjs ziel.jpg`.
+
 ## Fertig
 - Nordland und Südland : 19 Orte, A 4/5/6, Bahn bis Kohlenbach, 21 Aufträge, 4 Überfälle, 12 Geschäfte, 14 Sehenswürdigkeiten.
 - Fernwest (x < -6700): 8 Orte (Dorado, Rotklipp, Salzgrund, Kupferberg, Kap Horizont, Jadehain, San Telmo, Palmares), alles online; A 4 über die Nordwestbrücke verlängert, Südwestbrücke nach Laguna, 8 Sehenswürdigkeiten (`sehen_west1.js`, `sehen_west2.js`), `westauftrag.js` (12 Aufträge, 2 Überfälle, 8 Geschäfte), Buslinien 15 und 16.

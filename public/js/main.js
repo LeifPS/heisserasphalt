@@ -34,6 +34,8 @@ import {SEHEN_NORD} from './sehen_nord.js';
 import {SEHEN_SUED} from './sehen_sued.js';
 import {SEHEN_WEST1} from './sehen_west1.js';
 import {SEHEN_WEST2} from './sehen_west2.js';
+import './wegrand1.js';
+import './wegrand2.js';
 import './neuauftrag.js';
 import './westauftrag.js';
 import {naviSchritt,naviZeichne,naviStimme} from './navi.js';
