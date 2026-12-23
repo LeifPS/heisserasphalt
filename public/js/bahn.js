@@ -4,46 +4,32 @@ import {MB,M4,MAT as M} from './engine.js';
 import {decal,SCHILDER} from './models.js';
 import {G,cl,lerp,hyp,rnd} from './state.js';
 import {W,kol,kolS,EXTRA,GL as GLAS} from './world.js';
-import {LINIEN_B,KREUZ,gleisP,gleisD,kueste,UEB,aufStrasse} from './land.js';
+import {LINIEN_B,gleisP,gleisArt,gleisD,kueste,UEB,aufStrasse} from './land.js';
+import {TAKT,ZL,SP,spur,zugPos,zugAbfahrten} from './fahrplan.js';
 import {schaden,funken} from './physik.js';
 // alle Bahnsteiganlagen in fester Reihenfolge; der Hauptbahnhof kommt je Linie einmal vor
 export const HALTE=LINIEN_B.flatMap(l=>l.st.map((st,i)=>({l,st,i})));
 HALTE.forEach(({st},i)=>SCHILDER.push(['bhf'+i,st.t,'#123a8c','#fff',284,44]));
 LINIEN_B.forEach((l,i)=>SCHILDER.push(['re'+i,l.n,l.farbe,'#fff',106,44]));SCHILDER.push(['bahnhof','BAHNHOF','#123a8c','#fff',420,80],['hbf','MARIENTHAL HBF','#123a8c','#fff',640,80]);
-// ---------- Fahrplan: alle Linien fahren im selben Takt, die Halte werden dafür etwas gestreckt ----------
-const VM=32,AB=.85,HALT=17,WENDE=26,SP=2.2;export const ZL=38,TAKT=112;
-for(const l of LINIEN_B){const n=l.st.length,plan=x=>{const EV=[];let t=0;const leg=(a,b)=>{const d=Math.abs(b-a),z=d>VM*VM/AB?d/VM+VM/AB:2*Math.sqrt(d/AB);EV.push({t0:t,t1:t+z,a,b,d,dir:b>a?1:-1});t+=z},halt=(i,dir,z)=>{EV.push({t0:t,t1:t+z,i,dir});t+=z};
-    for(let i=0;i<n;i++){halt(i,i==n-1?-1:1,x+(i==0||i==n-1?WENDE:HALT));if(i<n-1)leg(l.st[i].s,l.st[i+1].s)}for(let i=n-1;i>0;i--){leg(l.st[i].s,l.st[i-1].s);if(i>1)halt(i-1,-1,x+HALT)}EV.T=t;return EV};
-  const T=plan(0).T;l.nz=Math.ceil(T/TAKT);l.EV=plan((l.nz*TAKT-T)/(2*n-2));l.T=l.nz*TAKT;l.ph=0}
-const uhr=(l,n,t)=>((t+l.ph+n*TAKT)%l.T+l.T)%l.T;
-// Abfahrten am Halt i der Linie, nach Zeit sortiert; s = Sekunden bis zur Einfahrt, 0 = steht da
-export function zugAbfahrten(l,i,t,seite){const R=[];for(const e of l.EV)if(e.i===i&&(!seite||Math.sign(spur(l,l.st[i].s,e.dir))==seite))for(let n=0;n<l.nz;n++){const u=uhr(l,n,t);R.push({l,dir:e.dir,s:u>=e.t0&&u<e.t1?0:((e.t0-u)%l.T+l.T)%l.T})}return R.sort((a,b)=>a.s-b.s)}
-export function zugPos({l,n},t){t=uhr(l,n,t);const e=l.EV.find(e=>t<e.t1)||l.EV[0];if(e.i!=null){const s=l.st[e.i].s;return{s,dir:e.dir,v:0,halt:e.i,rest:e.t1-t,seit:t-e.t0,next:e.i+e.dir}}
-  const u=t-e.t0,z=e.t1-e.t0,b=Math.min(z/2,VM/AB);let d,v;if(u<b){d=AB*u*u/2;v=AB*u}else if(u>z-b){const r=z-u;d=e.d-AB*r*r/2;v=AB*r}else{d=AB*b*b/2+VM*(u-b);v=VM}return{s:e.a+e.dir*d,dir:e.dir,v,halt:-1,next:l.st.findIndex(q=>q.s==e.b)}}
-// Wo sich Linien kreuzen, dürfen nie zwei Züge zugleich sein: die Linien werden zeitlich so verschoben, dass der Abstand am größten ist
-{const frei=(l,s)=>{const B=new Uint8Array(TAKT*2);for(let q=0;q<l.T*2;q++)if(Math.abs(zugPos({l,n:0},q/2).s-s)<ZL+10)B[q%(TAKT*2)]=1;return B},N=TAKT*2;
-  for(const k of KREUZ){k.A=frei(k.a,k.sa);k.B=frei(k.b,k.sb)}
-  for(const l of LINIEN_B.slice(1)){let best=-1,wo=0;const K=KREUZ.filter(k=>k.b==l);for(let v=0;v<N;v++){let m=99;for(const k of K)for(let q=0;q<N;q++)if(k.A[(q+k.a.ph*2)%N])for(let d=0;d<m;d++)if(k.B[(q+v+d)%N]||k.B[(q+v-d+N)%N]){m=d;break}if(m>best){best=m;wo=v}}l.ph=wo/2;l.luft=best/2}}
-// Gleis: rechts fahren; an den Endbahnhöfen wechselt der Zug beim Ausfahren über eine Weiche die Seite
-const spur=(l,s,dir)=>{const e=dir>0?s-l.st[0].s:l.st[l.st.length-1].s-s,k=cl((e-60)/110,0,1);return dir*SP*(2*k*k*(3-2*k)-1)};
+export {TAKT,ZL,zugPos,zugAbfahrten};
 export const ZUEGE=LINIEN_B.flatMap(l=>Array.from({length:l.nz},(_,n)=>({l,n,s:0,dir:1,v:0,halt:-1,w:[{},{},{}],auf:0})));
 // ---------- Bauen ----------
 let me={};
 EXTRA.push(E=>{
   for(const GL of LINIEN_B){const gl=(s,o)=>gleisP(GL,s,o),lagen=(s0,s1,fn)=>{for(let s=s0;s<s1;s+=6)fn(gl(s),gl(Math.min(s1,s+6)),s)};
-  const naheUe=s=>UEB.some(u=>u.l==GL&&Math.abs(u.s-s)<7);
+  const naheUe=s=>UEB.some(u=>u.L.some(q=>q.l==GL&&Math.abs(q.s-s)<7));
   for(let s0=0;s0<GL.L;s0+=300){const b=new MB(),s1=Math.min(GL.L,s0+300),Q=(p,o,y)=>[p.x-p.dz*o,y+p.y,p.z+p.dx*o];
-    lagen(s0,s1,(A,B,s)=>{const u=naheUe(s+3),ym=(A.y+B.y)/2;
+    lagen(s0,s1,(A,B,s)=>{const art=gleisArt(GL,s+3);if(art==1)return;/* gemeinsames Stück baut die erste Linie; im Weichenbereich liegt der Schotter eine Spur tiefer, sonst flimmert es */if(art==2){A={...A,y:A.y-.015*GL.i};B={...B,y:B.y-.015*GL.i}}const u=naheUe(s+3),ym=(A.y+B.y)/2;
       // Brücke über Wasser: Platte, Geländer, Pfeiler
       if(kueste(A.x,A.z)>-14||A.y>.35){const ry=Math.atan2(B.x-A.x,B.z-A.z),x=(A.x+B.x)/2,z=(A.z+B.z)/2;b.poly([Q(A,5.4,-.7),Q(B,5.4,-.7),Q(B,-5.4,-.7),Q(A,-5.4,-.7)],'#8f8b81');b.poly([Q(A,-5.4,.13),Q(B,-5.4,.13),Q(B,5.4,.13),Q(A,5.4,.13)],'#a9a59a');for(const e of[1,-1]){const R=[Q(A,e*5.4,-.7),Q(B,e*5.4,-.7),Q(B,e*5.4,1.1),Q(A,e*5.4,1.1)];b.poly(R,'#a9a59a');b.poly([...R].reverse(),'#a9a59a')}kolS(x,z,5.4,3.05,ry,ym-.7,ym+.25);if(Math.round(s/6)%6==0&&!aufStrasse(x,z,2))b.box(x,ym/2-4.4,z,8,ym+7.6,1.6,'#a9a59a',0,{ry})}
       if(!u){b.poly([Q(A,-4.1,.27),Q(B,-4.1,.27),Q(B,4.1,.27),Q(A,4.1,.27)],'#7f7a70',M.ASPHALT);for(const e of[1,-1])b.poly([Q(A,e*4.1,.27),Q(B,e*4.1,.27),Q(B,e*4.9,.14),Q(A,e*4.9,.14)],'#7f7a70',M.ASPHALT)}else b.poly([Q(A,-4,.225),Q(B,-4,.225),Q(B,4,.225),Q(A,4,.225)],'#5a5850',M.ASPHALT);
       const l=hyp(B.x-A.x,B.z-A.z)+.05,ry=Math.atan2(B.x-A.x,B.z-A.z);for(const o of[SP-.72,SP+.72,-SP-.72,-SP+.72]){const a=Q(A,o,0),c=Q(B,o,0);b.box((a[0]+c[0])/2,ym+(u?.235:.36),(a[2]+c[2])/2,.08,u?.05:.14,l,'#8d7f74',M.METALL,{ry})}
-      if(!u)for(let q=0;q<4;q++){const p=gl(s+q*1.5);for(const o of[SP,-SP])b.poly([[-1.25,-.13],[1.25,-.13],[1.25,.13],[-1.25,.13]].map(([a,f])=>[p.x-p.dz*(o+a)+p.dx*f,.29+p.y,p.z+p.dx*(o+a)+p.dz*f]),'#a39c90')}});E.mesh(b,{stat:1,noShadow:1})}
+      if(!u)for(let q=0;q<4;q++){const p=gl(s+q*1.5);for(const o of[SP,-SP])b.poly([[-1.25,-.13],[1.25,-.13],[1.25,.13],[-1.25,.13]].map(([a,f])=>[p.x-p.dz*(o+a)+p.dx*f,.29+p.y-(art==2?.012*GL.i:0),p.z+p.dx*(o+a)+p.dz*f]),'#a39c90')}});E.mesh(b,{stat:1,noShadow:1})}
   // Oberleitung
-  for(let s0=20;s0<GL.L;s0+=294){const b=new MB();for(let s=s0;s<Math.min(GL.L-4,s0+294);s+=49){const p=gl(s),q=gl(Math.min(GL.L-4,s+49)),ry=Math.atan2(p.dx,p.dz);for(const e of[1,-1]){const x=p.x-p.dz*e*5.6,z=p.z+p.dx*e*5.6;if(GL.st.some(t=>Math.abs(t.s-s)<50)||aufStrasse(x,z,.6)||gleisD(x,z)<5.2)continue;b.box(x,p.y+3.6,z,.22,7,.22,'#8a9298',M.METALL);b.at(x,p.y+6.4,z,ry,()=>b.box(e*1.75,0,0,3.5,.09,.09,'#8a9298',M.METALL));kol(x-.25,z-.25,x+.25,z+.25,p.y,p.y+7)}
+  for(let s0=20;s0<GL.L;s0+=294){const b=new MB();for(let s=s0;s<Math.min(GL.L-4,s0+294);s+=49){if(gleisArt(GL,s)==1&&gleisArt(GL,Math.min(GL.L-1,s+49))==1)continue;const p=gl(s),q=gl(Math.min(GL.L-4,s+49)),ry=Math.atan2(p.dx,p.dz);for(const e of[1,-1]){if(gleisArt(GL,s)==1)break;const x=p.x-p.dz*e*5.6,z=p.z+p.dx*e*5.6;if(GL.st.some(t=>Math.abs(t.s-s)<50)||aufStrasse(x,z,.6)||gleisD(x,z)<5.2)continue;b.box(x,p.y+3.6,z,.22,7,.22,'#8a9298',M.METALL);b.at(x,p.y+6.4,z,ry,()=>b.box(e*1.75,0,0,3.5,.09,.09,'#8a9298',M.METALL));kol(x-.25,z-.25,x+.25,z+.25,p.y,p.y+7)}
       for(const o of[SP,-SP]){const A=[p.x-p.dz*o,p.z+p.dx*o,p.y],n=4;let v=A;for(let i=1;i<=n;i++){const t=gl(s+49*i/n>GL.L-4?GL.L-4:s+49*i/n),w=[t.x-t.dz*o,t.z+t.dx*o,t.y];b.box((v[0]+w[0])/2,5.6+(v[2]+w[2])/2,(v[1]+w[1])/2,.03,.03,hyp(w[0]-v[0],w[1]-v[1]),'#33383d',0,{ry:Math.atan2(w[0]-v[0],w[1]-v[1])});v=w}}}E.mesh(b,{stat:1,noShadow:1})}}
   // Bahnhöfe
-  W.bhf=HALTE.map(({l,st},i)=>{const gl=s=>gleisP(l,s);const b=new MB(),p=gl(st.s),ry=Math.atan2(p.dx,p.dz),pos=(o,l)=>{const q=gl(st.s+l);return[q.x-q.dz*o,q.z+q.dx*o]};
+  W.bhf=HALTE.map(({l,st},i)=>{if(st.teil)return{neben:1};/* steht schon: gemeinsamer Bahnhof */const gl=s=>gleisP(l,s);const b=new MB(),p=gl(st.s),ry=Math.atan2(p.dx,p.dz),pos=(o,l)=>{const q=gl(st.s+l);return[q.x-q.dz*o,q.z+q.dx*o]};
     for(const e of[1,-1]){const weg=l=>{const c=pos(e*6.1,l);return aufStrasse(c[0],c[1],3.6)};/* Bahnsteig endet vor kreuzenden Straßen */for(let l=-42;l<42;l+=6){if(weg(l+3))continue;const A=gl(st.s+l),B=gl(st.s+l+6),R=(q,o,y)=>[q.x-q.dz*o*e,y,q.z+q.dx*o*e],k=(a,c)=>e>0?b.poly(a,...c):b.poly([...a].reverse(),...c);const V=[3.82,8.4];
         const f=(a,c,m)=>b.poly(a,c,m);f([R(A,V[0],.95),R(B,V[0],.95),R(B,V[1],.95),R(A,V[1],.95)],'#a5a29a',M.ASPHALT);f([R(A,V[0]+.35,.96),R(B,V[0]+.35,.96),R(B,V[0]+.6,.96),R(A,V[0]+.6,.96)],'#f2f0e6');for(const o of V)f([R(A,o,.1),R(B,o,.1),R(B,o,.95),R(A,o,.95)],'#8f8c84');
         const c=pos(e*6.1,l+3),lx=Math.abs(p.dx)>.7;kol(c[0]-(lx?3:2.3),c[1]-(lx?2.3:3),c[0]+(lx?3:2.3),c[1]+(lx?2.3:3),0,.95)}
@@ -80,7 +66,7 @@ export function bahnSchritt(dt){const m=G.me,t=G.uhr;
   for(const z of ZUEGE){const p=zugPos(z,t);z.s=p.s;z.dir=p.dir;z.v=p.v;if(z.halt>=0&&p.halt<0)z.ab=G.t;z.halt=p.halt;z.rest=p.rest;z.next=p.next;z.auf=lerp(z.auf,p.halt>=0&&p.seit>1&&p.rest>2.5?1:0,Math.min(1,dt*3));
     for(let i=0;i<3;i++){const w=z.w[i],c=p.s+p.dir*(1-i)*25.1,q=l=>{const s=c+l;return gleisP(z.l,s,spur(z.l,s,p.dir))},A=q(8.6*p.dir),B=q(-8.6*p.dir),x=(A.x+B.x)/2,y=(A.z+B.z)/2;const h=Math.atan2(A.x-B.x,A.z-B.z);w.vx=Math.sin(h)*p.v;w.vz=Math.cos(h)*p.v;w.x=x;w.z=y;w.h=h;w.y=(A.y+B.y)/2;w.n=Math.atan2(A.y-B.y,17.2)}
     const w=z.w[1];if(Math.abs(w.x-m.x)>1200||Math.abs(w.z-m.z)>1200)continue;treffen(z,dt)}
-  for(const u of UEB){let zu=0;for(const z of ZUEGE){if(z.l!=u.l||Math.abs(z.s-u.s)>700)continue;let a=1e9,b=-1e9;for(const q of[0,4,8,11]){const s=zugPos(z,t+q).s;a=Math.min(a,s);b=Math.max(b,s)}if(u.s>a-ZL-4&&u.s<b+ZL+4)zu=1}u.ich=zu;if(u.nb.some(v=>v.ich))zu=1;if(zu&&!u.zu)for(const z of ZUEGE)if(z.l==u.l&&z.v>5&&Math.abs(z.s-u.s)<600&&(u.s-z.s)*z.dir>0)G.ton?.horn?.(z.w[0].x,z.w[0].z);u.zu=zu;u.w=cl((u.w??0)+(zu?dt:-dt)*.45,0,1);for(const A of u.arm)for(const k of A.kol)k.y1=u.w>.75?1.15:-1}
+  for(const u of UEB){let zu=0;for(const z of ZUEGE){const us=u.L.find(q=>q.l==z.l)?.s;if(us==null||Math.abs(z.s-us)>700)continue;let a=1e9,b=-1e9;for(const q of[0,4,8,11]){const s=zugPos(z,t+q).s;a=Math.min(a,s);b=Math.max(b,s)}if(us>a-ZL-4&&us<b+ZL+4)zu=1}u.ich=zu;if(u.nb.some(v=>v.ich))zu=1;if(zu&&!u.zu)for(const z of ZUEGE)for(const q of u.L)if(z.l==q.l&&z.v>5&&Math.abs(z.s-q.s)<600&&(q.s-z.s)*z.dir>0)G.ton?.horn?.(z.w[0].x,z.w[0].z);u.zu=zu;u.w=cl((u.w??0)+(zu?dt:-dt)*.45,0,1);for(const A of u.arm)for(const k of A.kol)k.y1=u.w>.75?1.15:-1}
   glT-=dt;if(glT<0){glT=.55;for(const u of UEB)if(u.zu)G.ton?.glocke?.(u.x,u.z)}
 }
 function treffen(z,dt){const m=G.me;for(const w of z.w){

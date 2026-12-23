@@ -1,5 +1,5 @@
 // Umland westlich der Stadt: Küste, Orte, Straßennetz. Nur Daten und Rechnung, gezeichnet wird in umland.js
-import {TRASSEN} from './gleisdaten.js';
+import {TRASSEN,VERBUND} from './gleisdaten.js';
 import {ORTE_NEU,AUSBAU,SEEN_NEU,kuesteNeu,kuesteWest,WX,strassenNeu,RASTER_NEU,ausbau,ORTE_SEHEN,NZ,SZ as SUEDZ} from './neugeo.js';
 export const P=72,RW=14,HB=29,CITY=288,RA=295;
 // ---------- Küste ----------
@@ -185,7 +185,15 @@ for(const k of KA){const x=k.p[0][0],y=k.p[k.p.length-1][0];if(x<-3690||y<-3690)
 export const K_ALT=KA.length;const ZUS=KA.filter(k=>k.typ=='ort'&&VORORTE[KN[k.a].ort].id>=VORORTE.length-ORTE_NEU.length+AUSBAU).length;strassenNeu({brueckeH,kn,weg,bau,fertig,dreieck,anschluss,berg,at,rahmen,hoehen,O:VORORTE,NO,AL,IN,KN,KA,RAMPEN,OT});
 // ---------- Neue Landstraßen schwingen seitlich: zwei Sinuswellen, an beiden Enden ausgeblendet. Wo es nicht passt: schwächer oder gespiegelt ----------
 // Zuerst die alten Straßen (ohne Rücksicht auf die zweite Ausbaustufe, damit sie bleiben, wo sie waren), dann der Ausbau und dessen Straßen
+// GQ = alte Trassen (nur für die Straßenerzeugung, damit keine Straße wandert), GN = gebaute Trassen mit gemeinsamen Strecken
 const GQ=TRASSEN.map(t=>[t.q[0],...linienzug(t.q).flat()]);
+const GN=GQ.slice();for(const[l,T]of VERBUND){const nah=(P,q)=>{let b=0,d=1e9;P.forEach((p,i)=>{const e=Math.hypot(p[0]-q[0],p[1]-q[1]);if(e<d){d=e;b=i}});return b};
+  // Stücke übernehmen dieselben Punkt-Objekte: daran erkennt der Bau, was gemeinsam ist
+  const S=T.map(([q,a,b])=>{const P=(q[0]=='o'?GQ:GN)[+q[1]],i=a?nah(P,a):0,j=b?nah(P,b):P.length-1;return i<=j?P.slice(i,j+1):P.slice(j,i+1).reverse()}),R=[...S[0]];
+  for(const s of S.slice(1)){const a=R[R.length-1],a0=R[R.length-2],b=s[0],D=Math.hypot(b[0]-a[0],b[1]-a[1]);if(D<1){R.push(...s.slice(1));continue}
+    const e=(u,v)=>{const n=Math.hypot(v[0]-u[0],v[1]-u[1]);return[(v[0]-u[0])/n*D,(v[1]-u[1])/n*D]},A=e(a0,a),B=e(b,s[1]),n=Math.ceil(D/12);
+    for(let i=1;i<n;i++){const t=i/n,t2=t*t,t3=t2*t;R.push([0,1].map(k=>a[k]*(2*t3-3*t2+1)+A[k]*(t3-2*t2+t)+b[k]*(3*t2-2*t3)+B[k]*(t3-t2)))}R.push(...s)}
+  GN[l]=R}
 {const C=40,H=new Map(),hk=(x,z)=>Math.floor(x/C)*4096+Math.floor(z/C),rein=(p,k)=>{const q=hk(p[0],p[1]);(H.get(q)||H.set(q,[]).get(q)).push([p[0],p[1],k])};
   let ORT=VORORTE.filter(v=>v.id<VORORTE.length-ORTE_NEU.length+AUSBAU);for(const k of KA)if(k.typ!='ort'||ORT.some(v=>v.id==KN[k.a].ort))for(const p of k.p)rein(p,k);
   const schiene=new Map();for(const p of GQ.slice(0,3).flat()){/* RE 4 kam später: die Straßen bleiben, wo sie sind */const q=hk(p[0],p[1]);(schiene.get(q)||schiene.set(q,[]).get(q)).push(p)}
@@ -251,7 +259,7 @@ export function spurP(k,i,r,spur=0){const p=k.p,a=p[Math.max(0,i-1)],b=p[Math.mi
 export const draussen=(x,z)=>x<-RA-3;
 
 // ---------- Bahn: vier Linien mit je zwei Gleisen. h = Höhe der Trasse (nur über Wasser höher als 0) ----------
-export const LINIEN_B=TRASSEN.map((t,i)=>{const p=GQ[i],S=[0];for(let j=1;j<p.length;j++)S.push(S[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));const h=new Float32Array(p.length),L=S[S.length-1],w=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+export const LINIEN_B=TRASSEN.map((t,i)=>{const p=GN[i],S=[0];for(let j=1;j<p.length;j++)S.push(S[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));const h=new Float32Array(p.length),L=S[S.length-1],w=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   // Brücke: über breitem Wasser steigt die Trasse auf 6 m, damit Boote darunter durchpassen
   const nass=p.map(q=>kueste(q[0],q[1])>0);for(let a=0;a<p.length;a++)if(nass[a]){let b=a;while(b<p.length-1&&nass[b+1])b++;if(S[b]-S[a]>330)for(let j=a;j<=b;j++)h[j]=6*Math.min(w((S[j]-S[a])/160),w((S[b]-S[j])/160));a=b}
   // Über eine ebenerdige Autobahn geht es auf einer Brücke, lange Rampen auf beiden Seiten
@@ -260,16 +268,21 @@ export const LINIEN_B=TRASSEN.map((t,i)=>{const p=GQ[i],S=[0];for(let j=1;j<p.le
   const l={i,n:t.n,weg:t.weg,farbe:t.farbe,p,S,h,L,st:[]};
   for(const[n,x,z,seite]of t.st){let b=0,d=1e9;p.forEach((q,j)=>{const e=Math.hypot(q[0]-x,q[1]-z);if(e<d){d=e;b=j}});l.st.push({n,t:['Marienthal','Asterburg','Falkenstadt','Dorado'].includes(n)?n+' Hbf':n,hbf:n=='Marienthal',s:Math.max(48,Math.min(L-48,S[b])),seite})}return l});
 export function gleisP(l,s,o=0){const{p:P,S,h}=l;s=Math.max(0,Math.min(l.L,s));let a=0,b=S.length-1;while(b-a>1){const m=a+b>>1;S[m]<=s?a=m:b=m}const p=P[a],q=P[b],t=(s-S[a])/(S[b]-S[a]||1),p0=P[Math.max(0,a-1)],q1=P[Math.min(P.length-1,b+1)],T=(u,v)=>{const X=v[0]-u[0],Z=v[1]-u[1],n=Math.hypot(X,Z)||1;return[X/n,Z/n]},A=T(p0,q),B=T(p,q1);let dx=A[0]+(B[0]-A[0])*t,dz=A[1]+(B[1]-A[1])*t;const n=Math.hypot(dx,dz)||1;dx/=n;dz/=n;return{x:p[0]+(q[0]-p[0])*t-dz*o,z:p[1]+(q[1]-p[1])*t+dx*o,dx,dz,y:h[a]+(h[b]-h[a])*t}}
+// Gemeinsame Strecken: l.f je Abschnitt: 1 = gehört einer früheren Linie (die baut Gleise, Masten, Übergänge), 2 = Weichenbereich dicht daneben
+{const da=new Map();for(const l of LINIEN_B){const n=l.p.length,fr=LINIEN_B.slice(0,l.i).flatMap(o=>o.p);l.f=new Uint8Array(n);for(let j=1;j<n;j++)l.f[j-1]=da.has(l.p[j-1])&&da.has(l.p[j])?1:fr.some(q=>Math.abs(q[0]-l.p[j][0])<14&&Math.abs(q[1]-l.p[j][1])<14)?2:0;l.p.forEach(p=>da.set(p,l))}
+  // Halte am selben Fleck sind ein Bahnhof: der erste führt die anderen in mit (r = -1: Linie läuft dort andersherum)
+  for(const l of LINIEN_B)l.st.forEach((s,i)=>{const p=gleisP(l,s.s);for(const o of LINIEN_B.slice(0,l.i))for(const[k,q]of o.st.entries())if(!s.teil&&!q.teil&&q.n==s.n){const g=gleisP(o,q.s);if(Math.hypot(g.x-p.x,g.z-p.z)<3){s.teil=1;(q.mit??=[{l:o,i:k,r:1}]).push({l,i,r:Math.sign(g.dx*p.dx+g.dz*p.dz)})}}})}
+export const gleisArt=(l,s)=>{let a=0,b=l.S.length-1;while(b-a>1){const m=a+b>>1;l.S[m]<=s?a=m:b=m}return l.f[a]};
 // Meter bis zur nächsten Gleismitte (bis etwa 24 m, sonst 99)
 const gz=new Map();for(const l of LINIEN_B)l.p.forEach((p,i)=>{const q=zk(p[0],p[1]);(gz.get(q)||gz.set(q,[]).get(q)).push([p,l.p[Math.min(l.p.length-1,i+1)]])});
 export function gleisD(x,z){let b=99;const X=Math.floor(x/Z),Y=Math.floor(z/Z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=gz.get((X+i)*1000+Y+j);if(L)for(const[p,q]of L){const ux=q[0]-p[0],uz=q[1]-p[1],l=ux*ux+uz*uz||1,t=Math.max(0,Math.min(1,((x-p[0])*ux+(z-p[1])*uz)/l)),d=Math.hypot(p[0]+ux*t-x,p[1]+uz*t-z);if(d<b)b=d}}return b}
 // Schnittpunkt zweier Strecken a-b und c-d: [t,u] oder null
 const kreuzt=(a,b,c,d)=>{const r0=b[0]-a[0],r1=b[1]-a[1],s0=d[0]-c[0],s1=d[1]-c[1],D=r0*s1-r1*s0;if(Math.abs(D)<1e-6)return null;const t=((c[0]-a[0])*s1-(c[1]-a[1])*s0)/D,u=((c[0]-a[0])*r1-(c[1]-a[1])*r0)/D;return t<0||t>=1||u<0||u>=1?null:[t,u]};
 // Bahnübergänge. Liegen auf einer Straße mehrere dicht hintereinander, gehören sie zusammen (nb)
-export const UEB=[];for(const k of KA)for(let i=1;i<k.p.length;i++){const a=k.p[i-1],b=k.p[i];if((k.h?.[i]??.2)>5||gleisD((a[0]+b[0])/2,(a[1]+b[1])/2)>9)continue;for(const l of LINIEN_B)for(let j=1;j<l.p.length;j++){const c=l.p[j-1];if(Math.abs(c[0]-a[0])>40||Math.abs(c[1]-a[1])>40)continue;const q=kreuzt(a,b,c,l.p[j]);if(!q)continue;const r0=b[0]-a[0],r1=b[1]-a[1],n=Math.hypot(r0,r1);const us=l.S[j-1]+q[1]*(l.S[j]-l.S[j-1]);if(gleisP(l,us).y>4.6)continue;UEB.push({x:a[0]+r0*q[0],z:a[1]+r1*q[0],s:l.S[j-1]+q[1]*(l.S[j]-l.S[j-1]),l,k:k.id,dx:r0/n,dz:r1/n,y:k.h?.[i]??.2,zu:0})}}
+export const UEB=[];for(const k of KA)for(let i=1;i<k.p.length;i++){const a=k.p[i-1],b=k.p[i];if((k.h?.[i]??.2)>5||gleisD((a[0]+b[0])/2,(a[1]+b[1])/2)>9)continue;for(const l of LINIEN_B)for(let j=1;j<l.p.length;j++){const c=l.p[j-1];if(Math.abs(c[0]-a[0])>40||Math.abs(c[1]-a[1])>40)continue;const q=kreuzt(a,b,c,l.p[j]);if(!q)continue;const r0=b[0]-a[0],r1=b[1]-a[1],n=Math.hypot(r0,r1);const us=l.S[j-1]+q[1]*(l.S[j]-l.S[j-1]);if(gleisP(l,us).y>4.6)continue;const X=a[0]+r0*q[0],Y=a[1]+r1*q[0],da=l.f[j-1]==1&&UEB.find(u=>u.k==k.id&&Math.hypot(u.x-X,u.z-Y)<1);if(da){da.L.push({l,s:us});continue}UEB.push({L:[{l,s:us}],x:a[0]+r0*q[0],z:a[1]+r1*q[0],s:l.S[j-1]+q[1]*(l.S[j]-l.S[j-1]),l,k:k.id,dx:r0/n,dz:r1/n,y:k.h?.[i]??.2,zu:0})}}
 for(const u of UEB)u.nb=UEB.filter(v=>v!=u&&v.k==u.k&&Math.hypot(v.x-u.x,v.z-u.z)<46);
 // Stellen, an denen sich zwei Linien auf gleicher Höhe kreuzen: der Fahrplan hält sie frei
-export const KREUZ=[];LINIEN_B.forEach((a,i)=>LINIEN_B.slice(i+1).forEach(b=>{for(let m=1;m<a.p.length;m++)for(let n=1;n<b.p.length;n++){const p=a.p[m],q=b.p[n];if(Math.abs(p[0]-q[0])>20||Math.abs(p[1]-q[1])>20)continue;const c=kreuzt(a.p[m-1],p,b.p[n-1],q);if(c)KREUZ.push({a,b,sa:a.S[m-1]+c[0]*(a.S[m]-a.S[m-1]),sb:b.S[n-1]+c[1]*(b.S[n]-b.S[n-1]),x:p[0],z:p[1]})}}));
+export const KREUZ=[];LINIEN_B.forEach((a,i)=>LINIEN_B.slice(i+1).forEach(b=>{for(let m=1;m<a.p.length;m++)for(let n=1;n<b.p.length;n++){const p=a.p[m],q=b.p[n];if(Math.abs(p[0]-q[0])>20||Math.abs(p[1]-q[1])>20)continue;/* gemeinsames Gleis ist keine Kreuzung */if(a.p[m-1]==q||a.p[m-1]==b.p[n-1]||p==q||p==b.p[n-1])continue;const c=kreuzt(a.p[m-1],p,b.p[n-1],q);if(c)KREUZ.push({a,b,sa:a.S[m-1]+c[0]*(a.S[m]-a.S[m-1]),sb:b.S[n-1]+c[1]*(b.S[n]-b.S[n-1]),x:p[0],z:p[1]})}}));
 // ---------- Gebirge: Höhenraster (10 m). Straßen liegen auf einem eingeebneten Streifen ----------
 export const BG={x0:-3260,z0:-2800,nx:122,nz:132,m:10};BG.x1=BG.x0+BG.nx*BG.m;BG.z1=BG.z0+BG.nz*BG.m;const BH=BG.h=new Float32Array((BG.nx+1)*(BG.nz+1));
 {const RP=[];for(const k of KA)if(k.typ!='ort'&&k.p.some(p=>p[0]<BG.x1+60&&p[1]>BG.z0&&p[1]<BG.z1+60))k.p.forEach((p,i)=>RP.push([p[0],p[1],(k.h?.[i]??.2)-.5]));const PZ=new Map();for(const p of RP){const q=zk(p[0],p[1]);(PZ.get(q)||PZ.set(q,[]).get(q)).push(p)}
@@ -319,7 +332,7 @@ function frei(x,z){let d=imLand(x,z);if(d<=0)return 0;d=Math.min(d,-kueste(x,z)-
   return sm(0,130,d)}
 // Kuppen: flache Landstraßen steigen mit dem Gelände, höchstens 5 %
 {const C=60,H=new Map(),hk=(x,z)=>Math.floor(x/C)*4096+Math.floor(z/C),rein=(p,k)=>{const q=hk(p[0],p[1]);(H.get(q)||H.set(q,[]).get(q)).push([p[0],p[1],k])};
-  for(const k of KA)for(const p of k.p)rein(p,k);for(const p of GQ.flat())rein(p,null);
+  for(const k of KA)for(const p of k.p)rein(p,k);for(const p of GN.flat())rein(p,null);
   const andereD=(k,x,z)=>{let d=1e9;const X=Math.floor(x/C),Y=Math.floor(z/C);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const q of H.get((X+i)*4096+Y+j)??[])if(q[2]!=k)d=Math.min(d,Math.hypot(x-q[0],z-q[1]));return d};
   for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ!='land'||k.see||k.berg||k.bruecke||k.privat||k.h||k.l<360)continue;
     const p=k.p,n=p.length,S=[0];for(let i=1;i<n;i++)S.push(S[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=S[n-1];
@@ -330,7 +343,7 @@ function frei(x,z){let d=imLand(x,z);if(d<=0)return 0;d=Math.min(d,-kueste(x,z)-
 export const WEICH=[[-6960,-8160,-240,-3240],[-12720,-3360,-6720,3360],[-6960,1200,-240,6960]].map(([x0,z0,x1,z1])=>{const m=15,g={x0,z0,x1,z1,m,nx:(x1-x0)/m,nz:(z1-z0)/m},W=g.nx+1,N=W*(g.nz+1),dm=new Float32Array(N).fill(1e9),ziel=new Float32Array(N);g.h=new Float32Array(N);
   // Straßen und Gleise ins Raster stempeln: bis 20 m Straßenhöhe (meist 0), ab 75 m volles Gelände
   const stempel=(x,z,t)=>{if(x<x0-82||x>x1+82||z<z0-82||z>z1+82)return;const ci=Math.round((x-x0)/m),cj=Math.round((z-z0)/m);for(let j=Math.max(0,cj-6);j<=Math.min(g.nz,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(g.nx,ci+6);i++){const d=Math.hypot(x0+i*m-x,z0+j*m-z),a=j*W+i;if(d<dm[a]){dm[a]=d;ziel[a]=t}}};
-  for(const k of KA)if(k.typ!='ort')k.p.forEach((p,i)=>stempel(p[0],p[1],k.kuppe?Math.max(0,k.h[i]-.45):0));for(const p of GQ.flat())stempel(p[0],p[1],0);
+  for(const k of KA)if(k.typ!='ort')k.p.forEach((p,i)=>stempel(p[0],p[1],k.kuppe?Math.max(0,k.h[i]-.45):0));for(const p of GN.flat())stempel(p[0],p[1],0);
   // Gelände selbst nur alle 60 m rechnen und dazwischen mitteln (es ist weich, das spart Ladezeit)
   const C=4,cw=g.nx/C+1,G=new Float32Array(cw*(g.nz/C+1)).fill(-1),grob=(i,j)=>{const q=j*cw+i;if(G[q]<0){const x=x0+i*C*m,z=z0+j*C*m,f=frei(x,z);G[q]=f?f*hub(x,z)*wellig(x,z):0}return G[q]};
   for(let j=1;j<g.nz;j++)for(let i=1;i<g.nx;i++){const a=j*W+i,f=sm(28,82,dm[a]),I=i/C|0,J=j/C|0,u=i/C-I,v=j/C-J;let h=f>0?(grob(I,J)*(1-u)+grob(I+1,J)*u)*(1-v)+(grob(I,J+1)*(1-u)+grob(I+1,J+1)*u)*v:0;h=h*f+(f<1?ziel[a]*(1-f):0);g.h[a]=h<.05?0:h}return g});

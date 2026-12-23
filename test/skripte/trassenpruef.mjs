@@ -1,0 +1,4 @@
+const L=await import('/home/claude/heisserasphalt/public/js/land.js'),l=L.LINIEN_B[3];console.log(l.L|0,l.st.map(s=>s.t+' '+(s.s|0)+' y'+L.gleisP(l,s.s).y.toFixed(1)).join(', '));console.log('Übergänge',L.UEB.filter(u=>u.l==l).map(u=>(u.x|0)+','+(u.z|0)+' Schiene '+L.gleisP(l,u.s).y.toFixed(1)+' Straße '+u.y.toFixed(1)).join(' | '));console.log('Kreuzungen',L.KREUZ.map(k=>k.a.n+'/'+k.b.n+' '+k.x+','+k.z).join(' | '));
+let bo=0,q;for(let s=0;s<l.L;s+=6){const p=L.gleisP(l,s),h=L.bergH(p.x,p.z);if(h-p.y>.3){bo++;q=p.x+','+p.z}}console.log('unter der Erde',bo,q);
+// Straßen, die auf Gleishöhe zwischen 1 und 5 m gekreuzt würden
+for(const k of L.KA)for(const p of k.p){if(p[0]>-7200)continue;for(let s=0;s<l.L;s+=12){const g=L.gleisP(l,s);if(Math.hypot(g.x-p[0],g.z-p[1])<9&&g.y>.5&&g.y-(0.2)<5.2)console.log('zu niedrig',k.typ,k.id,p.map(Math.round),g.y.toFixed(1))}}
