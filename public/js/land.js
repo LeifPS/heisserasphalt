@@ -1,6 +1,6 @@
 // Umland westlich der Stadt: Küste, Orte, Straßennetz. Nur Daten und Rechnung, gezeichnet wird in umland.js
 import {TRASSEN} from './gleisdaten.js';
-import {ORTE_NEU,SEEN_NEU,kuesteNeu,kuesteWest,WX,strassenNeu,RASTER_NEU,ORTE_SEHEN,NZ,SZ as SUEDZ} from './neugeo.js';
+import {ORTE_NEU,AUSBAU,SEEN_NEU,kuesteNeu,kuesteWest,WX,strassenNeu,RASTER_NEU,ausbau,ORTE_SEHEN,NZ,SZ as SUEDZ} from './neugeo.js';
 export const P=72,RW=14,HB=29,CITY=288,RA=295;
 // ---------- Küste ----------
 export const LW={x0:-3560,x1:-250,zn:-3140,zs:2260};                     // grober Rahmen
@@ -182,27 +182,29 @@ berg([[VP,46],[-5970,-1680,46],[-5880,-1770,42],[-5740,-1810,34],[-5580,-1826,24
 weg('renn',[R0,[-1935,-818],[-1846,-900],[-1868,-1010],[-1960,-1030],[-2010,-960],[-2090,-940],[-2130,-1030],[-2080,-1120],[-2180,-1160],[-2290,-1130],R1,[-2240,-960],[-2210,-890],[-2300,-850],[-2270,-780],[-2170,-776]],{rund:1,privat:1});
 for(const k of KA){const x=k.p[0][0],y=k.p[k.p.length-1][0];if(x<-3690||y<-3690)k.west=1}
 // ---------- Nordland und Südland ----------
-export const K_ALT=KA.length;strassenNeu({brueckeH,kn,weg,bau,fertig,dreieck,anschluss,berg,at,rahmen,hoehen,O:VORORTE,NO,AL,IN,KN,KA,RAMPEN,OT});for(let i=K_ALT;i<KA.length;i++)KA[i].neu=1;
+export const K_ALT=KA.length;const ZUS=KA.filter(k=>k.typ=='ort'&&VORORTE[KN[k.a].ort].id>=VORORTE.length-ORTE_NEU.length+AUSBAU).length;strassenNeu({brueckeH,kn,weg,bau,fertig,dreieck,anschluss,berg,at,rahmen,hoehen,O:VORORTE,NO,AL,IN,KN,KA,RAMPEN,OT});
 // ---------- Neue Landstraßen schwingen seitlich: zwei Sinuswellen, an beiden Enden ausgeblendet. Wo es nicht passt: schwächer oder gespiegelt ----------
+// Zuerst die alten Straßen (ohne Rücksicht auf die zweite Ausbaustufe, damit sie bleiben, wo sie waren), dann der Ausbau und dessen Straßen
 const GQ=TRASSEN.map(t=>[t.q[0],...linienzug(t.q).flat()]);
 {const C=40,H=new Map(),hk=(x,z)=>Math.floor(x/C)*4096+Math.floor(z/C),rein=(p,k)=>{const q=hk(p[0],p[1]);(H.get(q)||H.set(q,[]).get(q)).push([p[0],p[1],k])};
-  for(const k of KA)for(const p of k.p)rein(p,k);
+  let ORT=VORORTE.filter(v=>v.id<VORORTE.length-ORTE_NEU.length+AUSBAU);for(const k of KA)if(k.typ!='ort'||ORT.some(v=>v.id==KN[k.a].ort))for(const p of k.p)rein(p,k);
   const schiene=new Map();for(const p of GQ.flat()){const q=hk(p[0],p[1]);(schiene.get(q)||schiene.set(q,[]).get(q)).push(p)}
   const nahS=(x,z,r)=>{let d=1e9;const X=Math.floor(x/C),Y=Math.floor(z/C),n=Math.ceil(r/C);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(const p of schiene.get((X+i)*4096+Y+j)??[])d=Math.min(d,Math.hypot(p[0]-x,p[1]-z));return d};
   const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
   // wie viel Luft ein Punkt hat (negativ = zu nah): Küste, Seen, Orte, Sehenswürdigkeiten, Gleis, andere Straßen
   const luft=(k,p)=>{const[x,z]=p;let m=-kueste(x,z)-48;for(const s of SEEN){const d=Math.hypot(x-s.x,z-s.z);if(d<s.r*1.4+30)m=Math.min(m,d-seeRand(s,Math.atan2(x-s.x,z-s.z))-22)}
-    for(const v of VORORTE){const d=Math.max(Math.abs(x-v.x)-v.ni*P/2,Math.abs(z-v.z)-v.nj*P/2);m=Math.min(m,d-30)}
+    for(const v of ORT){const d=Math.max(Math.abs(x-v.x)-v.ni*P/2,Math.abs(z-v.z)-v.nj*P/2);m=Math.min(m,d-30)}
     for(const o of ORTE_SEHEN)m=Math.min(m,Math.hypot(x-o.x,z-o.z)-o.r-14);m=Math.min(m,nahS(x,z,80)-55);
     const X=Math.floor(x/C),Y=Math.floor(z/C);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const q of H.get((X+i)*4096+Y+j)??[]){const o=q[2];if(o==k)continue;const g=[k.a,k.b].filter(n=>n==o.a||n==o.b);if(g.some(n=>Math.hypot(x-KN[n].x,z-KN[n].z)<190))continue;m=Math.min(m,Math.hypot(x-q[0],z-q[1])-BREIT[k.typ]-BREIT[o.typ]-14)}return m};
   const radius=P=>{let m=1e9;for(let i=2;i<P.length-2;i++){const a=P[i-2],b=P[i],c=P[i+2],s=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));if(s>1e-6)m=Math.min(m,Math.hypot(a[0]-b[0],a[1]-b[1])*Math.hypot(b[0]-c[0],b[1]-c[1])*Math.hypot(a[0]-c[0],a[1]-c[1])/(2*s))}return m};
-  for(let q=K_ALT;q<KA.length;q++){const k=KA[q];if(k.typ!='land'||k.see||k.berg||k.bruecke||k.privat||k.h||k.l<260)continue;
+  const schwung=von=>{for(let q=von;q<KA.length;q++){const k=KA[q];if(k.typ!='land'||k.alt||k.see||k.berg||k.bruecke||k.privat||k.h||k.l<260)continue;
     const p=k.p,S=[0];for(let i=1;i<p.length;i++)S.push(S[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const L=S[S.length-1];
-    const basis=p.map(o=>Math.min(0,luft(k,o))),fest=p.map(o=>sm((nahS(o[0],o[1],160)-50)/110)),r0=radius(p),f1=q*2.399,f2=q*1.137;
+    const basis=p.map(o=>Math.min(0,luft(k,o))),fest=p.map(o=>sm((nahS(o[0],o[1],160)-50)/110)),r0=radius(p),f1=(q-ZUS)*2.399,f2=(q-ZUS)*1.137;
     const aus=p.map((o,i)=>(46*Math.sin(S[i]/600*6.2832+f1)+16*Math.sin(S[i]/260*6.2832+f2))*sm((S[i]-25)/120)*sm((L-25-S[i])/120)*fest[i]);
     for(const m of[1,-1,.7,-.7,.45,-.45,.25,-.25]){const N=p.map((o,i)=>{if(!i||i==p.length-1)return o;const a=p[i-1],b=p[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=aus[i]*m;return[o[0]-(b[1]-a[1])/l*w,o[1]+(b[0]-a[0])/l*w]});
       if(radius(N)<Math.min(55,r0)||N.some((o,i)=>i&&i<N.length-1&&Math.abs(aus[i]*m)>.25&&luft(k,o)<basis[i]-.5))continue;
-      for(const o of p){const c=H.get(hk(o[0],o[1])),j=c.findIndex(e=>e[2]==k);if(j>=0)c.splice(j,1)}for(const o of N)rein(o,k);k.p=N;k.l=N.reduce((s,o,i)=>i?s+Math.hypot(o[0]-N[i-1][0],o[1]-N[i-1][1]):0,0);k.kurvig=m;break}}}
+      for(const o of p){const c=H.get(hk(o[0],o[1])),j=c.findIndex(e=>e[2]==k);if(j>=0)c.splice(j,1)}for(const o of N)rein(o,k);k.p=N;k.l=N.reduce((s,o,i)=>i?s+Math.hypot(o[0]-N[i-1][0],o[1]-N[i-1][1]):0,0);k.kurvig=m;break}}};
+  schwung(K_ALT);const K2=KA.length;ausbau({kn,weg,KN,KA,O:VORORTE});H.clear();ORT=VORORTE;for(const k of KA)for(const p of k.p)rein(p,k);schwung(K2);for(let i=K_ALT;i<KA.length;i++)KA[i].neu=1}
 for(const k of KA){k.x0=k.z0=1e9;k.x1=k.z1=-1e9;for(const p of k.p){k.x0=Math.min(k.x0,p[0]);k.x1=Math.max(k.x1,p[0]);k.z0=Math.min(k.z0,p[1]);k.z1=Math.max(k.z1,p[1])}}
 export const andere=(k,a)=>KA[k].a==a?KA[k].b:KA[k].a;
 // Übergang Autobahn – Landstraße

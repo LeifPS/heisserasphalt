@@ -42,7 +42,32 @@ export const ORTE_NEU=[
   {n:'Kap Horizont',x:-11850,z:-250,art:'hafen',plan:['fRt','kMT','fUS','.oR']},
   {n:'Jadehain',x:-11000,z:1350,art:'dschungel',plan:['Vic','TUR','oR.']},
   {n:'San Telmo',x:-8250,z:1720,art:'altstadt',plan:['tRl','SMt','fkU']},
-  {n:'Palmares',x:-9850,z:2150,art:'hafen',plan:['VoTo','oUMR','.ff.']}];
+  {n:'Palmares',x:-9850,z:2150,art:'hafen',plan:['VoTo','oUMR','.ff.']},
+  // ----- Zweite Ausbaustufe: neue Städte, Vororte und Dörfer (immer hinten anhängen) -----
+  {n:'Dorado Norte',x:-9560,z:-640,art:'stadt',plan:['RhVRh','hSoSR','oDPDo','RDzSh','aSTDR']},
+  {n:'Dorado Sur',x:-9884,z:404,art:'stadt',plan:['aDSh','SDPR','RoTh','.VVI']},
+  {n:'Mesa Verde',x:-9130,z:-1000,art:'wueste',plan:['lRT.','RMSl','.Ulm']},
+  {n:'Mirador',x:-10700,z:-820,art:'altstadt',plan:['.tRl','tMSt','RtPR','.Th.']},
+  {n:'Selva Alta',x:-10380,z:1080,art:'dschungel',plan:['Vi.','RTc','oMU','.ci']},
+  {n:'Costa Brisa',x:-7850,z:1450,art:'strand',plan:['VoR.','oSPh','RTSo','.UVV']},
+  {n:'Bahía Azul',x:-8150,z:2260,art:'hafen',plan:['RSTV','.fkf']},
+  {n:'Oase Serena',x:-9330,z:560,art:'wueste',plan:['lm.','TPR','.Vl']},
+  {n:'Dos Palmas',x:-11850,z:-1500,art:'wueste',plan:['lT.','mMR','.Ul']},
+  {n:'Puerto Oro',x:-9420,z:-2790,art:'hafen',plan:['fkoR','RTMU']},
+  {n:'Palmera Sur',x:-1168,z:4294,art:'stadt',sued:1,plan:['RhSo','aDPR','hSTD','VoRV']},
+  {n:'Villa Verde',x:-2300,z:3700,art:'altstadt',sued:1,plan:['tRlt','RMSU','.lTR']},
+  {n:'Monte Claro',x:-4350,z:3130,art:'wein',sued:1,plan:['uRtR.','qSMSl','.uTUR']},
+  {n:'San Isidro',x:-3450,z:4800,art:'stadt',sued:1,plan:['.RhR.','hSDSa','RDPDh','.TSU.']},
+  {n:'Punta Arena',x:-4550,z:6380,art:'strand',sued:1,plan:['.RTV.','oSMSo','VoUfV']},
+  {n:'Las Flores',x:-2300,z:5480,art:'dorf',sued:1,plan:['bR.','TMR','.Ub']},
+  {n:'Falkenau',x:-2808,z:-4176,art:'stadt',plan:['RhSa','hDPD','aSDS','RTSh']},
+  {n:'Silbertal',x:-2800,z:-5760,art:'altstadt',plan:['.tRt','RMSt','tUTR']},
+  {n:'Eisbucht',x:-3900,z:-7330,art:'polar',plan:['iRT','.Uf']},
+  {n:'Moosbach',x:-4700,z:-4000,art:'dorf',plan:['bRTb','.MUR','.bR.']},
+  {n:'Grenzwald',x:-2150,z:-3550,art:'wald',plan:['cR.','RMT','.bU']},
+  {n:'Tannberg',x:-1980,z:-5800,art:'berg',plan:['tR.','RMt','bTU','.Rc']},
+  {n:'Seeblick',x:-1170,z:-6780,art:'dorf',plan:['iRb','TU.']}];
+export const AUSBAU=27;                                         // ab diesem Eintrag in ORTE_NEU: zweite Ausbaustufe (alte Straßen behalten so ihren Schwung)
 export const SEEN_NEU=[{x:-1420,z:-5750,r:190,n:'Birkensee'},{x:-1000,z:-6060,r:120,n:'Schilfsee'},{x:-1060,z:-4860,r:130,n:'Falkensee'},{x:-3760,z:-3880,r:95,n:'Köhlersee'},{x:-3900,z:-6700,r:165,n:'Eissee'},{x:-5880,z:-4640,r:85,n:'Blausee'},{x:-5160,z:3010,r:180,n:'Große Lagune'},{x:-5720,z:3850,r:120,n:'Flamingosee'},{x:-3300,z:4320,r:115,n:'Wasserloch'},{x:-1960,z:5620,r:125,n:'Rosensee'},{x:-4060,z:4060,r:60,n:'Elefantenteich'},{x:-10560,z:1900,r:130,n:'Jadesee'},{x:-9080,z:640,r:70,n:'Spiegelsee'},{x:-11500,z:-1480,r:110,n:'Kupfersee'}];
 // Sehenswürdigkeiten: Name, Mitte, Halbmesser (bleibt frei von Wald und Feldern)
 export const ORTE_SEHEN=[{k:'park',n:'Freizeitpark Fantasia',x:-1330,z:4640,r:150},{k:'safari',n:'Safaripark',x:-5080,z:4180,r:130},{k:'vulkan',n:'Monte Fumo',x:-5420,z:5190,r:90},{k:'ski',n:'Skigebiet Kaiserspitze',x:-4560,z:-5620,r:70},{k:'saegewerk',n:'Sägewerk Holzhausen',x:-3560,z:-3330,r:62},{k:'mine',n:'Tagebau Kohlenbach',x:-5930,z:-4180,r:105},{k:'eis',n:'Eishotel Nordlicht',x:-3620,z:-7190,r:55},{k:'schloss',n:'Schloss Falkenstein',x:-2750,z:-3560,r:85},{k:'tempel',n:'Sonnentempel',x:-3560,z:5760,r:80},{k:'oper',n:'Naturbühne Steinach',x:-1930,z:-6260,r:50},{k:'flug',n:'Flughafen Falkenstadt',x:-2640,z:-4960,r:240},{k:'raumhafen',n:'Raketenbasis Kap Süd',x:-900,z:5950,r:110},{k:'plantage',n:'Bananenplantage',x:-1720,z:2760,r:80},{k:'kloster',n:'Bergkloster',x:-5200,z:-5560,r:42},
@@ -139,6 +164,45 @@ export function strassenNeu(T){const{kn,weg,bau,fertig,dreieck,anschluss,berg,at
   weg('land',[LG.K(3,0),[-5520,3020],[-5380,2800],[-5100,2720],[-4700,2720],[-4300,2760],[-3900,2780],[-3500,2760],SR.K(0,1)]);
   berg([[S9,0],[-4850,5030,0],[-4930,5120,8],[-4960,5260,22],[-5050,5380,36],[-5190,5440,50],[-5340,5450,64],[-5480,5420,78],[-5570,5320,90],[-5590,5190,102],[-5540,5080,112],[kn(-5470,5060),118]],{privat:1});
   for(const f of RAMPEN)f();RAMPEN.length=0}
+// Zweite Ausbaustufe: Straßen zu den neuen Orten. tn(x,z) teilt die nächste Landstraße dort und gibt den neuen Knoten zurück
+export function ausbau(T){const{kn,weg,KN,KA}=T,o=n=>T.O.find(v=>v.n==n),n0=KA.length,len=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return l};
+  const teile=(k,i,x,z)=>{const H=k.h,n=kn(x,z),q=[x,z],nah=(a)=>Math.hypot(a[0]-x,a[1]-z)<1.5,B=k.p.slice(i).filter((a,j,L)=>j==L.length-1||!nah(a)),A=k.p.slice(0,i).filter((a,j)=>!j||!nah(a)),b=k.b;if(k.id<n0)k.alt=1;const k2={...k,a:n,b,p:[q,...B],id:KA.length};k2.l=len(k2.p);KA.push(k2);k.b=n;k.p=[...A,q];k.l=len(k.p);KN[b].e[KN[b].e.indexOf(k.id)]=k2.id;KN[n].e.push(k.id,k2.id);if(H){k2.h=[.2,...H.slice(H.length-B.length)];for(const a of['h','bruecke','see','hoch','name','pyl'])delete k[a]}return n};
+  const tn=(x,z)=>{let K,I,d=1e9;for(const k of KA)if(k.typ=='land'&&(!k.h||k.name=='Südwestbrücke')&&!k.privat)for(let i=2;i<k.p.length-2;i++){if(k.h?.[i]>.21)break;const e=Math.hypot(k.p[i][0]-x,k.p[i][1]-z);if(e<d){d=e;K=k;I=i}}return teile(K,I,...K.p[I])};
+  const w=(...L)=>weg('land',L),ort=(a,b)=>weg('ort',[a,b]);
+  const V=n=>o(n),DO=V('Dorado'),DN=V('Dorado Norte'),DS=V('Dorado Sur'),MV=V('Mesa Verde'),MI=V('Mirador'),SE=V('Selva Alta'),CB=V('Costa Brisa'),BA=V('Bahía Azul'),OS=V('Oase Serena'),DP=V('Dos Palmas'),PO=V('Puerto Oro'),PA=V('Palmera Sur'),VV=V('Villa Verde'),MC=V('Monte Claro'),SI=V('San Isidro'),PU=V('Punta Arena'),LF=V('Las Flores'),FA=V('Falkenstadt'),FU=V('Falkenau'),SB=V('Silbertal'),EB=V('Eisbucht'),MO=V('Moosbach'),GW=V('Grenzwald'),TB=V('Tannberg'),SK=V('Seeblick');
+  // Fernwest
+  for(const i of[0,1,2,3])ort(DN.K(i,5),DO.K(i+5,0));for(const i of[1,2,3,4])ort(DO.K(i+1,8),DS.K(i,0));
+  w(DN.K(0,2),[-9860,-700],tn(-9990,-760));w(DN.K(5,1),[-9325,-775],[-9345,-900],[-9330,-1010],MV.K(0,1));w(DN.K(5,4),[-9290,-560],[-9190,-700],MV.K(2,3));
+  w(DN.K(2,0),[-9620,-980],[-9560,-1130],[-9330,-1260],[-9200,-1230],MV.K(1,0));
+  w(MV.K(3,0),[-9040,-1230],[-8880,-1340],[-8750,-1560],[-8720,-1800],tn(-8800,-2100));
+  w(tn(-9500,-2030),[-9540,-2150],[-9558,-2300],[-9550,-2480],[-9540,-2620],PO.K(1,2));w(PO.K(3,2),[-9300,-2640],[-9420,-2560],tn(-9552,-2480));
+  w(MI.K(4,1),[-10480,-880],tn(-10310,-1000));w(MI.K(3,4),[-10600,-560],[-10640,-430],tn(-10700,-345));w(MI.K(1,0),[-10790,-1100],[-10760,-1250],o('Kupferberg').K(2,3));w(MI.K(0,2),[-10950,-800],[-11080,-680],[-11250,-600],[-11560,-600],tn(-11850,-620));
+  w(DP.K(3,2),[-11640,-1380],[-11500,-1300],tn(-11420,-1170));w(DP.K(2,3),[-11830,-1250],[-11850,-1050],tn(-11770,-790));
+  w(SE.K(0,2),[-10620,1080],tn(-10800,860));w(SE.K(2,0),[-10330,800],[-10180,700],[-10080,560],DS.K(0,3));w(SE.K(2,4),[-10330,1340],[-10400,1450],tn(-10480,1430));w(SE.K(3,2),[-10120,1060],[-9900,930],[-9720,760],tn(-9600,620));
+  w(DS.K(4,2),[-9680,430],tn(-9600,440));w(OS.K(0,2),[-9500,570],tn(-9600,570));w(OS.K(2,3),[-9270,780],tn(-9380,960));
+  w(OS.K(1,0),[-9380,350],[-9330,160],[-9260,40],tn(-9080,-275));
+  w(CB.K(0,1),[-8100,1360],tn(-8280,1250));w(CB.K(1,4),[-7930,1690],tn(-7900,1880));w(CB.K(4,3),[-7620,1570],[-7590,1700],[-7600,1870],tn(-7620,2070));w(CB.K(2,0),[-7840,1180],[-8000,1080],[-8130,900],tn(-8260,760));
+  w(BA.K(3,0),[-8060,2060],tn(-8020,1800));w(BA.K(0,0),[-8420,2150],[-8580,2000],[-8640,1850],tn(-8700,1645));w(BA.K(4,1),[-7850,2280],[-7650,2230],tn(-7480,2170));
+  // Südland
+  w(PA.K(1,0),[-1240,4060],tn(-1250,3965));w(PA.K(4,1),[-980,4210],tn(-912,4180));w(PA.K(4,3),[-980,4390],tn(-930,4480));w(PA.K(0,2),[-1450,4300],tn(-1620,4230));
+  w(VV.K(2,0),[-2300,3500],tn(-2300,3440));w(VV.K(4,1),[-2090,3655],[-2045,3600],tn(-2060,3510));w(VV.K(0,1),[-2520,3650],[-2620,3500],tn(-2640,3310));
+  w(MC.K(1,0),[-4470,2920],tn(-4420,2755));w(MC.K(4,0),[-4200,2900],tn(-4080,2820));w(MC.K(5,2),[-4050,3200],[-3880,3150],[-3650,3100],tn(-3450,3160));w(MC.K(1,3),[-4490,3340],[-4460,3500],o('Lodge Savanna').K(2,0));w(MC.K(4,3),[-4180,3350],[-4060,3480],tn(-4060,3620));
+  w(SI.K(5,1),[-3130,4720],[-2990,4660],tn(-2850,4640));w(SI.K(0,2),[-3750,4800],[-3900,4740],tn(-4020,4760));w(SI.K(2,0),[-3530,4540],[-3520,4320],[-3480,4120],tn(-3400,3950));
+  w(SI.K(4,0),[-3340,4560],[-3180,4480],[-2980,4400],[-2820,4330],o('Weizenfeld').K(0,2));
+  w(PU.K(2,0),[-4600,6150],[-4500,6000],[-4460,5850],o('Aschbach').K(1,2));w(PU.K(4,0),[-4400,6180],[-4260,6080],[-4120,6010],tn(-4020,5930));
+  w(LF.K(0,1),[-2500,5480],[-2620,5520],tn(-2790,5550));w(LF.K(2,3),[-2270,5700],[-2280,5850],tn(-2260,5960));w(LF.K(3,1),[-2100,5400],[-1900,5380],[-1720,5400],[-1600,5320],tn(-1480,5230));
+  // Nordland
+  for(const j of[0,1,2,3])ort(FU.K(4,j),FA.K(0,j+4));w(FU.K(1,0),[-2900,-4420],tn(-2880,-4530));
+  w(FU.K(0,2),[-3080,-4180],[-3260,-4120],[-3420,-4000],tn(-3500,-3890));
+  w(SB.K(0,1),[-3100,-5760],[-3230,-5670],tn(-3370,-5690));w(SB.K(3,3),[-2700,-5540],[-2580,-5560],[-2520,-5700],[-2580,-5950],tn(-2700,-6170));w(SB.K(2,0),[-2820,-5960],tn(-2880,-6090));
+  w(EB.K(3,0),[-3730,-7360],[-3600,-7330],[-3500,-7300],o('Nordlicht').K(0,1));w(EB.K(2,2),[-3860,-7150],[-3740,-7000],tn(-3590,-6900));
+  w(MO.K(4,1),[-4400,-4030],[-4250,-3980],tn(-4120,-4030));w(MO.K(2,3),[-4680,-3830],tn(-4680,-3765));w(MO.K(0,1),[-4960,-4040],[-5100,-3980],tn(-5120,-3880));
+  w(GW.K(0,1),[-2370,-3600],tn(-2430,-3640));w(GW.K(1,3),[-2200,-3330],tn(-2260,-3150));w(GW.K(2,0),[-2100,-3740],[-2080,-3820],tn(-2060,-3880));
+  w(TB.K(1,0),[-2010,-6040],[-2100,-6130],[-2160,-6250],tn(-2180,-6350));w(TB.K(1,4),[-2010,-5530],[-1970,-5450],[-1860,-5400],[-1720,-5370],[-1590,-5300],tn(-1540,-5195));
+  w(SK.K(1,2),[-1220,-6600],[-1230,-6500],tn(-1240,-6410));w(SK.K(2,2),[-1080,-6600],[-1000,-6450],tn(-930,-6260));
+  // Wo sich zwei Landstraßen treffen, entsteht eine Kreuzung
+  for(let a=n0;a<KA.length;a++){let neu=1;while(neu){neu=0;const A=KA[a];if(A.typ!='land'||A.h)break;aus:for(let b=0;b<KA.length;b++){const B=KA[b];if(b==a||B.typ!='land'||B.h)continue;for(let i=1;i<A.p.length;i++){const p=A.p[i-1],q=A.p[i];for(let j=1;j<B.p.length;j++){const r=B.p[j-1];if(Math.abs(r[0]-p[0])>30||Math.abs(r[1]-p[1])>30)continue;const s=B.p[j],D=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(Math.abs(D)<1e-6)continue;const t=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/D,u=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/D;if(t<0||t>1||u<0||u>1)continue;const x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t;if([A.a,A.b,B.a,B.b].some(n=>Math.hypot(KN[n].x-x,KN[n].z-z)<12))continue;
+    const n=teile(A,i,x,z),m=teile(B,j,x,z);for(const e of KN[m].e){const k=KA[e];if(k.a==m)k.a=n;if(k.b==m)k.b=n;KN[n].e.push(e)}KN[m].e=[];if(m!=KN.length-1)throw Error('Knoten');KN.pop();neu=1;break aus}}}}}}
 // ---------- Höhen ----------
 export const GIPFEL_N=[[-4900,-5760,250,430],[-5130,-4980,170,300],[-4300,-5620,190,330],[-4150,-5150,130,260],[-5500,-5150,160,260],[-5650,-5640,150,240],[-4720,-6120,160,260],[-3850,-5450,110,230],[-4950,-4660,95,190],[-5250,-6120,90,200]];
 export const TAFELBERGE=[[-9000,-2380,95,150],[-9350,-2330,70,110],[-9480,-1720,120,190],[-8960,-1760,84,130],[-9130,-1480,48,80],[-9800,-2230,88,140],[-9750,-1500,60,90]];
