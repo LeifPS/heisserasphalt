@@ -1,5 +1,5 @@
 // Verkehr, geparkte Autos und Passanten. Jeder Spieler simuliert die Figuren in seiner Nähe und teilt sie den anderen mit.
-import {G,cl,lerp,wd,rnd,hyp,pick,neueId,dist,look} from './state.js';
+import {takt,G,cl,lerp,wd,rnd,hyp,pick,neueId,dist,look} from './state.js';
 import {CARS,ZIVIL,PARK} from './models.js';
 import {W,N,P,HB,knoten,mitte,boden,hoehe,stoss,frei,RAND} from './world.js';
 import {neuesAuto,vF,uebernimm,schaden,KIND} from './physik.js';
@@ -80,9 +80,9 @@ const ecke=(b,c)=>{const q=bM(b);return{x:q[0]+(c==0||c==3?-1:1)*26.4,z:q[1]+(c<
 const zielGeh=p=>{const q=ecke(p.b,p.c);p.zx=q.x+rnd(-1,1);p.zz=q.z+rnd(-1,1)};
 export function geheZu(p,x,z,v,dt){const a=Math.atan2(x-p.x,z-p.z);p.h+=wd(p.h,a+(p.aus||0))*Math.min(1,dt*8);p.v=lerp(p.v,v,Math.min(1,dt*6));bewege(p,Math.sin(p.h)*p.v,Math.cos(p.h)*p.v,dt)}
 function bewege(p,vx,vz,dt){p.x+=vx*dt;p.z+=vz*dt;let hit=0;stoss(p.x,p.z,.34,p.y,(nx,nz,t)=>{p.x+=nx*t;p.z+=nz*t;hit=1});for(const c of G.cars.values()){if(Math.abs(c.x-p.x)>6||Math.abs(c.z-p.z)>6||c.kind=='heli'||Math.abs((c.y||0)-p.y)>2)continue;const S=Math.sin(c.h),K=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z,q=dx*S+dz*K,r=dx*K-dz*S,a=c.L/2+.3-Math.abs(q),b=c.W/2+.3-Math.abs(r);if(a>0&&b>0){if(b<a){const m=Math.sign(r)*b;p.x+=K*m;p.z-=S*m}else{const m=Math.sign(q)*a;p.x+=S*m;p.z+=K*m}hit=1}}
-  if(hit){p.stau=(p.stau||0)+dt;if(p.stau>.35){p.aus=(p.seed&1?1:-1)*1.2;p.ausT=G.t+.9}}else p.stau=0;if(p.ausT&&G.t>p.ausT){p.aus=0;p.ausT=0}let h=hoehe(p.x,p.z,p.y);if(h<-1&&h<p.y){p.x-=vx*dt;p.z-=vz*dt;h=p.y}p.y=lerp(p.y,h,Math.min(1,dt*12));p.gang+=p.v*dt*3.3}
+  if(hit){p.stau=(p.stau||0)+dt;if(p.stau>.35){p.aus=(p.seed&1?1:-1)*1.2;p.ausT=G.t+.9}}else p.stau=0;if(p.ausT&&G.t>p.ausT){p.aus=0;p.ausT=0}let h=hoehe(p.x,p.z,p.y);if(h<-1&&h<p.y){p.x-=vx*dt;p.z-=vz*dt;h=p.y}p.y=lerp(p.y,h,Math.min(1,dt*12));p.gang+=takt(p.v)*dt}
 export function pedSchritt(p,dt){
-  if(!p.own){const n=p.n;if(n){const k=Math.min(1,dt*8);n.x+=Math.sin(n.h)*n.v*dt;n.z+=Math.cos(n.h)*n.v*dt;if(hyp(n.x-p.x,n.z-p.z)>6){p.x=n.x;p.z=n.z}p.x=lerp(p.x,n.x,k);p.z=lerp(p.z,n.z,k);p.h+=wd(p.h,n.h)*k;p.v=lerp(p.v,n.v,k);p.gang+=p.v*dt*3.3;p.y=lerp(p.y,hoehe(p.x,p.z,(p.y||0)+.3),k)}p.fall=lerp(p.fall,p.tot||p.liegt?1:0,Math.min(1,dt*9));return}
+  if(!p.own){const n=p.n;if(n){const k=Math.min(1,dt*8);n.x+=Math.sin(n.h)*n.v*dt;n.z+=Math.cos(n.h)*n.v*dt;if(hyp(n.x-p.x,n.z-p.z)>6){p.x=n.x;p.z=n.z}p.x=lerp(p.x,n.x,k);p.z=lerp(p.z,n.z,k);p.h+=wd(p.h,n.h)*k;p.v=lerp(p.v,n.v,k);p.gang+=takt(p.v)*dt;p.y=lerp(p.y,hoehe(p.x,p.z,(p.y||0)+.3),k)}p.fall=lerp(p.fall,p.tot||p.liegt?1:0,Math.min(1,dt*9));return}
   if(p.tot||p.liegt){p.fall=Math.min(1,p.fall+dt*4.5);p.x+=p.kvx*dt;p.z+=p.kvz*dt;stoss(p.x,p.z,.3,p.y,(nx,nz,t)=>{p.x+=nx*t;p.z+=nz*t});p.kvx*=1-3*dt;p.kvz*=1-3*dt;p.v=0;if(p.liegt&&G.t>p.liegt){p.liegt=0}return}
   p.fall=Math.max(0,p.fall-dt*2.2);if(p.fall>.3)return;
   if(p.typ!='zivil')return;const m=G.me;

@@ -17,14 +17,14 @@ function zeuge(){const m=G.me,r=G.t-(G.schussT??-99)<2?75:G.wutR?14:32;if(G.ster
 // p = Schwere, was = Text, min = so viele Sterne gibt es mindestens, o.laut = fällt auch ohne Zeugen auf,
 // o.funk = ohne Zeugen erst nach so vielen Sekunden, o.leiche = kann später entdeckt werden
 const spaeter=[],leichen=[];let lT=0;
-G.verbrechen=(p,was,min=0,o={})=>{const m=G.me;if(m.tot||G.sport||G.imKnast?.(was))return;if(!o.laut&&!zeuge()){if(o.funk)spaeter.push({t:G.t+o.funk,p,was,min});else if(o.leiche)leichen.push({q:o.leiche,t:G.t,was,min});return}
+G.verbrechen=(p,was,min=0,o={})=>{const m=G.me;if(m.tot||G.sport||G.imKnast?.(was)||G.imDienst?.(p,was))return;if(!o.laut&&!zeuge()){if(o.funk)spaeter.push({t:G.t+o.funk,p,was,min});else if(o.leiche)leichen.push({q:o.leiche,t:G.t,was,min});return}
   G.hitze=Math.min(480,Math.max(G.hitze+p,STUFE[min]));let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(!o.still)gesichtet();if(s>G.sterne){for(const c of G.cars.values())if(c.own&&c.ai?.streife&&c.drv&&dist(c,m)<150){Object.assign(c.ai,{streife:0,pol:1,crew:2,st:0});c.siren=1}G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0;G.abT=0;G.letzte={x:m.x,z:m.z}};
 G.mord=q=>{const pol=q.typ=='cop'||q.typ=='swat';if(pol)G.verbrechen(60,'Polizist getötet',3,{funk:9});else if(q.typ=='gang')G.verbrechen(9,'Schießerei');else G.verbrechen(40,q.typ=='verk'?'Verkäufer getötet':'Mord',2,{leiche:q})};
 G.diebstahl=k=>{if(k=='panzer')G.verbrechen(60,'Panzer gestohlen',5,{laut:1});else if(k=='heli')G.verbrechen(60,'Polizeihubschrauber gestohlen',4,{laut:1});else if(CARS[k].flug)G.verbrechen(50,'Hubschrauber gestohlen',3,{funk:25});else G.verbrechen(45,'Polizeifahrzeug gestohlen',3,{funk:12})};
 // Eine Schusswaffe offen zu tragen ist verboten, fällt aber nur auf, wenn sie jemand sieht. Polizisten reagieren sofort,
 // Passanten rufen erst an. Im Auto, weggesteckt, im Waffenladen und am Schießstand ist alles in Ordnung.
 let wSeh=0,wRuf=null,wRuhe=0;
-function waffeSichtbar(m){if(G.haft)return;if(wRuf){const p=wRuf.p;if(p.tot||!G.peds.has(p.id)){wRuf=null;wRuhe=G.t+4}else if(G.t>wRuf.t){const o=wRuf;wRuf=null;wRuhe=G.t+30;if(!m.tot&&!G.sterne&&dist(m,o)<120){G.verbrechen(10,'Waffe gemeldet',1,{laut:1,still:1});if(!G.gesehen)G.letzte={x:o.x,z:o.z}}}}
+function waffeSichtbar(m){if(G.haft||G.schicht?.art=='polizei')return;if(wRuf){const p=wRuf.p;if(p.tot||!G.peds.has(p.id)){wRuf=null;wRuhe=G.t+4}else if(G.t>wRuf.t){const o=wRuf;wRuf=null;wRuhe=G.t+30;if(!m.tot&&!G.sterne&&dist(m,o)<120){G.verbrechen(10,'Waffe gemeldet',1,{laut:1,still:1});if(!G.gesehen)G.letzte={x:o.x,z:o.z}}}}
   if(m.tot||m.car||m.fahrt||m.steigt||G.sterne||WAFFEN[m.waffe].nah||[['laden',16],['schiess',45]].some(([n,r])=>W.orte[n]&&dist(W.orte[n],m)<r)){wSeh=0;return}
   const sieht=(q,r)=>{const d=dist(q,m);return d<r&&Math.abs((q.y||0)-m.y)<6&&(d<5||Math.sin(q.h)*(m.x-q.x)+Math.cos(q.h)*(m.z-q.z)>d*.2)&&frei(q.x,(q.y||0)+1.6,q.z,m.x,m.y+1.2,m.z)};
   let pol=0;for(const c of G.cars.values())if(c.drv?.t=='cop'&&!c.wreck&&sieht(c,38))pol=1;if(!pol)for(const p of G.peds.values())if((p.typ=='cop'||p.typ=='swat')&&!p.tot&&sieht(p,34))pol=1;

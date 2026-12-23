@@ -31,20 +31,29 @@ export function drawCar(c,dist=0){const m=modell(c.kind),t=c.color?f3(c.color):[
 export const HAUT=['#f0c8a4','#e0ac82','#c68a5c','#8f5a38','#5f3a26'];
 const P=M4.id(),Q=M4.id(),S=M4.id(),H=M4.id(),J=M4.id();
 const add=(me,par,x,y,z,rx,rz,col,out)=>{M4.trs(B,x,y,z,0,rx,rz);M4.mul(out,par,B);E.add(me,out,...col,0)};
+const SCHUH=['#f4f2ec','#2a2624','#5a3c28','#1c1e22','#c8ccd0','#7a2a26'],WEISS=[1,1,1],T=M4.id();
 // p: {x,y,z,h,look,gang (Phase),v,pose:'steh'|'ziel'|'sitz'|'lieg'|'hand'|'schlag',fall 0..1,waffe,k:{...},rx}
-export function drawPed(p,par){const k=p.k,h=f3(k.haut),o=f3(k.oben),u=f3(k.unten),g=p.gang||0,v=Math.min(1,(p.v||0)/2.2),run=Math.min(1,Math.max(0,((p.v||0)-2.4)/3)),sw=Math.sin(g)*(.55+run*.45)*v;
-  const sit=p.pose=='sitz',fall=p.fall||0,bob=Math.abs(Math.cos(g))*.045*v;
-  if(par){M4.trs(B,p.x,p.y,p.z,p.h||0);M4.mul(P,par,B)}else M4.trs(P,p.x,(p.y||0)+(fall?.13*fall:0),p.z,p.h,fall?-1.5*fall*(p.fd||1):0);
-  const schw=p.pose=='schwimm';if(schw){const l=.35+.95*v;M4.trs(P,p.x-Math.sin(p.h)*l*.8,p.y+1.2-1.6*Math.cos(l),p.z-Math.cos(p.h)*l*.8,p.h,l)}
-  const hip=sit?.12:.88-bob;M4.trs(B,0,hip,0,0,(sit?-.12:run*.18*v)+(p.pose=='hand'?.12:0));M4.mul(Q,P,B);
-  E.add(F.rumpf[k.rumpf],Q,...o);M4.trs(B,0,.56,0,(p.look||0),(p.nick||0)*.6-(run*.12*v));M4.mul(H,Q,B);if(!p.keinKopf)E.add(F.kopf[k.kopf],H,...h);
-  const ar=k.rumpf==0||k.rumpf==6?h:o,aim=p.pose=='ziel',up=p.pose=='hand',n=-(p.nick||0);
+export function drawPed(p,par){const k=p.k,h=f3(k.haut),o=f3(k.oben),u=f3(k.unten),g=p.gang||0,pv=p.v||0,v=Math.min(1,pv/1.15),run=Math.min(1,Math.max(0,(pv-2.3)/2.6)),sg=Math.sin(g),zeit=performance.now()/1000+(p.x*3.7+p.z*1.3)%6*(v?0:1),atem=Math.sin(zeit*1.7)*(1-v*.6);
+  const sit=p.pose=='sitz',fall=p.fall||0,schw=p.pose=='schwimm',aim=p.pose=='ziel',up=p.pose=='hand',kampf=p.pose=='kampf',frei=!sit&&!schw&&!p.luft&&fall<.5;
+  if(par){M4.trs(B,p.x,p.y,p.z,p.h||0);M4.mul(P,par,B)}else M4.trs(P,p.x,(p.y||0)+(fall?.13*fall:0),p.z,p.h,fall?-1.5*fall*(p.fd||1):0,0,sit?1:k.gr||1);
+  const sv=Math.min(1,pv/2.2);if(schw){const l=.35+.95*sv;M4.trs(P,p.x-Math.sin(p.h)*l*.8,p.y+1.2-1.6*Math.cos(l),p.z-Math.cos(p.h)*l*.8,p.h,l)}
+  // Beine zuerst: die Hüfte liegt so hoch, dass der tiefere Fuß genau den Boden berührt
+  const L=[];let tief=0;for(const s of[1,-1]){const f=g+(s>0?0:Math.PI),A=(.44+run*.36)*v;let a=Math.sin(f)*A-(.05+run*.2)*v,e=.07+v*(.1+run*.2+(.85+run*.75)*Math.max(0,Math.cos(f-2.65))**1.4),z=s*(.045-.03*v),fu=null;
+    if(!v&&!kampf&&!aim){a=s>0?-.06:.02;e=s>0?.14:.05}if((aim||kampf)&&v<.3){a=s>0?-.3:.2;e=s>0?.3:.18;z=s*.1}
+    if(sit){a=-1.45;e=1.15;z=s*.12;fu=.15}if(p.luft){a=s>0?-.75:.15;e=s>0?1.1:.7;fu=.4}if(fall>.5){a=s*.25;e=.35;z=s*.12;fu=.5}if(schw){a=Math.sin(g*2+(s>0?0:Math.PI))*.35;e=.25;z=s*.06;fu=1}
+    if(fu==null)fu=-(a+e)*.72+Math.max(0,Math.cos(f-1.75))**3*.55*v;const ab=.41*Math.cos(a)*Math.cos(z)+.4*Math.cos(a+e)+.052+Math.max(0,Math.sin(a+e+fu))*.13+Math.max(0,-Math.sin(a+e+fu))*.07;if(ab>tief)tief=ab;L.push([s,a,e,z,fu])}
+  const flug=run*v*.055*Math.max(0,-Math.cos(2*g+.5)),hip=sit?.12:frei?tief-.02+flug:.86,dreh=frei&&!aim&&!kampf?-sg*(.1+run*.1)*v:0,wieg=frei?Math.cos(g)*.022*v:0;
+  M4.trs(B,wieg*.7,hip,0,dreh*-.45,sit?-.12:run*.2*v+.02*v+(up?.12:0),-wieg);M4.mul(Q,P,B);if(k.rumpf!=6)E.add(F.becken,Q,...u);
+  M4.trs(B,0,0,0,dreh*1.45,atem*.007,0,1);M4.mul(T,Q,B);E.add(F.rumpf[k.rumpf],T,...o);E.add(F.drauf[k.rumpf],T,...WEISS);
+  M4.trs(B,0,.572,-.008,(p.look||0)-dreh+(v||aim||sit?0:Math.sin(zeit*.37)*.28*Math.max(0,Math.sin(zeit*.13))),(p.nick||0)*.6-run*.17*v+atem*.012);M4.mul(H,T,B);if(!p.keinKopf){E.add(F.kopf,H,...h);E.add(F.haar[k.kopf],H,...WEISS)}
+  const tee=k.rumpf==0||k.rumpf==6,ar=tee?h:o,n=-(p.nick||0);
   // Arme: s=+1 links (+X), -1 rechts
-  for(const s of[1,-1]){let a=-sw*s*.9,z=s*.09,e=-.25-run*.9*v,yz=0;
-    if(sit){a=-1.05;e=-.45;z=-s*.1}if(aim){if(s<0){a=-1.5-n;e=-.05;z=s*-.12}else{a=-1.42-n;e=-.25;z=s*-.52}if(p.kurz&&s>0){a=-.2;z=.09}}if(up){a=-2.7;e=-.5;z=s*.3}if(p.pose=='schlag'&&s<0){const q=p.schlag||0;a=-2.5+q*2.2;e=-.2;z=0}if(p.pose=='kampf'){a=-1.0;e=-1.5;z=0;if(p.schlag!=null&&(s<0)==!p.links){const q=Math.sin(Math.min(1,p.schlag)*Math.PI);a-=.55*q;e+=1.4*q}}if(fall>.5){a=-2.4*s*.4-.6;z=s*1.1;e=-.4}if(schw){a=v>.25?-(g*.9+(s>0?0:Math.PI)):-1.1-Math.sin(g+s)*.35;z=v>.25?s*.12:s*(.7+Math.sin(g)*.3);e=-.3}
-    add(F.oarm,Q,s*.255,.52,0,a,z,o,S);add(F.uarm,S,0,-.27,0,e,0,ar,J);E.add(F.hand,J,...h);
+  for(const s of[1,-1]){const vor=-sg*s;let a=.03+(vor*(.38+run*.38)+run*.12)*v,z=s*(.085+run*.05),e=-.2-v*.12-run*1.15*v-Math.max(0,-vor)*.28*v+(v?0:atem*.015);
+    if(sit){a=-1.05;e=-.45;z=-s*.1}if(aim){if(s<0){a=-1.5-n;e=-.05;z=s*-.12}else{a=-1.42-n;e=-.25;z=s*-.5}if(p.kurz&&s>0){a=-.2;z=.09}}if(up){a=-2.7;e=-.5;z=s*.3}if(p.pose=='schlag'&&s<0){const q=p.schlag||0;a=-2.5+q*2.2;e=-.2;z=0}if(kampf){a=-.95+Math.sin(zeit*5+s)*.05;e=-1.65;z=s*-.12;if(p.schlag!=null&&(s<0)==!p.links){const q=Math.sin(Math.min(1,p.schlag)*Math.PI);a-=.6*q;e+=1.55*q}}if(p.luft&&!aim&&!up){a=-.5;z=s*.75;e=-.5}if(fall>.5){a=-2.4*s*.4-.6;z=s*1.1;e=-.4}if(schw){a=sv>.25?-(g*.9+(s>0?0:Math.PI)):-1.1-Math.sin(g+s)*.35;z=sv>.25?s*.12:s*(.7+Math.sin(g)*.3);e=-.3}
+    M4.trs(B,s*.206,.478,-.004,0,a,z);M4.mul(S,T,B);if(tee){E.add(F.haut,S,...h);if(k.rumpf==0)E.add(F.aermel,S,...o)}else E.add(F.oarm,S,...o);
+    add(tee?F.haut2:F.uarm,S,0,-.27,0,e,0,ar,J);E.add(F.hand,J,...h);
     if(s<0&&p.waffe&&p.waffe!='faust'){M4.trs(B,0,-.31,.02,0,Math.PI/2+(aim?.05:.0),0,1.12);M4.mul(D,J,B);if(p.mf){p.mf[0]=D[12]+D[8]*.45;p.mf[1]=D[13]+D[9]*.45;p.mf[2]=D[14]+D[10]*.45}E.add(WM[p.waffe],D)}}
-  for(const s of[1,-1]){let a=sw*s,e=Math.max(0,-Math.sin(g+(s>0?-.9:2.24)))*(.7+run*.9)*v,z=0;if(sit){a=-1.45;e=1.15;z=s*.12}if(p.luft){a=s>0?-.7:.2;e=.8}if(fall>.5){a=s*.25;e=.35;z=s*.12}if(schw){a=Math.sin(g*2+(s>0?0:Math.PI))*.35;e=.25;z=s*.06}
-    M4.trs(B,s*.09,hip+.02,0,0,a,z);M4.mul(S,P,B);E.add(F.obein,S,...u);add(F.ubein,S,0,-.41,0,e,0,k.rumpf==6||k.kurz?h:u,J)}
+  const nackt=k.rumpf==6||k.kurz,sch=f3(k.schuh||(k.rumpf==2?SCHUH[1]:k.rumpf>=4&&k.rumpf<6?SCHUH[3]:SCHUH[(k.oben.charCodeAt(2)+k.unten.charCodeAt(3)+k.kopf)%6]));
+  for(const[s,a,e,z,fu]of L){M4.trs(B,s*.088+wieg*.7,hip,0,0,a,z);M4.mul(S,P,B);E.add(F.obein,S,...(k.rumpf==6?h:u));add(nackt?F.bein:F.ubein,S,0,-.41,0,e,-z*.8,nackt?h:u,J);M4.trs(B,0,-.4,0,s*.1,fu);M4.mul(C,J,B);E.add(F.schuh,C,...sch)}
 }
 export const drawPropM=(k,m)=>E.add(PM[k],m);

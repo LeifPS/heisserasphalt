@@ -27,6 +27,7 @@ import {busSchritt,busZeichne} from './bus.js';
 import {tafelnZeichne} from './tafeln.js';
 import {ampelZeichne,blinkZeichne,blinkTaste,blinkSchritt} from './signale.js';
 import {benzinSchritt} from './benzin.js';
+import {schichtZeichne} from './schicht.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';
 import {freizeitSchritt,freizeitZeichne} from './freizeit.js';
 import {SPERREN} from './taktik.js';
@@ -99,7 +100,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
   for(const p of G.peds.values()){const d=hyp(p.x-ex,p.z-ez);if(d>105||d>8&&!E.vis(p.x,1,p.z,1.4))continue;drawPed({x:p.x,y:p.y||0,z:p.z,h:p.h,k:p.k,gang:p.gang,v:p.v,fall:p.fall,fd:p.fd||1,waffe:p.waffe,pose:p.st=='hoch'?'hand':p.pose||(p.st=='kampf'?'kampf':0),schlag:p.sl,links:p.links})}
   for(const s of G.spieler.values()){if(!s.da||s.car&&!s.tot&&G.cars.has(s.car))continue;drawPed({x:s.x,y:s.y,z:s.z,h:s.h,k:s.k,gang:s.gang,v:s.v,fall:s.fall,waffe:schwimmt(s)?null:s.waffe,nick:s.nick,luft:s.luft,pose:schwimmt(s)?'schwimm':(s.zielt||G.t-(s.schussT||-9)<.7)&&!WAFFEN[s.waffe].nah?'ziel':G.t-(s.schlagT||-9)<.45?(s.waffe=='schlaeger'?'schlag':'kampf'):0,schlag:cl((G.t-(s.schlagT||-9))/.4,0,1)})}
   if(!m.car&&!m.fahrt){const zi=(G.zielt||G.t-(m.schussT||-9)<.8)&&!WAFFEN[m.waffe].nah,sl=G.t-(m.schlagT||-9);G.mf=G.mf||[0,0,0];const st=m.steigt;if(!(G.zielt&&WAFFEN[m.waffe].zoom))drawPed({x:m.x,y:st&&m.sitz?st.c.y+modell(st.c.kind).seat[1]*m.sitz*.9:m.y,z:m.z,h:st&&m.sitz?lerp(st.c.h-Math.PI/2,st.c.h,m.sitz):m.h,k:G.meinLook(),gang:m.gang,v:m.v,fall:m.art=='fest'&&m.tot?0:m.fall,waffe:st||m.schw||m.tot&&m.art=='fest'?null:G.trommel(m),mf:G.mf,nick:c.pitch,luft:m.luft,links:m.links,pose:m.tot&&m.art=='fest'?'hand':st&&m.sitz>.4?'sitz':m.schw&&!m.tot?'schwimm':zi?'ziel':sl<.45?(m.waffe=='schlaeger'?'schlag':'kampf'):0,schlag:cl(sl/.4,0,1)});if(zi)G.mf.t=G.t}
-  naturZeichne(E);dekoZeichne(E,dt);bahnZeichne(E);busZeichne(E);tafelnZeichne(E);haftZeichne(E);freizeitZeichne(E,dt);wirkZeichne(E);seltenZeichne(E);
+  naturZeichne(E);dekoZeichne(E,dt);bahnZeichne(E);busZeichne(E);tafelnZeichne(E);haftZeichne(E);schichtZeichne(E);freizeitZeichne(E,dt);wirkZeichne(E);seltenZeichne(E);
   // Beute, Markierungen, Leuchtspuren
   for(const p of G.pick){const y=p.y+.55+Math.sin(G.t*3+p.x)*.08;if(p.w)waffeAt(p.w,p.x,y,p.z,G.t*2,1.5);else{M4.trs(m1,p.x,y,p.z,G.t*2.4,.5,0,2.3);E.add(schein,m1)}E.part(p.x,y,p.z,.7,.5,.9,.4,.22,1)}
   const mark=(x,z,r,f,h=1.5)=>{const d=hyp(x-ex,z-ez);if(d>190)return;const y=boden(x,z),q=1+Math.sin(G.t*3)*.04;for(let i=0;i<4;i++)E.part(x,y+.4+i*.5,z,r*1.1,...f,.10,1);M4.trs(m1,x,y+.03,z,G.t*.4,0,0,r*q,.16,r*q);E.add(ring,m1,...f);M4.trs(m1,x,y+h+1+Math.sin(G.t*2.4)*.15,z,G.t*1.6,.785,.6,.34);E.add(wuerfel,m1,...f)};
