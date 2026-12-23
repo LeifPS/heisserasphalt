@@ -317,11 +317,11 @@ function frei(x,z){let d=imLand(x,z);if(d<=0)return 0;d=Math.min(d,-kueste(x,z)-
     if(Math.max(...y)<1.5)continue;k.h=y.map(v=>.2+v);k.berg=1;k.kuppe=1}}
 export const WEICH=[[-6960,-8160,-240,-3240],[-12720,-3360,-6720,3360],[-6960,1200,-240,6960]].map(([x0,z0,x1,z1])=>{const m=15,g={x0,z0,x1,z1,m,nx:(x1-x0)/m,nz:(z1-z0)/m},W=g.nx+1,N=W*(g.nz+1),dm=new Float32Array(N).fill(1e9),ziel=new Float32Array(N);g.h=new Float32Array(N);
   // Straßen und Gleise ins Raster stempeln: bis 20 m Straßenhöhe (meist 0), ab 75 m volles Gelände
-  const stempel=(x,z,t)=>{if(x<x0-75||x>x1+75||z<z0-75||z>z1+75)return;const ci=Math.round((x-x0)/m),cj=Math.round((z-z0)/m);for(let j=Math.max(0,cj-5);j<=Math.min(g.nz,cj+5);j++)for(let i=Math.max(0,ci-5);i<=Math.min(g.nx,ci+5);i++){const d=Math.hypot(x0+i*m-x,z0+j*m-z),a=j*W+i;if(d<dm[a]){dm[a]=d;ziel[a]=t}}};
+  const stempel=(x,z,t)=>{if(x<x0-82||x>x1+82||z<z0-82||z>z1+82)return;const ci=Math.round((x-x0)/m),cj=Math.round((z-z0)/m);for(let j=Math.max(0,cj-6);j<=Math.min(g.nz,cj+6);j++)for(let i=Math.max(0,ci-6);i<=Math.min(g.nx,ci+6);i++){const d=Math.hypot(x0+i*m-x,z0+j*m-z),a=j*W+i;if(d<dm[a]){dm[a]=d;ziel[a]=t}}};
   for(const k of KA)if(k.typ!='ort')k.p.forEach((p,i)=>stempel(p[0],p[1],k.kuppe?Math.max(0,k.h[i]-.45):0));for(const p of GL.p)stempel(p[0],p[1],0);
   // Gelände selbst nur alle 60 m rechnen und dazwischen mitteln (es ist weich, das spart Ladezeit)
   const C=4,cw=g.nx/C+1,G=new Float32Array(cw*(g.nz/C+1)).fill(-1),grob=(i,j)=>{const q=j*cw+i;if(G[q]<0){const x=x0+i*C*m,z=z0+j*C*m,f=frei(x,z);G[q]=f?f*hub(x,z)*wellig(x,z):0}return G[q]};
-  for(let j=1;j<g.nz;j++)for(let i=1;i<g.nx;i++){const a=j*W+i,f=sm(20,75,dm[a]),I=i/C|0,J=j/C|0,u=i/C-I,v=j/C-J;let h=f>0?(grob(I,J)*(1-u)+grob(I+1,J)*u)*(1-v)+(grob(I,J+1)*(1-u)+grob(I+1,J+1)*u)*v:0;h=h*f+(f<1?ziel[a]*(1-f):0);g.h[a]=h<.05?0:h}return g});
+  for(let j=1;j<g.nz;j++)for(let i=1;i<g.nx;i++){const a=j*W+i,f=sm(28,82,dm[a]),I=i/C|0,J=j/C|0,u=i/C-I,v=j/C-J;let h=f>0?(grob(I,J)*(1-u)+grob(I+1,J)*u)*(1-v)+(grob(I,J+1)*(1-u)+grob(I+1,J+1)*u)*v:0;h=h*f+(f<1?ziel[a]*(1-f):0);g.h[a]=h<.05?0:h}return g});
 const weichH=(x,z)=>{for(const g of WEICH)if(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1){const h=rasterH(g,x,z);if(h)return h}return 0};
 export const bergH=(x,z)=>hartH(x,z)||weichH(x,z);
 // Bauplatz einebnen (vor dem ersten Zeichnen aufrufen): bis r flach, dann über rand Meter auslaufend

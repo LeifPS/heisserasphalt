@@ -9,6 +9,8 @@ export const typ=(name,b,t,w,f)=>{TYP[name]={b,t,w,f}};
 export class Schraeg extends Bau{
   constructor(mb,X,Z,w,r){super(mb,0,0,r);this.X=X;this.Z=Z;this.wi=w;this.si=Math.sin(w);this.co=Math.cos(w)}
   w(x,z){const[a,b]=super.w(x,z);return[this.X+a*this.co+b*this.si,this.Z-a*this.si+b*this.co]}
+  // at() merkt sich die Lage ungedreht; die Drehung kommt erst in w() dazu
+  at(x,z,k,fn){const o=this.t,[a,b]=Bau.prototype.w.call(this,x,z);this.t=[a,b,(o[2]+k)&3];this.b.at(x,0,z,k*Math.PI/2,()=>fn(this));this.t=o}
   // Schräge Wände bestehen aus kleinen Kästchen
   kol(x0,z0,x1,z1,y0,y1){const X0=Math.min(x0,x1),X1=Math.max(x0,x1),Z0=Math.min(z0,z1),Z1=Math.max(z0,z1),L=X1-X0,B=Z1-Z0,s=2.4,nx=Math.max(1,Math.ceil(L/s)),nz=Math.max(1,Math.ceil(B/s)),q=Math.abs(Math.sin(2*this.wi));if(q<.03){const a=this.w(X0,Z0),c=this.w(X1,Z1);kol(a[0],a[1],c[0],c[1],y0,y1);return}
     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(i&&j&&i<nx-1&&j<nz-1)continue;const l=L/nx,b=B/nz,[a,c]=this.w(X0+(i+.5)*l,Z0+(j+.5)*b),h=Math.min(l,b)/2,H=Math.max(h,Math.min(1.2,Math.max(l,b)/2));kol(a-H,c-H,a+H,c+H,y0,y1)}}
