@@ -20,7 +20,7 @@ export const flugfeld=(x,z)=>z<-RA-4&&z>-RA-186&&Math.abs(x)<262;
 export const wiese=(x,z)=>!imNetz(x,z)&&!flugfeld(x,z)&&!(x>764&&Math.abs(x-GEF.x)<96&&Math.abs(z-GEF.z)<54)&&!(x>RA&&x<RA+40&&Math.abs(z-30)<130)&&!(x<-RA&&(vorort(x,z)||aufStrasse(x,z)||aufPlatz(x,z)));
 // Schiebt o zurück, wenn es mehr als b Meter vor der Küste ist; Bit 1 = X, Bit 2 = Z
 // Weit draußen (b > 200: Boote, Schwimmer, Flieger) ist auch vor den fernen Bergen Schluss
-const weit=(x,z,b)=>{let a=aussen(x,z)-b;if(b>200)a=Math.max(a,(Math.hypot((x+3150)/5200,(z+480)/9900)-.83)*5200);return a};
+const weit=(x,z,b)=>{let a=aussen(x,z)-b;if(b>200)a=Math.max(a,(Math.hypot((x+6000)/8200,(z+480)/9900)-.83)*8200);return a};
 export const grenze=(o,b=62)=>{let a=weit(o.x,o.z,b);if(a<=0||o.y>1.1&&o.x<-RA&&fahrbahn(o.x,o.z,o.y)>1)return 0;const e=2,gx=weit(o.x+e,o.z,b)-weit(o.x-e,o.z,b),gz=weit(o.x,o.z+e,b)-weit(o.x,o.z-e,b),l=Math.hypot(gx,gz)||1;a=Math.min(a,40);o.x-=gx/l*a;o.z-=gz/l*a;return(Math.abs(gx)>l*.38?1:0)|(Math.abs(gz)>l*.38?2:0)};
 export const knoten=i=>(i-N/2)*P, mitte=i=>(i-N/2+.5)*P;
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -158,7 +158,7 @@ export function bauStadt(E){
     const land=q=>q.every(p=>p[0]<-RA-4||kueste(p[0],p[2])<30&&p[0]<-100);
     for(let i=0;i<S.length;i++){const j=(i+1)%S.length,z=(a,b,c,d,f)=>{const q=[a,b,c,d];if(!land(q))v.poly([d,c,b,a],f,M.GRAS)};z(I[i],I[j],R[j][0],R[i][0],F[0]);for(let k=0;k<4;k++)z(R[i][k],R[j][k],R[j][k+1],R[i][k+1],F[k])}
     E.mesh(v,{stat:1,noShadow:1})}
-  const w=new MB(),Q=10800;w.poly([[-Q-3200,-.75,-Q],[Q-3200,-.75,-Q],[Q-3200,-.75,Q],[-Q-3200,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1,wasser:1});
+  const w=new MB(),Q=14500;w.poly([[-Q-3200,-.75,-Q],[Q-3200,-.75,-Q],[Q-3200,-.75,Q],[-Q-3200,-.75,Q]],'#1d6a86',M.WASSER);E.mesh(w,{stat:1,noShadow:1,wasser:1});
   const be=new MB();for(let i=0;i<90;i++){const a=i/90*6.283,d=1+rr()*.16;if(Math.abs(Math.cos(a))<.25&&Math.sin(a)>0)continue;const h=90+rr()*230,R=150+rr()*190,q=(()=>{let f=1;for(;;f+=.03){const x=-3000+Math.sin(a)*d*3700*f,z=-430+Math.cos(a)*d*3000*f;if(aussen(x,z)>R+170||f>1.7)return[x,z]}})(),mx=q[0],mz=q[1];be.cyl(mx,h/2-6,mz,R,R*.12,h,rr()<.5?'#5a7a5e':'#6a8478',0,6+(rr()*3|0));if(h>220)be.cyl(mx,h*.89-6,mz,R*.33,R*.121,h*.225,'#e9eef2',0,7)}ferneBerge(E); // die Schleife bleibt, weil sie den Zufall weiterzählt (alle Mitspieler brauchen dieselbe Welt)
   // Blöcke
   const block=W.block=(t,bx,bz,seed)=>{const mb=new MB(),n0=W.park.length,alt={...W.orte},r=rng(seed),h=HB,c=1.2;const O=(a,y)=>[[-a+c,y,-a],[a-c,y,-a],[a,y,-a+c],[a,y,a-c],[a-c,y,a],[-a+c,y,a],[-a,y,a-c],[-a,y,-a+c]];

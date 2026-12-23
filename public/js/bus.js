@@ -24,7 +24,9 @@ export const LINIEN=[
   {nr:'11',n:'Kohlenbach – Hochtal',f:'#8a8f3a',H:[['Kohlenbach Werk',1,1,'x','Kohlenbach'],['Holzhausen',1,1,'x','Holzhausen'],['Hochtal Skischule',1,1,'x','Hochtal']]},
   {nr:'12',n:'Palmera – Rosental – Weizenfeld',f:'#e8a020',H:[['Palmera Boulevard',2,4,'x','Palmera'],['Rosental',1,1,'x','Rosental'],['Weizenfeld',1,1,'x','Weizenfeld']]},
   {nr:'13',n:'Palmera – Santa Rosa – Savanna',f:'#c84ab0',H:[['Palmera Boulevard',2,4,'x','Palmera'],['Santa Rosa',1,1,'x','Santa Rosa'],['Olivera',1,1,'x','Olivera'],['Lodge Savanna',1,1,'x','Lodge Savanna']]},
-  {nr:'14',n:'Nordlicht – Eiderfjord',f:'#5ac8c8',H:[['Nordlicht Hafen',1,1,'x','Nordlicht'],['Tannrode',1,1,'x','Tannrode'],['Eiderfjord',1,1,'x','Eiderfjord']]}];
+  {nr:'14',n:'Nordlicht – Eiderfjord',f:'#5ac8c8',H:[['Nordlicht Hafen',1,1,'x','Nordlicht'],['Tannrode',1,1,'x','Tannrode'],['Eiderfjord',1,1,'x','Eiderfjord']]},
+  {nr:'15',n:'Dorado Ring',f:'#ffcf3a',ring:1,H:[['Dorado Boulevard',5,4,'x','Dorado'],['Dorado Casino',8,3,'z','Dorado'],['Dorado Nord',4,1,'x','Dorado'],['Dorado West',2,4,'z','Dorado']]},
+  {nr:'16',n:'Dorado – San Telmo – Palmares',f:'#ff7a5a',H:[['Dorado Boulevard',5,4,'x','Dorado'],['San Telmo',1,1,'x','San Telmo'],['Palmares',1,1,'x','Palmares']]}];
 SCHILDER.push(...LINIEN.map((l,i)=>['linie'+i,`${l.nr}  ${l.n}`,'#111417','#ffb52e',420,60]),['hst','H','#ffd21a','#1f7a34',66,66]);
 const P2=36,ort=h=>{const v=h[4]?VORORTE[V(h[4])]:null,X=v?vkx(v,h[1]):knoten(h[1]),Z=v?vkz(v,h[2]):knoten(h[2]);return h[3]=='x'?{n:h[0],x:X+P2,z:Z}:{n:h[0],x:X,z:Z+P2}};
 // Weg einer Linie: das Verkehrs-Navi einmal rundherum fahren lassen und alle Punkte festhalten

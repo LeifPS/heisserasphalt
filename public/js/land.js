@@ -1,5 +1,5 @@
 // Umland westlich der Stadt: Küste, Orte, Straßennetz. Nur Daten und Rechnung, gezeichnet wird in umland.js
-import {ORTE_NEU,SEEN_NEU,kuesteNeu,strassenNeu,RASTER_NEU,NZ,SZ as SUEDZ} from './neugeo.js';
+import {ORTE_NEU,SEEN_NEU,kuesteNeu,kuesteWest,WX,strassenNeu,RASTER_NEU,NZ,SZ as SUEDZ} from './neugeo.js';
 export const P=72,RW=14,HB=29,CITY=288,RA=295;
 // ---------- Küste ----------
 export const LW={x0:-3560,x1:-250,zn:-3140,zs:2260};                     // grober Rahmen
@@ -16,7 +16,8 @@ function westland(x,z){let d=1e12,c=false;for(let i=0,j=WK.length-1;i<WK.length;
 // Meter außerhalb des Umlands (negativ = innen)
 const inselRand=w=>INSEL.r*(1+.13*Math.sin(w*2+.7)+.08*Math.sin(w*3+2)+.03*Math.sin(w*7));
 const kuesteAlt=(x,z)=>{const a=Math.max(west(z)-x,x-ost(z),nord(x)-z,z-sued(x));if(x<-3690)return Math.min(a,westland(x,z));if(z<1300)return a;const dx=x-INSEL.x,dz=z-INSEL.z;return Math.min(a,Math.hypot(dx,dz)-inselRand(Math.atan2(dx,dz)))};
-export const kueste=(x,z)=>z<-3400||z>2500?kuesteNeu(x,z):z<-2420||z>1000?Math.min(kuesteAlt(x,z),kuesteNeu(x,z)):kuesteAlt(x,z);
+const kuesteOst=(x,z)=>z<-3400||z>2500?kuesteNeu(x,z):z<-2420||z>1000?Math.min(kuesteAlt(x,z),kuesteNeu(x,z)):kuesteAlt(x,z);
+export const kueste=(x,z)=>x<-6560?Math.min(kuesteOst(x,z),kuesteWest(x,z)):kuesteOst(x,z);
 export const SEEN=[{x:-800,z:600,r:105,n:'Seebacher See'},{x:-2060,z:430,r:120,n:'Moorsee'},{x:-1390,z:-560,r:62,n:'Waldsee'},{x:-1480,z:-2190,r:135,n:'Großer Nordsee'},{x:-640,z:-2330,r:80,n:'Krähensee'},{x:-4270,z:-1330,r:72,n:'Kellersee',west:1},{x:-5110,z:-500,r:46,n:'Oase',west:1},...SEEN_NEU.map(s=>({...s,neu:1}))];
 export const seeTiefe=(x,z)=>{let t=0;for(const s of SEEN){const w=Math.atan2(x-s.x,z-s.z),r=seeRand(s,w)-Math.hypot(x-s.x,z-s.z);if(r>t)t=r}return t};
 export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.04*Math.sin(w*7));
@@ -180,7 +181,7 @@ berg([[VP,46],[-5970,-1680,46],[-5880,-1770,42],[-5740,-1810,34],[-5580,-1826,24
 weg('renn',[R0,[-1935,-818],[-1846,-900],[-1868,-1010],[-1960,-1030],[-2010,-960],[-2090,-940],[-2130,-1030],[-2080,-1120],[-2180,-1160],[-2290,-1130],R1,[-2240,-960],[-2210,-890],[-2300,-850],[-2270,-780],[-2170,-776]],{rund:1,privat:1});
 for(const k of KA){const x=k.p[0][0],y=k.p[k.p.length-1][0];if(x<-3690||y<-3690)k.west=1}
 // ---------- Nordland und Südland ----------
-export const K_ALT=KA.length;strassenNeu({kn,weg,bau,fertig,dreieck,anschluss,berg,at,rahmen,hoehen,O:VORORTE,NO,AL,IN,KN,KA,RAMPEN,OT});for(let i=K_ALT;i<KA.length;i++)KA[i].neu=1;
+export const K_ALT=KA.length;strassenNeu({brueckeH,kn,weg,bau,fertig,dreieck,anschluss,berg,at,rahmen,hoehen,O:VORORTE,NO,AL,IN,KN,KA,RAMPEN,OT});for(let i=K_ALT;i<KA.length;i++)KA[i].neu=1;
 for(const k of KA){k.x0=k.z0=1e9;k.x1=k.z1=-1e9;for(const p of k.p){k.x0=Math.min(k.x0,p[0]);k.x1=Math.max(k.x1,p[0]);k.z0=Math.min(k.z0,p[1]);k.z1=Math.max(k.z1,p[1])}}
 export const andere=(k,a)=>KA[k].a==a?KA[k].b:KA[k].a;
 // Übergang Autobahn – Landstraße
@@ -272,7 +273,7 @@ export const RASTER=[BG,CANYON,TAFEL,LOCHR,...HUEGEL];const NALT=RASTER.length-1
 export const RNEU=RASTER_NEU.map(q=>raster(q.x0,q.z0,q.x1,q.z1,q.m,q.f,q.o));RASTER.push(...RNEU);
 const inR=(g,x,z)=>x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1;
 export function rasterH(g,x,z){const u=(x-g.x0)/g.m,v=(z-g.z0)/g.m;if(u<0||v<0||u>=g.nx||v>=g.nz)return 0;const i=u|0,j=v|0,a=u-i,b=v-j,n=g.nx+1,H=g.h,h0=H[j*n+i],h1=H[j*n+i+1],h2=H[(j+1)*n+i+1],h3=H[(j+1)*n+i];return a>b?h0+(h1-h0)*a+(h2-h1)*b:h0+(h2-h3)*a+(h3-h0)*b}
-export const bergH=(x,z)=>{if(z<NZ-460||z>SUEDZ+400){for(const g of RNEU)if(inR(g,x,z))return rasterH(g,x,z);return 0}if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<=NALT;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
+export const bergH=(x,z)=>{if(x<WX||z<NZ-460||z>SUEDZ+400){for(const g of RNEU)if(inR(g,x,z))return rasterH(g,x,z);return 0}if(x>-3690)return x<BG.x1&&x>BG.x0?rasterH(BG,x,z):0;for(let i=1;i<=NALT;i++)if(inR(RASTER[i],x,z))return rasterH(RASTER[i],x,z);return 0};
 export const inBerg=(x,z)=>RASTER.some(g=>inR(g,x,z));
 // ---------- Für die Verfolgung: Lage auf dem Netz, durchgehende Autobahnen, Lücken in der Mittelleitplanke ----------
 // alle Kanten im Umkreis mit ihrem nächsten Stützpunkt: Map Kante -> [Abstand², Index]

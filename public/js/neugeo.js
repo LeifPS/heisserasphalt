@@ -2,11 +2,14 @@
 export const NZ=-2790,SZ=1290;                                    // ab hier beginnt das neue Land (Norden kleiner, Süden größer)
 const NK=[[-3180,-2640],[-3420,-3010],[-3900,-3190],[-4500,-3300],[-5200,-3180],[-5900,-3360],[-6330,-3860],[-6460,-4600],[-6260,-5250],[-6420,-5950],[-6180,-6350],[-5900,-6240],[-5760,-6420],[-5960,-6720],[-6080,-7040],[-5650,-7420],[-4900,-7620],[-4350,-7480],[-3900,-7620],[-3100,-7820],[-2200,-7660],[-1500,-7380],[-1180,-7020],[-760,-6830],[-480,-6250],[-620,-5650],[-430,-5000],[-560,-4350],[-420,-3750],[-540,-3250],[-760,-2640]];
 const SK=[[-3170,1080],[-3230,1500],[-3300,1900],[-3620,2240],[-4300,2420],[-4900,2300],[-5350,2420],[-5900,2640],[-6280,3050],[-6400,3600],[-6120,4200],[-6350,4900],[-6260,5600],[-5800,6100],[-5150,6480],[-4400,6620],[-3700,6480],[-3200,6640],[-2500,6700],[-1800,6500],[-1300,6260],[-820,5860],[-560,5200],[-640,4500],[-470,3950],[-560,3300],[-520,2800],[-900,2440],[-1500,2380],[-2000,2500],[-2420,2360],[-2640,1900],[-2640,1500],[-2720,1080]];
+const WK=[[-7450,-2650],[-8100,-2560],[-8800,-2760],[-9600,-2620],[-10400,-2800],[-11200,-2560],[-11900,-2200],[-12350,-1500],[-12180,-800],[-12420,-100],[-12250,700],[-12450,1400],[-12050,2100],[-11300,2500],[-10500,2420],[-9800,2720],[-9000,2580],[-8300,2380],[-7650,2480],[-7250,2000],[-7420,1300],[-7180,600],[-7320,-100],[-7120,-800],[-7300,-1500],[-7100,-2150]];
 const feld=(K,x0,z0,x1,z1,m=30)=>{const nx=Math.ceil((x1-x0)/m)+1,nz=Math.ceil((z1-z0)/m)+1,A=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*m,z=z0+j*m;let d=1e12,c=false;for(let a=0,b=K.length-1;a<K.length;b=a++){const[ax,az]=K[a],[bx,bz]=K[b],ux=bx-ax,uz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz))),q=(ax+ux*t-x)**2+(az+uz*t-z)**2;if(q<d)d=q;if((az>z)!=(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)c=!c}A[j*nx+i]=(c?-1:1)*Math.sqrt(d)}
   return(x,z)=>{const X=Math.max(0,Math.min(nx-1.001,(x-x0)/m)),Y=Math.max(0,Math.min(nz-1.001,(z-z0)/m)),i=X|0,j=Y|0,a=X-i,b=Y-j,k=j*nx+i,h=(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+nx]*(1-a)+A[k+nx+1]*a)*b;return h+Math.max(0,Math.abs(x-Math.max(x0,Math.min(x1,x))),Math.abs(z-Math.max(z0,Math.min(z1,z))))}};
-const FN=feld(NK,-6900,-8260,60,-2400),FS=feld(SK,-6900,900,60,7140),rau=(x,z)=>22*Math.sin(x*.0113+z*.0171)+13*Math.sin(x*.031-z*.027)+6*Math.sin(x*.07+z*.061);
+const FN=feld(NK,-6900,-8260,60,-2400),FS=feld(SK,-6900,900,60,7140),FW=feld(WK,-13000,-3400,-6600,3300),rau=(x,z)=>22*Math.sin(x*.0113+z*.0171)+13*Math.sin(x*.031-z*.027)+6*Math.sin(x*.07+z*.061);
 export const kuesteNeu=(x,z)=>z<-2420?FN(x,z)+rau(x,z):z>1000?FS(x,z)+rau(x,z):900;
-export const inNeu=(x,z)=>x<-298&&(z<-3300||z>2440||z>1300&&x<-2640&&x>-3400);
+export const WX=-6700;                                            // westlich davon liegt Fernwest
+export const kuesteWest=(x,z)=>x<-6540?FW(x,z)+rau(x,z):900;
+export const inNeu=(x,z)=>x<WX||x<-298&&(z<-3300||z>2440||z>1300&&x<-2640&&x>-3400);
 // ---------- Orte ----------
 export const ORTE_NEU=[
   {n:'Falkenstadt',x:-2196,z:-4284,art:'stadt',plan:['..hRaPaRh..','.hSaDSDaSh.','RaDzDZDDSaR','hSDDWPHDDSh','PDZDyPzDZDP','aSCDDSDDESa','RaSKDADOSaR','.hTSFSNSJI.','..IGeTII...']},
@@ -27,20 +30,29 @@ export const ORTE_NEU=[
   {n:'Puerto Sol',x:-2620,z:6170,art:'hafen',sued:1,plan:['RhSaR','TMDSU','.fkfo']},
   {n:'Laguna',x:-5640,z:3230,art:'lagune',sued:1,plan:['ifi.','RMSi','.TUR']},
   {n:'Rosental',x:-1260,z:5420,art:'wein',sued:1,plan:['uR.','qMV','.Tu']},
-  {n:'Olivera',x:-3720,z:3440,art:'wein',sued:1,plan:['uqR','lUT']}];
-export const SEEN_NEU=[{x:-1420,z:-5750,r:190,n:'Birkensee'},{x:-1000,z:-6060,r:120,n:'Schilfsee'},{x:-1060,z:-4860,r:130,n:'Falkensee'},{x:-3760,z:-3880,r:95,n:'Köhlersee'},{x:-3900,z:-6700,r:165,n:'Eissee'},{x:-5880,z:-4640,r:85,n:'Blausee'},{x:-5160,z:3010,r:180,n:'Große Lagune'},{x:-5720,z:3850,r:120,n:'Flamingosee'},{x:-3300,z:4320,r:115,n:'Wasserloch'},{x:-1960,z:5620,r:125,n:'Rosensee'},{x:-4060,z:4060,r:60,n:'Elefantenteich'}];
+  {n:'Olivera',x:-3720,z:3440,art:'wein',sued:1,plan:['uqR','lUT']},
+  {n:'Dorado',x:-9740,z:-100,art:'stadt',plan:['.hRoooRh..','hSDoDzSaR.','RDzDODzDSh','SoDVPoDzDa','aDzoODSDCS','RSDzDDaSKR','.TeSDoDTI.','..GTVuJT..']},
+  {n:'Rotklipp',x:-7950,z:-1150,art:'wueste',plan:['lTl','mMc','.Ul']},
+  {n:'Salzgrund',x:-8100,z:180,art:'wueste',plan:['cml','lUT']},
+  {n:'Kupferberg',x:-10700,z:-1500,art:'industrie',plan:['Igl','TMI','lUR']},
+  {n:'Kap Horizont',x:-11850,z:-250,art:'hafen',plan:['fRt','kMT','fUS','.oR']},
+  {n:'Jadehain',x:-11000,z:1350,art:'dschungel',plan:['Vic','TUR','oR.']},
+  {n:'San Telmo',x:-8250,z:1720,art:'altstadt',plan:['tRl','SMt','fkU']},
+  {n:'Palmares',x:-9850,z:2150,art:'hafen',plan:['VoTo','oUMR','.ff.']}];
+export const SEEN_NEU=[{x:-1420,z:-5750,r:190,n:'Birkensee'},{x:-1000,z:-6060,r:120,n:'Schilfsee'},{x:-1060,z:-4860,r:130,n:'Falkensee'},{x:-3760,z:-3880,r:95,n:'Köhlersee'},{x:-3900,z:-6700,r:165,n:'Eissee'},{x:-5880,z:-4640,r:85,n:'Blausee'},{x:-5160,z:3010,r:180,n:'Große Lagune'},{x:-5720,z:3850,r:120,n:'Flamingosee'},{x:-3300,z:4320,r:115,n:'Wasserloch'},{x:-1960,z:5620,r:125,n:'Rosensee'},{x:-4060,z:4060,r:60,n:'Elefantenteich'},{x:-10560,z:1900,r:130,n:'Jadesee'},{x:-9080,z:640,r:70,n:'Spiegelsee'},{x:-11500,z:-1480,r:110,n:'Kupfersee'}];
 // Sehenswürdigkeiten: Name, Mitte, Halbmesser (bleibt frei von Wald und Feldern)
-export const ORTE_SEHEN=[{k:'park',n:'Freizeitpark Fantasia',x:-1330,z:4640,r:150},{k:'safari',n:'Safaripark',x:-5080,z:4180,r:130},{k:'vulkan',n:'Monte Fumo',x:-5420,z:5190,r:90},{k:'ski',n:'Skigebiet Kaiserspitze',x:-4560,z:-5620,r:70},{k:'saegewerk',n:'Sägewerk Holzhausen',x:-3560,z:-3330,r:62},{k:'mine',n:'Tagebau Kohlenbach',x:-5930,z:-4180,r:105},{k:'eis',n:'Eishotel Nordlicht',x:-3620,z:-7190,r:55},{k:'schloss',n:'Schloss Falkenstein',x:-2750,z:-3560,r:85},{k:'tempel',n:'Sonnentempel',x:-3560,z:5760,r:80},{k:'oper',n:'Naturbühne Steinach',x:-1930,z:-6260,r:50},{k:'flug',n:'Flughafen Falkenstadt',x:-2640,z:-4960,r:240},{k:'raumhafen',n:'Raketenbasis Kap Süd',x:-900,z:5950,r:110},{k:'plantage',n:'Bananenplantage',x:-1720,z:2760,r:80},{k:'kloster',n:'Bergkloster',x:-5200,z:-5560,r:42}];
+export const ORTE_SEHEN=[{k:'park',n:'Freizeitpark Fantasia',x:-1330,z:4640,r:150},{k:'safari',n:'Safaripark',x:-5080,z:4180,r:130},{k:'vulkan',n:'Monte Fumo',x:-5420,z:5190,r:90},{k:'ski',n:'Skigebiet Kaiserspitze',x:-4560,z:-5620,r:70},{k:'saegewerk',n:'Sägewerk Holzhausen',x:-3560,z:-3330,r:62},{k:'mine',n:'Tagebau Kohlenbach',x:-5930,z:-4180,r:105},{k:'eis',n:'Eishotel Nordlicht',x:-3620,z:-7190,r:55},{k:'schloss',n:'Schloss Falkenstein',x:-2750,z:-3560,r:85},{k:'tempel',n:'Sonnentempel',x:-3560,z:5760,r:80},{k:'oper',n:'Naturbühne Steinach',x:-1930,z:-6260,r:50},{k:'flug',n:'Flughafen Falkenstadt',x:-2640,z:-4960,r:240},{k:'raumhafen',n:'Raketenbasis Kap Süd',x:-900,z:5950,r:110},{k:'plantage',n:'Bananenplantage',x:-1720,z:2760,r:80},{k:'kloster',n:'Bergkloster',x:-5200,z:-5560,r:42},
+  {k:'casino',n:'Grand Casino Dorado',x:-9180,z:-150,r:85},{k:'boegen',n:'Felsbögen Rotklipp',x:-7520,z:-1750,r:110},{k:'salz',n:'Salzebene',x:-7740,z:760,r:240},{k:'ufo',n:'Absturzstelle Zone 7',x:-11250,z:-900,r:90},{k:'ruinen',n:'Versunkene Stadt',x:-11750,z:1950,r:110},{k:'ballon',n:'Ballonhafen Dorado',x:-10350,z:560,r:85},{k:'film',n:'Filmstudios Dorado',x:-8800,z:2130,r:110},{k:'solar',n:'Sonnenkraftwerk',x:-8230,z:-2260,r:130}];
 const S=n=>ORTE_SEHEN.find(o=>o.k==n);
 // ---------- Straßen: T = Werkzeug aus land.js ----------
-export function strassenNeu(T){const{kn,weg,bau,fertig,dreieck,anschluss,berg,at,O,NO,AL,RAMPEN,IN}=T,o=n=>O.find(v=>v.n==n),FA=o('Falkenstadt'),HT=o('Hochtal'),BI=o('Birkensee'),HO=o('Holzhausen'),KO=o('Kohlenbach'),EI=o('Eiderfjord'),NL=o('Nordlicht'),WE=o('Weidental'),TN=o('Tannrode'),ST=o('Steinach'),PA=o('Palmera'),SR=o('Santa Rosa'),SA=o('Lodge Savanna'),WZ=o('Weizenfeld'),AS=o('Aschbach'),PS=o('Puerto Sol'),LG=o('Laguna'),RO=o('Rosental'),OL=o('Olivera');
+export function strassenNeu(T){const{kn,weg,bau,fertig,dreieck,anschluss,berg,at,O,NO,AL,RAMPEN,IN}=T,{brueckeH}=T,o=n=>O.find(v=>v.n==n),FA=o('Falkenstadt'),HT=o('Hochtal'),BI=o('Birkensee'),HO=o('Holzhausen'),KO=o('Kohlenbach'),EI=o('Eiderfjord'),NL=o('Nordlicht'),WE=o('Weidental'),TN=o('Tannrode'),ST=o('Steinach'),PA=o('Palmera'),SR=o('Santa Rosa'),SA=o('Lodge Savanna'),WZ=o('Weizenfeld'),AS=o('Aschbach'),PS=o('Puerto Sol'),LG=o('Laguna'),RO=o('Rosental'),OL=o('Olivera');
   RAMPEN.length=0;const E=T.OT;
   // ----- Norden -----
-  const N0=E.NN0=kn(-1300,-3010),N9=E.NN9=kn(-5180,-4130),NE9=E.NN6=kn(-2780,-6900);
-  const A4=bau('A 4',[at(N0),[-1290,-3200],[-1330,-3500],[-1420,-3850],[-1460,-4250],[-1490,-4650],[-1620,-4990],[-1900,-5270],[-2300,-5400],[-2720,-5390],[-3100,-5210],[-3420,-4920],[-3760,-4600],[-4120,-4370],[-4520,-4230],[-4900,-4150],at(N9)]);
+  const N0=E.NN0=kn(-1300,-3010),N9=E.NN9=kn(-10250,1640),NE9=E.NN6=kn(-2780,-6900);
+  const A4=bau('A 4',[at(N0),[-1290,-3200],[-1330,-3500],[-1420,-3850],[-1460,-4250],[-1490,-4650],[-1620,-4990],[-1900,-5270],[-2300,-5400],[-2720,-5390],[-3100,-5210],[-3420,-4920],[-3760,-4600],[-4120,-4370],[-4520,-4260],[-4900,-4260],[-5300,-4350],[-5700,-4430],[-6050,-4390],[-6330,-4180],[-6600,-3820],[-6850,-3400],[-7100,-2980],[-7380,-2600],[-7720,-2240],[-8080,-1900],[-8420,-1480],[-8660,-980],[-8740,-440],[-8730,120],[-8800,640],[-9030,1060],[-9390,1360],[-9800,1540],at(N9)]);
   const s6=A4.nah(-2330,-5402),R6=T.rahmen(A4,s6,[0,-1]),J6=kn(...R6(0,190),{glatt:1});
   const A6=bau('A 6',[at(J6),R6(0,240),R6(0,300),[-2330,-5850],[-2380,-6150],[-2520,-6450],[-2680,-6700],at(NE9)]);dreieck(A4,s6,[0,-1],A6,()=>J6,['a6']);
-  const a1=anschluss(A4,A4.nah(-1370,-3640),[1,0],'Weidental'),a2=anschluss(A4,A4.nah(-1460,-4280),[-1,0],'Falkenstadt'),a3=anschluss(A4,A4.nah(-1700,-5095),[1,.4],'Birkensee'),a4=anschluss(A4,A4.nah(-3300,-5030),[-.6,-1],'Tannrode'),a5=anschluss(A4,A4.nah(-4180,-4345),[.2,-1],'Hochtal'),a6=anschluss(A6,A6.nah(-2430,-6270),[1,-.3],'Steinach');
+  const a1=anschluss(A4,A4.nah(-1370,-3640),[1,0],'Weidental'),a2=anschluss(A4,A4.nah(-1460,-4280),[-1,0],'Falkenstadt'),a3=anschluss(A4,A4.nah(-1700,-5095),[1,.4],'Birkensee'),a4=anschluss(A4,A4.nah(-3300,-5030),[-.6,-1],'Tannrode'),a5=anschluss(A4,A4.nah(-4180,-4345),[.2,-1],'Hochtal'),a7=anschluss(A4,A4.nah(-5230,-4335),[.1,1],'Kohlenbach'),w1=anschluss(A4,A4.nah(-8250,-1700),[1,.8],'Rotklipp'),w2=anschluss(A4,A4.nah(-8740,-300),[-1,0],'Dorado'),w3=anschluss(A4,A4.nah(-9200,1210),[-.6,-1],'San Telmo'),a6=anschluss(A6,A6.nah(-2430,-6270),[1,-.3],'Steinach');
   fertig(A4,N0,N9);fertig(A6,J6,NE9);
   weg('land',[NO.K(1,0),[-1530,-2800],[-1420,-2900],N0]);
   weg('land',[a1.P1,a1.F(0,175),[-1100,-3690],WE.K(0,1)]);weg('land',[a1.P2,a1.F(0,-180),[-1650,-3760],[-1850,-3830],[-2040,-3880],FA.K(7,9)]);
@@ -59,7 +71,31 @@ export function strassenNeu(T){const{kn,weg,bau,fertig,dreieck,anschluss,berg,at
   weg('land',[FA.K(4,9),[-2320,-3800],[-2420,-3640],kn(-2560,-3490)]);const SL=T.KN.length-1;weg('land',[SL,[-2740,-3400],[-3000,-3420],[-3140,-3500],HO.K(3,1)]);
   weg('land',[SL,[-2480,-3340],[-2300,-3170],[-2080,-3010],[-1880,-2860],[-1740,-2780],NO.K(0,0)]);
   weg('land',[HO.K(0,1),[-3560,-3600],[-3800,-3710],[-4120,-3700],[-4500,-3750],[-4900,-3830],[-5250,-3900],KO.K(4,1)]);
-  weg('land',[N9,[-5270,-4110],[-5340,-4080],KO.K(4,0)]);
+  weg('land',[a7.P1,KO.K(4,0)]);weg('land',[a7.P2,a7.F(0,-165),[-5440,-4600],kn(-5700,-4640)],{privat:1});
+  // ----- Fernwest -----
+  {const DO=o('Dorado'),RK=o('Rotklipp'),SZ=o('Salzgrund'),KU=o('Kupferberg'),KH=o('Kap Horizont'),JA=o('Jadehain'),TM=o('San Telmo'),PM=o('Palmares'),LG=o('Laguna');
+    brueckeH(T.KA.find(k=>k.typ=='bahn'&&k.p.some(p=>Math.hypot(p[0]+6850,p[1]+3400)<30)),[[-6300,0],[-6620,17],[-7130,17],[-7480,0]],{name:'Nordwestbrücke',pyl:[-7000,-6730]});
+    weg('land',[w1.P1,w1.F(0,170),[-8030,-1390],RK.K(1,0)]);
+    const SO=kn(-8520,-2010);weg('land',[w1.P2,w1.F(0,-165),SO]);weg('land',[SO,[-8400,-2110],kn(-8300,-2130)],{privat:1});
+    weg('land',[SO,[-8800,-2100],[-9200,-2080],[-9650,-1950],[-10100,-1750],[-10400,-1600],KU.K(3,1)]);
+    weg('land',[w2.P1,w2.F(0,165),DO.K(10,4)]);const CA=kn(-9190,-345);weg('land',[DO.K(9,1),[-9300,-300],CA]);weg('land',[CA,kn(-9185,-250)],{privat:1});
+    weg('land',[w2.P2,w2.F(0,-165),[-8400,-60],SZ.K(0,0)]);
+    weg('land',[RK.K(2,3),[-7850,-900],[-7820,-600],[-7900,-250],SZ.K(2,0)]);
+    const RB2=kn(-7640,-1420);weg('land',[RK.K(3,0),[-7760,-1310],RB2]);weg('land',[RB2,[-7600,-1500],kn(-7560,-1620)],{privat:1});
+    weg('land',[SZ.K(3,2),[-7940,330],kn(-7850,480)],{privat:1});
+    weg('land',[SZ.K(1,2),[-8190,480],[-8250,800],[-8280,1150],[-8290,1450],TM.K(1,0)]);
+    weg('land',[w3.P1,w3.F(0,165),[-9400,900],[-9560,560],[-9600,330],DO.K(6,8)]);
+    const WJ=kn(-8950,1640);weg('land',[w3.P2,w3.F(0,-165),WJ]);weg('land',[WJ,[-8700,1700],TM.K(0,1)]);
+    const FJ=kn(-9150,1960);weg('land',[WJ,[-9060,1780],FJ]);weg('land',[FJ,[-9060,2030],kn(-8935,2100)],{privat:1});weg('land',[FJ,[-9400,2080],[-9580,2130],PM.K(4,1)]);
+    weg('land',[TM.K(3,2),[-8000,1810],[-7750,1980],[-7480,2170],[-7150,2430],[-6800,2720],[-6450,2990],[-6200,3130],[-5950,3180],LG.K(0,1)]);brueckeH(T.KA[T.KA.length-1],[[-6270,0],[-6600,15],[-7050,15],[-7360,0]],{name:'Südwestbrücke',pyl:[-6960,-6690]});
+    weg('land',[N9,[-10180,1800],[-10050,1960],PM.K(1,0)]);weg('land',[N9,[-10420,1560],[-10620,1430],JA.K(3,1)]);
+    const BJ=kn(-10440,330);weg('land',[DO.K(1,6),[-10200,190],BJ]);weg('land',[BJ,[-10420,400],kn(-10390,470)],{privat:1});
+    weg('land',[BJ,[-10650,500],[-10780,760],[-10850,1000],JA.K(2,0)]);
+    weg('land',[DO.K(0,3),[-10300,-200],[-10700,-300],[-11100,-420],[-11400,-420],KH.K(3,1)]);
+    weg('land',[DO.K(2,0),[-9980,-560],[-10150,-900],[-10380,-1200],[-10520,-1310],KU.K(3,3)]);
+    const UF=kn(-11180,-1180);weg('land',[KU.K(0,2),[-10920,-1420],[-11060,-1300],UF]);weg('land',[UF,[-11220,-1090],kn(-11240,-1000)],{privat:1});weg('land',[UF,[-11480,-1100],[-11700,-880],[-11830,-640],KH.K(1,0)]);
+    weg('land',[KH.K(2,4),[-11850,60],[-11950,360],[-12030,700],[-12000,1100],[-11800,1400],[-11450,1480],JA.K(0,2)]);
+    weg('land',[JA.K(1,3),[-11080,1620],[-11250,1800],kn(-11610,1880)],{privat:1});weg('land',[JA.K(2,3),[-10900,1700],[-10860,1950],[-10700,2130],[-10350,2150],[-10150,2180],PM.K(0,1)])}
   weg('land',[a5.P2,a5.F(0,-170),[-4080,-4030],[-3900,-3990],[-3650,-3990],[-3480,-3860],[-3390,-3740],HO.K(1,0)]);
   // Gebirgsstraßen
   berg([[a5.P1,0],[-4215,-4560,2],[-4290,-4690,12],[-4420,-4750,25],[-4560,-4730,38],[-4660,-4780,47],[-4640,-4880,40],[-4540,-4950,26],[-4520,-5050,12],[-4590,-5130,1],[HT.K(2,3),0]]);
@@ -99,10 +135,13 @@ export function strassenNeu(T){const{kn,weg,bau,fertig,dreieck,anschluss,berg,at
   for(const f of RAMPEN)f();RAMPEN.length=0}
 // ---------- Höhen ----------
 export const GIPFEL_N=[[-4900,-5760,250,430],[-5130,-4980,170,300],[-4300,-5620,190,330],[-4150,-5150,130,260],[-5500,-5150,160,260],[-5650,-5640,150,240],[-4720,-6120,160,260],[-3850,-5450,110,230],[-4950,-4660,95,190],[-5250,-6120,90,200]];
+export const TAFELBERGE=[[-9000,-2380,95,150],[-9350,-2330,70,110],[-9480,-1720,120,190],[-8960,-1760,84,130],[-9130,-1480,48,80],[-9800,-2230,88,140],[-9750,-1500,60,90]];
 export const VULKAN={x:-5420,z:5190,h:165,r:430,kr:74};
 export const RASTER_NEU=[
   {x0:-6000,z0:-6460,x1:-3560,z1:-4400,m:10,o:{rand:150},f:(x,z)=>{let h=0;for(const[a,b,H,r]of GIPFEL_N){const d=((x-a)**2+(z-b)**2)/(r*r),q=H*Math.exp(-d*1.15);h=Math.max(h,q)+Math.min(h,q)*.3}h+=(Math.abs(Math.sin(x*.019+z*.008))*12+Math.abs(Math.sin(z*.025-x*.011+1))*10+Math.sin(x*.057)*Math.sin(z*.052)*4)*Math.min(1,h/45);const t=Math.hypot(x+4680,(z+5290)*1.05);const g=v=>v<=0?0:v>=1?1:v*v*(3-2*v);return h*g((t-170)/170)}},
   {x0:-5980,z0:4720,x1:-4860,z1:5840,m:10,o:{rand:120},f:(x,z)=>{const V=VULKAN,w=Math.atan2(x-V.x,z-V.z),d=Math.hypot(x-V.x,z-V.z)*(1+.05*Math.sin(w*5)+.03*Math.sin(w*9+1)),k=V.kr;return d<k?V.h-46*Math.min(1,(k-d)/34):V.h*Math.exp(-(((d-k)/V.r)**1.25)*2.1)+Math.sin(w*14)*3*Math.min(1,(d-k)/90)}},
+  {x0:-10080,z0:-2700,x1:-8600,z1:-1340,m:10,o:{rand:90},f:(x,z)=>{const g=v=>v<=0?0:v>=1?1:v*v*(3-2*v);let h=0;for(const[a,b,H,r]of TAFELBERGE){const d=Math.hypot(x-a,(z-b)*1.1)*(1+.13*Math.sin(Math.atan2(x-a,z-b)*4+a)+.05*Math.sin(Math.atan2(x-a,z-b)*11+b));h=Math.max(h,H*(g((r-d)/(r*.16))*.62+g((r*1.35-d)/(r*.5))*.38))}return h}},
+  {x0:-12260,z0:420,x1:-11180,z1:1420,m:10,o:{rand:130},f:(x,z)=>{let h=0;for(const[a,b,H,r]of[[-11600,880,190,300],[-11400,1080,120,200],[-11750,700,110,210]]){const d=((x-a)**2+(z-b)**2)/(r*r),q=H*Math.exp(-d*1.2);h=Math.max(h,q)+Math.min(h,q)*.3}return h+(Math.abs(Math.sin(x*.023+z*.011))*10+Math.abs(Math.sin(z*.027-x*.013))*9)*Math.min(1,h/40)}},
   {x0:-3140,z0:-3860,x1:-2520,z1:-3280,m:10,o:{rand:90},f:(x,z)=>34*Math.exp(-(((x+2760)/170)**2+((z+3565)/150)**2)*1.1)},
   {x0:-2100,z0:-6400,x1:-1780,z1:-6120,m:10,o:{rand:60},f:(x,z)=>22*Math.exp(-(((x+1960)/90)**2+((z+6250)/70)**2))},
   {x0:-4900,z0:4240,x1:-4320,z1:4700,m:10,o:{rand:90},f:(x,z)=>24*Math.exp(-(((x+4640)/120)**2+((z-4470)/90)**2))+15*Math.exp(-(((x+4470)/70)**2+((z-4560)/60)**2))}];
