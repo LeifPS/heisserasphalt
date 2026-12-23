@@ -1,6 +1,6 @@
 // Start, Eingabe, Hauptschleife und Zeichnen
 import {touchBild} from './touch.js';
-import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';import {rufeAuto,alsEigen,tuningSchritt,tuningNetz} from './tuning.js';import {frei as freigabe,merkeFrei,pruefe} from './sperre.js';
+import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';import {rufeAuto,alsEigen,tuningSchritt,tuningNetz} from './tuning.js';import {frei as freigabe,merkeFrei,holeFrei,pruefe} from './sperre.js';
 import {Engine,MB,M4,MAT} from './engine.js';
 import {makeAtlas,CARS,WAFFEN} from './models.js';
 import {initDraw,drawCar,drawPed,drawProp,drawPropM,drawWaffe,waffeAt,modell,FARBE} from './draw.js';
@@ -38,7 +38,7 @@ import {SEHEN_WEST1} from './sehen_west1.js';
 import {SEHEN_WEST2} from './sehen_west2.js';
 import './wegrand1.js';
 import './wegrand2.js';
-import './neuauftrag.js';
+import './neuauftrag.js';import './villen.js';
 import './westauftrag.js';
 import {naviSchritt,naviZeichne,naviStimme} from './navi.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';
@@ -53,11 +53,13 @@ import './erlebnis.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,JSON.stringify(v))}catch{}};
 let E,wuerfel,ring,schein,ampelM,bereit=false,laeuft=false,letzte=0,tz=0;
-const pause=ms=>new Promise(r=>setTimeout(r,ms)),lade=p=>$('lade').firstChild.style.width=p+'%';
+const pause=ms=>new Promise(r=>setTimeout(r,ms)),lade=(p,t)=>{const v=$('vor');if(!v)return;v.style.setProperty('--p',p/100);$('vorz').textContent=p+' %';if(t)$('vort').textContent=t};
+// Ladebildschirm weg: erst wenn dahinter schon ein fertiges Bild steht
+const vorWeg=()=>{const v=$('vor');if(!v)return;v.classList.add('weg');setTimeout(()=>v.remove(),800)};
 // Klare Meldung statt leerer Fläche. Kein automatischer Neuversuch: wiederholte Abstürze sperren WebGL im ganzen Browser.
-function kaputt(t){G.testStop=true;$('start').hidden=false;$('hud').hidden=true;$('online').disabled=$('solo').disabled=true;$('fehler').textContent=t}
+function kaputt(t){$('vor')?.remove();G.testStop=true;$('start').hidden=false;$('hud').hidden=true;$('online').disabled=$('solo').disabled=true;$('fehler').textContent=t}
 async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();E?.eff.verloren();kaputt('Die Grafik ist abgestürzt, das Spiel wurde angehalten. Starte den Browser neu, bevor du es noch einmal versuchst.')});try{E=G.E=new Engine(cv,G.grafikHoch===true)}catch(e){console.error(e);kaputt(e.message=='WebGL2 fehlt'?'WebGL2 ist gerade nicht verfügbar. Starte den Browser neu und prüfe, ob die Hardwarebeschleunigung eingeschaltet ist.':'Grafikfehler: '+String(e.message).slice(0,300));throw e}
-  lade(15);await pause(20);E.setAtlas(makeAtlas());try{document.fonts?.ready}catch{}initDraw(E);lade(35);await pause(10);bauStadt(E);lade(70);await pause(10);for(const k of['sport','limousine','polizei','kleinwagen','suv']){modell(k);await pause(1)}lade(85);
+  const freiP=holeFrei();lade(12,'Schilder werden aufgehängt');await pause(60);E.setAtlas(makeAtlas());try{document.fonts?.ready}catch{}initDraw(E);lade(30,'Städte, Straßen und Schienen werden gebaut');await pause(60);bauStadt(E);lade(74,'Autos rollen aus der Werkstatt');await pause(60);for(const k of['sport','limousine','polizei','kleinwagen','suv']){modell(k);await pause(1)}lade(88,'Die Ampeln gehen an');await pause(30);await freiP;
   let b=new MB();b.box(0,0,0,1,1,1,'#ffffff',MAT.LEUCHT);wuerfel=E.mesh(b,{noShadow:1});b=new MB();for(let i=0;i<28;i++){const a=i/28*TAU,q=(i+1)/28*TAU;b.poly([[Math.cos(a),0,Math.sin(a)],[Math.cos(q),0,Math.sin(q)],[Math.cos(q),1,Math.sin(q)],[Math.cos(a),1,Math.sin(a)]],'#ffffff',MAT.LEUCHT)}ring=E.mesh(b,{noShadow:1});b=new MB();b.box(0,0,0,.16,.02,.09,'#7ac07a').box(0,.012,0,.1,.012,.06,'#d8f0c8');schein=E.mesh(b);
   dekoStart(E);neuerSpieler({geld:lies('geld',150),waffen:lies('waffen',{faust:{mag:1,res:0}}),waffe:'faust',stat:lies('stat',{jobs:0,rennen:0})});G.hud=macheHud();G.uhrD=Date.now()/1000%86400-performance.now()/1000;
   $('name').value=lies('name','')||'Gast '+(10+rnd(89)|0);G.empf=+lies('empf',1);$('empf').value=G.empf;$('lautst').value=lies('laut',.7);E.scale=lies('quali',Math.min(devicePixelRatio||1,G.touch?1:1.25));$('quali').value=E.scale;
@@ -66,10 +68,10 @@ async function los(){cv.addEventListener('webglcontextlost',e=>{e.preventDefault
   {const k=$('kindan'),z=()=>{document.body.classList.toggle('kinder',k.checked);$('slogan').textContent=k.checked?'Schnapp dir Autos, häng die Polizei ab, fahr Rennen und entdecke Freizeitpark, Safari und Skigebiet. Ganz ohne Waffen.':'Klau dir ein Auto, flieg Helikopter, räum die Bank aus, kauf dir die halbe Stadt und häng die Polizei ab.'};k.checked=erzwungen()||!freigabe();if(erzwungen())$('kindf').hidden=true;
     // Ausschalten geht nur mit Code (sperre.js): Der Schalter springt zurück und das Codefeld klappt auf
     const auf=a=>{$('codef').classList.toggle('an',a);$('codef').inert=!a;if(a)$('code').focus();else{$('code').value='';$('codem').textContent=''}};auf(false);
-    k.onchange=()=>{if(k.checked){merkeFrei(false);auf(false)}else if(!freigabe()){k.checked=true;auf(!$('codef').classList.contains('an'))}z()};
+    k.onchange=()=>{if(k.checked){merkeFrei('');auf(false)}else if(!freigabe()){k.checked=true;auf(!$('codef').classList.contains('an'))}z()};
     $('codef').onsubmit=async e=>{e.preventDefault();const b=$('codeb');if(b.disabled)return;b.disabled=true;$('codem').textContent='Wird geprüft …';const f=await pruefe($('code').value);b.disabled=false;if(f){$('codem').textContent=f;$('codef').classList.remove('nein');void $('codef').offsetWidth;$('codef').classList.add('nein');$('code').select();return}k.checked=false;auf(false);z()};
     z()}
-  lade(100);bereit=true;$('online').disabled=$('solo').disabled=false;$('lade').hidden=true;letzte=performance.now();requestAnimationFrame(bildlauf)}
+  bereit=true;$('online').disabled=$('solo').disabled=false;letzte=performance.now();requestAnimationFrame(bildlauf);lade(100,'Los geht’s');requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(vorWeg,350))))}
 async function starte(online){merke('name',$('name').value);const kind=erzwungen()||!freigabe()||$('kindan').checked;$('fehler').textContent='';if(online){$('online').disabled=true;const w=$('raum').value.toLowerCase().trim().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');const L=kind?w?['kinder-'+w.replace(/^kinder-/,'')]:['kinder-1','kinder-2']:w?[(w.length<3?'raum-'+w:w).replace(/^kinder-/,'raum-')]:['stadt-1','stadt-2','stadt-3','stadt-4'];let e;for(const r of L){try{G.netz=await verbinde(r,$('name').value);break}catch(x){e=x;if(x.message!='voll')break}}$('online').disabled=false;if(!G.netz){$('fehler').textContent=e.message=='voll'?'Dieser Raum ist voll (8 Leute). Nimm einen anderen Namen.':'Der Server antwortet nicht. Du kannst allein spielen oder es gleich nochmal versuchen.';return}if(w)history.replaceState(null,'','#'+G.netz.raum)}
   if(G.netz&&parent!==window)try{parent.postMessage({lgh:'status',spiel:'heisserasphalt',raum:G.netz.raum},'*')}catch{} // Freunde im Hub sehen den Raum
   if(kind){Object.assign(G.me,{geld:lies('k-geld',3000),waffen:{faust:{mag:1,res:0}},stat:{jobs:0,rennen:0,look:G.me.stat.look,...lies('k-stat',{})}});aktiviere()}
@@ -151,13 +153,11 @@ let owT=0,sp=0,fm=16,fz=0,orb=0;
 export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{orb+=dt*.04;const r=150;k={eye:[Math.sin(orb+2.3)*r-40,62,Math.cos(orb+2.3)*r-40],at:[-40,14,-40],fov:.9,near:.5};G.cam.x=k.eye[0];G.cam.y=k.eye[1];G.cam.z=k.eye[2]}
   E.setCam(k.eye,k.at,k.fov,k.near);zeichne(dt);G.rot=Math.max(0,(G.rot||0)-dt*1.1);E.fx=[Math.min(.5,(G.rot||0)+(G.me.hp<28&&!G.me.tot?.25+.12*Math.sin(G.t*5):0)),G.me.tot?.85:0,0];E.render(G.t,laeuft?[G.me.x,0,G.me.z]:[-40,0,-40]);if(laeuft){G.hud.update(dt);G.ton?.schritt(dt);const c=G.me.car,cl0=W.orte.club;G.drin=!G.me.car&&strahl(G.cam.x,G.cam.y+.3,G.cam.z,0,1,0,30)<29;if(G.radio){const an=c&&!c.wreck&&!G.stumm?(G.sender??0):-1;if(an!==G.radioI){G.radioI=an;G.radio.setze(an)}G.radio.clubNaehe(cl(1-hyp(cl0.x-G.me.x,cl0.z-9-G.me.z)/38,0,1));G.radio.schritt()}}}
 // Freigabe ohne Kindermodus: solange gespielt wird, bleibt sie gültig. Lag das Fenster länger weg, geht es zurück zur Startseite (dort ist der Kindermodus wieder an)
-setInterval(()=>{if(laeuft&&!G.kind&&!document.hidden&&!G.pause&&freigabe())merkeFrei(true)},3e4);
-const zurueck=()=>{if(laeuft&&!G.kind&&!document.hidden&&!freigabe()&&!G.testStop)location.reload()};document.addEventListener('visibilitychange',zurueck);addEventListener('pageshow',zurueck);addEventListener('pointerdown',zurueck,true);addEventListener('keydown',zurueck,true);
 // Im Hintergrund-Tab läuft die Welt für die Mitspieler weiter
 setInterval(()=>{if(document.hidden&&laeuft&&G.netz&&!G.testStop){for(let i=0;i<20;i++)schritt(.05);G.fx.length=G.spuren.length=0;letzte=performance.now()}},1000);
 function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;touchBild();let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;
   fz+=dt;if(fz>4&&!G.festQ&&!document.hidden){fz=0;if(fm>27&&!E.eff.weniger()){if(E.scale>.6)E.scale=Math.max(.6,E.scale*.85);else if(fm>34)E.eff.z.bloom='aus'}}
   if(G.rand&&laeuft)M.dx+=G.rand*dt*500;if(!(G.pause&&!G.netz&&laeuft))schritt(Math.min(dt,.06));bild(dt);sp+=dt;if(sp>4&&laeuft){sp=0;const v=G.kind?'k-':'';merke(v+'geld',G.me.geld);if(!G.kind)merke('waffen',G.me.waffen);merke(v+'stat',G.me.stat)}}
-for(const q of[...SEHEN_NORD,...SEHEN_SUED,...SEHEN_WEST1,...SEHEN_WEST2])(G.kartenOrte??=[]).push({...q,art:'ort'});
+for(const q of[...SEHEN_NORD,...SEHEN_SUED,...SEHEN_WEST1,...SEHEN_WEST2,{o:'villen',n:'Villenviertel Goldküste'}])(G.kartenOrte??=[]).push({...q,art:'ort'});
 Object.assign(G,{schritt,bild,W,T,M,starte,kamT:kamera,modell});window.HA=G;
-los();
+los().catch(e=>{console.error(e);if($('vor'))kaputt('Beim Laden ist etwas schiefgegangen. Lade die Seite neu.')});

@@ -26,7 +26,7 @@ export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.
 export const VORORTE=[
   {n:'Marienthal',x:-1800,z:-480,art:'stadt',plan:['hRUR.','RSMSt','aKZWH','JaSCL','.GeTh']},
   {n:'Lindenau',x:-820,z:-620,art:'dorf',plan:['RU','bR','T.']},
-  {n:'Seebach',x:-640,z:900,art:'villen',plan:['VVh','.FV']},
+  {n:'Seebach',x:-640,z:900,art:'villen',plan:['rrr','.Fr']},
   {n:'Fischbach',x:-3170,z:-420,art:'hafen',plan:['fR.','RtU','.Tf']},
   {n:'Grubenfeld',x:-2640,z:-900,art:'industrie',plan:['II','g3']},
   {n:'Waldheim',x:-1230,z:-1020,art:'wald',plan:['cc','R.']},

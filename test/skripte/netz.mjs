@@ -2,7 +2,7 @@
 const W=process.cwd();const {start}=await import(W+'/test/server.mjs'),{browser}=await import(W+'/test/browser.mjs');
 const s=await start(8301),b=await browser(),P=[],F=[];
 const neu=async n=>{const p=await(await b.newContext({viewport:{width:320,height:200}})).newPage();p.on('pageerror',e=>F.push(n+': '+e.stack.slice(0,300)));await p.route(/googleapis|gstatic/,r=>r.abort());
-  await p.addInitScript(()=>{sessionStorage.setItem('ha-frei',Date.now());const S=WebSocket.prototype.send;let frei=0;WebSocket.prototype.send=function(d){const j=performance.now();frei=Math.max(frei,j+40+Math.random()**2*90);setTimeout(()=>{if(this.readyState==1)S.call(this,d)},frei-j)}});
+  await p.addInitScript(()=>{const S=WebSocket.prototype.send;let frei=0;WebSocket.prototype.send=function(d){const j=performance.now();frei=Math.max(frei,j+40+Math.random()**2*90);setTimeout(()=>{if(this.readyState==1)S.call(this,d)},frei-j)}});
   await p.goto('http://localhost:8301/#probe-1');await p.waitForFunction(()=>window.HA&&!document.getElementById('solo').disabled,null,{timeout:120000});await p.evaluate(()=>{HA.testStop=true;HA.testNetz=1;HA.dichte=3;HA.menge=6});await p.fill('#name',n);await p.evaluate(()=>HA.starte(true));
   await p.evaluate(()=>{HA.ohneLock=true;HA.pause=false;document.getElementById('pause').hidden=true;window.MELD=[];const m=HA.hud.meldung;HA.hud.meldung=(a,b,c)=>{MELD.push(a+' '+(b||''));m(a,b,c)};let l=performance.now();window.mess=null;setInterval(()=>{const j=performance.now(),dt=Math.min(.06,(j-l)/1000);l=j;if(dt<=0)return;HA.schritt(dt);mess?.(dt)},16)});P.push(p);return p};
 const a=await neu('Leif'),c=await neu('Mia'),d=await neu('Tom'),warte=ms=>new Promise(r=>setTimeout(r,ms));await warte(2500);

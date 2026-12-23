@@ -14,6 +14,10 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - [x] Wald in Straßennähe deutlich dichter, Alleen, Büsche. (172 Plätze; Schilder-Atlas jetzt zu 97 % voll, für neue Schilder `HO` in models.js erhöhen.)
 - [x] **Landform realistischer:** (Abstandsfelder in `neugeo.js`, Erzeuger in `werkstatt/kueste`) Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
 
+### Villenviertel und Ladebildschirm (gebaut, 23.12.)
+- [x] `villen.js`: Block `r` in Seebach, vier Anwesen. `topHeute()` wählt je Spieltag ein oder zwei Häuser mit einem Wagen der Spitzenklasse (nie Nova Eins). Klauen nur nach Knacken der Alarmanlage, drei Sterne, Wagen bleibt gestohlen. Test: `villen.mjs`
+- [x] Ladebildschirm `#vor` in `index.html` (reines CSS, nur `transform`), Texte über `lade(p,text)`. Test: `laden.mjs`
+
 ### RE 4 und Buslinien 17–32 (gebaut, 23.12.)
 - [x] **RE 4** Marienthal Hbf – Rebental – Klippenau – Rotklipp – Dorado Hbf – Mirador – Kap Horizont (11,9 km, 1,7 km über das Meer), Trasse mit `test/skripte/trasse4.mjs`; Halle am Hbf auf vier Gleispaare verbreitert, Brücke über die A 4 in Fernwest
 - [x] 16 neue Buslinien, jeder Ort hat eine Haltestelle (`mitte('Ort')` in `bus.js` sucht sie selbst). Prüfen: `bahn4.mjs` (Bilder, Zugabstände, ganze Mitfahrt), `schiene4.mjs [16-32]` (Mitfahrt je Linie), `busstau.mjs <Index>` (wer hängt wovor)
@@ -58,7 +62,7 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 ## Kindermodus-Sperre und Leif Game Hub (23.12.)
 - Der Kindermodus ist immer an. Ausschalten geht nur mit einem Freigabe-Code (`public/js/sperre.js`, geprüft in `src/frei.js`). Im Repo stehen nur Prüfsummen (`src/codes.js`), nie die Codes. Neuer Code: `node werkstatt/code-neu.mjs Name`, sperren: `--weg Name`, danach pushen.
 - Die Freigabe gilt nur für das offene Fenster und verfällt nach 30 Minuten ohne Spiel. Nie in localStorage legen: der wandert in den Hub und in den Spielstand-Code.
-- Tests im normalen Modus setzen `sessionStorage['ha-frei']`; Prüfung der Sperre: `test/skripte/sperre.mjs`, `node --test test/frei.test.js`.
+- Freigabe gilt je Gerät dauerhaft (IndexedDB `ha-geraet`, im Hub zusätzlich `lgh.geraet.heisserasphalt`), bis jemand den Kindermodus einschaltet oder der Code gelöscht wird. Tests im normalen Modus rufen `merkeFrei('a'.repeat(64))` auf; Prüfung der Sperre: `test/skripte/sperre.mjs`, `node --test test/frei.test.js`.
 - Hub: ID `heisserasphalt`, `lgh-vorlade.js`/`lgh-modul.js` kommen aus dem Hub-Repo (`tools/lgh-einbauen.py … --eigener-knopf`). Bilder: `test/skripte/hubbilder.mjs`.
 - **Autos und Tuning** (`flotte.js`, `tuning.js`): 14 neue Wagen. Spitzenklasse (Natter GT, Petrol R16, Sturm LM, Phantom X, Nova Eins) fährt nirgends herum und steht nur als Ausstellungsstück (`schau`) im Autohaus; Kauf mit `p`, `siege`, `jobs`, `alle` in `CARS`. `G.sieg()` zählt Rennsiege (Gold oder Platz 1). Eigene Wagen: `c.eigen`, Umbau je Typ in `stat.tuning[typ]`, Fahrwerte über `werte(c)`. Werkstatt = alle `lack`-Orte (sechs große Städte): Umbau im eigenen Wagen, zu Fuß eigene Autos holen. Nitro: Shift. `fl:1` = Wagen mit festem Flügel. Prüfung: `test/skripte/flotte.mjs`.
 - **Mehrspieler** (`netz.js`, `src/raum.js`): Stände tragen die Uhr des Absenders (`z`), der Empfänger zeigt alles 0,1 bis 0,35 s später und fährt zwischen echten Ständen (`lage`). Fremde Autos setzt nur `mitspielerSchritt`. Eigenes Auto 15x/s, Verkehr halb so oft. Der Server wirft kaputte Einträge einzeln raus und kürzt Stände für weit Entfernte. Abbruch: `nochmal()` verbindet neu. Neuigkeiten anderer nur über `hud.nachricht` (Rand), nie `hud.meldung`. Prüfung: `node test/glatt.mjs`, `test/skripte/netz.mjs neu`.

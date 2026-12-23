@@ -169,8 +169,8 @@ export function bauStadt(E){
     const k=new Bau(mb,bx,bz,r);BLOCK[t](k);
     // Gehweg-Ausstattung
     for(let s=0;s<4;s++)k.at(0,0,s,()=>{if(!'vx'.includes(t))for(const x of[-18,6])k.prop('laterne',x,28,-Math.PI/2);const v=r();if('SDKWZXENC4HMea'.includes(t)){k.prop('muell',-9,27.4);if(v<.5)k.prop('hydrant',12,28);if(v>.7)k.prop('briefkasten',-4,27.6,Math.PI);if(v<.25)k.prop('telefon',21,27,0);else if(v<.4)k.prop('automat',16,26.2,0);}else if(v<.5)k.prop('hydrant',-24,28);
-      if(!'IGLUW13QYJ25gbcoMvxlwm'.includes(t))for(const x of[-12,0,16])if(r()<.55)k.baum(x+.01,27.6,'RV'.includes(t)?0:2);
-      for(const x of[-17,-10.5,-4,2.5,9,15.5])if(r()<('DZC'.includes(t)?.18:'gcbovx'.includes(t)?.08:.36)){const[a,b]=k.w(x,HB+1.15);W.park.push({x:a,z:b,h:k.t[2]*Math.PI/2-Math.PI/2})}});
+      if(!'IGLUW13QYJ25gbcoMvxlwmr'.includes(t))for(const x of[-12,0,16])if(r()<.55)k.baum(x+.01,27.6,'RV'.includes(t)?0:2);
+      for(const x of[-17,-10.5,-4,2.5,9,15.5])if(r()<(t=='r'?0:'DZC'.includes(t)?.18:'gcbovx'.includes(t)?.08:.36)){const[a,b]=k.w(x,HB+1.15);W.park.push({x:a,z:b,h:k.t[2]*Math.PI/2-Math.PI/2})}});
     const m=mb.data();m.vb&&(()=>{const f=new Float32Array(m.vb);for(let n=0;n<f.length;n+=7){f[n]+=bx;f[n+2]+=bz}})();E.mesh(m,{stat:1});for(let q=n0;q<W.park.length;q++)W.park[q].zo=t;if(bx<-RA){for(const n in W.orte)if(W.orte[n]!=alt[n])(W.neben[n]=W.neben[n]||[]).push(W.orte[n]);W.orte=alt}};
   PLAN.forEach((z,j)=>[...z].forEach((t,i)=>block(t,mitte(i),mitte(j),i*97+j*31+5)));
   // Ampeln und Straßenschilder
