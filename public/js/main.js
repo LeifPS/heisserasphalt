@@ -38,7 +38,7 @@ import {SEHEN_WEST1} from './sehen_west1.js';
 import {SEHEN_WEST2} from './sehen_west2.js';
 import './wegrand1.js';
 import './wegrand2.js';
-import './neuauftrag.js';import './villen.js';
+import './neuauftrag.js';import './villen.js';import './haus.js';
 import './westauftrag.js';
 import {naviSchritt,naviZeichne,naviStimme} from './navi.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';

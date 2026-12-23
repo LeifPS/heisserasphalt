@@ -26,7 +26,7 @@ function bau(k){const[s,i,j]=k.split('|').map(Number),c=gelaende(i*KP/s,j*KP/s,s
 // Rechnet fehlende Kacheln, höchstens ms Millisekunden lang; wahr, wenn etwas fertig wurde
 export function rechne(ms=8){const t=performance.now();let n=0;while(auftrag.length&&(!n||performance.now()-t<ms)){const k=auftrag.shift();if(!KT.has(k)){bau(k);n++}}return n>0}
 // ---------- Formen (in Weltkoordinaten) ----------
-const LOS={R:'#7d9a62',V:'#7d9a62',h:'#7d9a62',a:'#86986a',P:'#5f9a4a',U:'#5f9a4a',F:'#6aa050',Y:'#6aa050',Q:'#8fae7a',O:'#8a9a72',b:'#8a9a62',c:'#7fa060',3:'#8a9a62',D:'#8b8f96',4:'#8b8f96',S:'#a39a8a',W:'#a39a8a',N:'#94809c',1:'#9a8f86'};
+const LOS={6:'#7d9a62',7:'#7d9a62',8:'#7d9a62',9:'#86986a',0:'#6aa050',d:'#5f9a4a',R:'#7d9a62',V:'#7d9a62',h:'#7d9a62',a:'#86986a',P:'#5f9a4a',U:'#5f9a4a',F:'#6aa050',Y:'#6aa050',Q:'#8fae7a',O:'#8a9a72',b:'#8a9a62',c:'#7fa060',3:'#8a9a62',D:'#8b8f96',4:'#8b8f96',S:'#a39a8a',W:'#a39a8a',N:'#94809c',1:'#9a8f86'};
 let GEB=null;const haeuser=()=>GEB??=HAEUSER.map(([a,b,c,d,h])=>({x0:a,z0:b,x1:c,z1:d,y0:0,y1:h})).concat(W.col.filter(c=>!inNeu(c.x0,c.z0)&&c.y1-c.y0>2.4&&c.y0<4.5&&c.y0>-3&&c.x1-c.x0>2.2&&c.z1-c.z0>2.2)).sort((a,b)=>a.y1-b.y1);
 export function formen(g,x0,z0,x1,z1,f){const q=(a,b,c,d,s)=>{if(c>x0&&a<x1&&d>z0&&b<z1){g.fillStyle=s;g.fillRect(a,b,c-a,d-b);return 1}},rund=(a,b,c,d,r,s)=>{if(c>x0&&a<x1&&d>z0&&b<z1){g.fillStyle=s;g.beginPath();g.roundRect(a,b,c-a,d-b,r);g.fill();return 1}};
   // Felder mit Furchen

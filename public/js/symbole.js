@@ -2,7 +2,7 @@
 export const GRUPPEN={
   laden:{n:'Läden und Service',f:'#57e0bd',s:'q'},
   auftrag:{n:'Aufträge und Überfälle',f:'#ffc847',s:'o'},
-  haus:{n:'Geschäfte zum Kaufen',f:'#a9e26f',s:'q'},
+  haus:{n:'Geschäfte und Häuser',f:'#a9e26f',s:'q'},
   verkehr:{n:'Verkehr',f:'#8cc4ff',s:'q'},
   frei:{n:'Freizeit und Ausflüge',f:'#d3b0ff',s:'o'},
   gefahr:{n:'Gefahr',f:'#ff8068',s:'r'}};
@@ -18,6 +18,7 @@ const S={
   bank:['f','M12 2.8l9 5v2.4H3V7.8zM4.6 11.4h2.8v5.8H4.6zM10.6 11.4h2.8v5.8h-2.8zM16.6 11.4h2.8v5.8h-2.8zM3 18.4h18V21H3z'],
   kasse:['f','M2.6 6.5h18.8v11H2.6z','a',kreis(12,12,3.1)+'M4.4 8.3h2v2h-2zM17.6 13.7h2v2h-2z','f',kreis(12,12,1.4)],
   haus:['f','M4.6 3.6h14.8l2.2 6H2.4zM4 11h16v9.8H4z','a','M6 12.8h6.4v4.4H6zM14.4 12.8H18v8h-3.6zM8.4 3.6h2l-.5 6H7.6zM13.6 3.6h2l.8 6h-2.3z'],
+  zuhause:['f','M12 2.6l10 8.6-1.6 1.9-1.4-1.2V21H5v-9.100l-1.400 1.200L2 11.200zM16 3.600h2.600v4.200L16 5.600z','a','M10 14h4v7h-4z'],
   plan:['f','M4.6 4.4h14.8V21H4.6zM9 2.6h6v3.6H9z','w','M7.6 17.6l3-4 2.4 1.8 3.4-5.6','a',kreis(16.4,9.6,1.5)],
   j_kurier:['f','M12 2.8l8.6 4.3v9.8L12 21.2l-8.6-4.3V7.1z','w','M3.8 7.4L12 11.5l8.2-4.1M12 11.5v9M8 5.2l8.2 4.2'],
   j_taxi:['f','M9 2.8h6v3H9zM6.6 6.6h10.8l2.2 5.2 1.2 1.3v7.4h-3.2v-1.8H6.4v1.8H3.2v-7.4l1.2-1.3z','a','M8 8.4h8l1.3 3.2H6.7zM5.4 14h2.8v2H5.4zM15.8 14h2.8v2h-2.8z'],

@@ -25,12 +25,12 @@ export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.
 // ---------- Orte: eigene Raster, '.' = kein Block ----------
 export const VORORTE=[
   {n:'Marienthal',x:-1800,z:-480,art:'stadt',plan:['hRUR.','RSMSt','aKZWH','JaSCL','.GeTh']},
-  {n:'Lindenau',x:-820,z:-620,art:'dorf',plan:['RU','bR','T.']},
-  {n:'Seebach',x:-640,z:900,art:'villen',plan:['rrr','.Fr']},
+  {n:'Lindenau',x:-820,z:-620,art:'dorf',plan:['RU','b6','T.']},
+  {n:'Seebach',x:-640,z:900,art:'villen',plan:['rrr','.dr']},
   {n:'Fischbach',x:-3170,z:-420,art:'hafen',plan:['fR.','RtU','.Tf']},
   {n:'Grubenfeld',x:-2640,z:-900,art:'industrie',plan:['II','g3']},
   {n:'Waldheim',x:-1230,z:-1020,art:'wald',plan:['cc','R.']},
-  {n:'Sonnenstrand',x:-1500,z:1070,art:'strand',plan:['oYV','.Po']},
+  {n:'Sonnenstrand',x:-1500,z:1070,art:'strand',plan:['oY0','.Po']},
   {n:'Altenburg',x:-2780,z:620,art:'altstadt',plan:['tM','Ut','R.','Th']},
   {n:'Möwitz',x:-430,z:-900,art:'dorf',plan:['b','R']},
   {n:'Neustadt',x:-900,z:-1900,art:'stadt',plan:['RhSVR','aeDKh','RSMDa','ZPSOh','hRTaR']},
