@@ -1,0 +1,10 @@
+// Sehenswürdigkeiten im Südland: Bilder /tmp/ss*.png und Probe der Fahrten
+import {auf} from '../spiel.mjs';const A=await auf(8202,{w:1000,h:560}),p=await A.neu('Leif',false),e=(f,a)=>p.evaluate(f,a);
+await e(async()=>{window.S=await import('/js/sehen_sued.js');window.N=await import('/js/neuland.js');window.V=await import('/js/world.js');window.Q=await import('/js/neuleben.js');window.LA=await import('/js/land.js');const h=((HA.uhr/1500*24)+15.5)%24;HA.uhrV=(HA.uhrV||0)+((11-h+24)%24)/24*1500;HA.schritt(.01);HA.me.schutz=1e9;HA.me.geld=500;document.querySelectorAll('#titel,#gross,.gross').forEach(q=>q.hidden=true)});
+console.log(JSON.stringify(await e(()=>S.SEHEN_SUED.map(q=>{const o=V.W.orte[q.o];return[q.o,Math.round(o.x),+(o.y??V.boden(o.x,o.z)).toFixed(1),Math.round(o.z),Math.round(LA.kueste(o.x,o.z)),LA.aufStrasse(o.x,o.z,2)?'Straße':'']}))));
+const L=[['park',-1330,4800,Math.PI,-.22,38],['bahn',-1300,4640,Math.PI,-.05,16],['vulkan',-5447,5100,.2,-.3,172],['treppe',-5415,5050,-.9,.1,128],['rampe',-985,5880,.1,.05,12],['tempel',-3545,5835,3.3,-.05,14],['safari',-5080,4245,Math.PI,-.22,14],['plantage',-1670,2830,3.5,-.2,16]];
+let n=0;for(const o of L.filter(o=>!process.argv[2]||process.argv[2].includes(o[0]))){console.log(o[0],await e(o=>{const m=HA.me;m.fahrt=null;m.x=o[1];m.z=o[2];N.stand.max=0;N.neuSofort(m.x,m.z);m.y=o[5];HA.cam.yaw=o[3];HA.cam.pitch=o[4];for(let i=0;i<6;i++){lauf(.1);m.x=o[1];m.z=o[2];m.y=o[5];m.vy=0}HA.kamT?.(.1);zeig();zeig();return'Schritt max '+(N.stand.max|0)+' ms'},o));await p.screenshot({path:`/tmp/ss${process.argv[2]?'v'+n++:n++}.png`,timeout:60000})}
+// Fahrten: Angebot, Mitfahrt, Ende
+
+console.log(await e(()=>{const m=HA.me;m.x=-3560;m.z=5760+34;m.y=.2;N.neuSofort(m.x,m.z);HA.cam.yaw=Math.PI;HA.T?.add('KeyW');lauf(9);HA.T?.delete('KeyW');const s='Treppe: '+[m.x,m.y,m.z].map(v=>v.toFixed(1));m.x=-1010;m.z=5850;m.y=.2;N.neuSofort(m.x,m.z);S.PROBE.ra.t=.5;lauf(6.5);HA.cam.yaw=.25;HA.cam.pitch=.2;HA.kamT?.(.1);zeig();zeig();return s+' Rakete Flug '+S.PROBE.ra.flug.toFixed(1)}));await p.screenshot({path:'/tmp/ss7.png',timeout:60000});
+await A.ende();

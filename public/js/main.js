@@ -30,8 +30,8 @@ import {benzinSchritt} from './benzin.js';
 import {schichtZeichne} from './schicht.js';
 import {neuSchritt} from './neuland.js';
 import {neuLebenSchritt,neuLebenZeichne} from './neuleben.js';
-import './sehen_nord.js';
-import './sehen_sued.js';
+import {SEHEN_NORD} from './sehen_nord.js';
+import {SEHEN_SUED} from './sehen_sued.js';
 import './neuauftrag.js';
 import {naviSchritt,naviZeichne,naviStimme} from './navi.js';
 import {haftSchritt,haftZeichne} from './gefaengnis.js';
@@ -134,5 +134,6 @@ setInterval(()=>{if(document.hidden&&laeuft&&G.netz&&!G.testStop){for(let i=0;i<
 function bildlauf(t){requestAnimationFrame(bildlauf);if(G.testStop)return;let dt=Math.min(.1,(t-letzte)/1000);if(dt<=0)return;fm=lerp(fm,Math.min(120,t-letzte),.05);letzte=t;
   fz+=dt;if(fz>4&&!G.festQ&&!document.hidden){fz=0;if(fm>27&&!E.eff.weniger()){if(E.scale>.6)E.scale=Math.max(.6,E.scale*.85);else if(fm>34)E.eff.z.bloom='aus'}}
   if(G.rand&&laeuft)M.dx+=G.rand*dt*500;if(!(G.pause&&!G.netz&&laeuft))schritt(Math.min(dt,.06));bild(dt);sp+=dt;if(sp>4&&laeuft){sp=0;merke('geld',G.me.geld);merke('waffen',G.me.waffen);merke('stat',G.me.stat)}}
+for(const q of[...SEHEN_NORD,...SEHEN_SUED])(G.kartenOrte??=[]).push({...q,art:'ort'});
 Object.assign(G,{schritt,bild,W,T,M,starte,kamT:kamera,modell});window.HA=G;
 los();

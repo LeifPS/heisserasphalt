@@ -18,7 +18,13 @@ export const LINIEN=[
   {nr:'5',n:'Uferpark – Möwenholm',f:'#8a4fc0',H:[['Uferpark',0,4,'z'],['Seebach',1,0,'x','Seebach'],['Sonnenstrand',1,1,'x','Sonnenstrand'],['Möwenholm',0,1,'x','Möwenholm']]},
   {nr:'6',n:'Neustadt – Nordholm – Talheim',f:'#1fa3a3',H:[['Neustadt Zentrum',2,2,'x','Neustadt'],['Nordholm Hafen',1,1,'x','Nordholm'],['Talheim',1,1,'z','Talheim']]},
   {nr:'7',n:'Kronhafen – Sandbucht',f:'#c8641e',H:[['Kronhafen Rathaus',4,4,'x','Kronhafen'],['Kronhafen Hafen',6,5,'z','Kronhafen'],['Sandbucht Strand',1,1,'x','Sandbucht']]},
-  {nr:'8',n:'Kronhafen – Rebental – Klippenau',f:'#7a5ad0',H:[['Kronhafen Rathaus',4,4,'x','Kronhafen'],['Rebental',0,1,'x','Rebental'],['Klippenau',1,1,'x','Klippenau']]}];
+  {nr:'8',n:'Kronhafen – Rebental – Klippenau',f:'#7a5ad0',H:[['Kronhafen Rathaus',4,4,'x','Kronhafen'],['Rebental',0,1,'x','Rebental'],['Klippenau',1,1,'x','Klippenau']]},
+  {nr:'9',n:'Falkenstadt Ring',f:'#d84a7a',ring:1,H:[['Falkenstadt Hbf',5,8,'x','Falkenstadt'],['Oststadt',9,5,'z','Falkenstadt'],['Nordpark',5,1,'x','Falkenstadt'],['Weststadt',1,4,'z','Falkenstadt']]},
+  {nr:'10',n:'Falkenstadt – Birkensee – Steinach',f:'#4a9fe0',H:[['Falkenstadt Hbf',5,8,'x','Falkenstadt'],['Weidental',0,1,'x','Weidental'],['Birkensee',1,1,'x','Birkensee'],['Steinach Markt',1,2,'x','Steinach']]},
+  {nr:'11',n:'Kohlenbach – Hochtal',f:'#8a8f3a',H:[['Kohlenbach Werk',1,1,'x','Kohlenbach'],['Holzhausen',1,1,'x','Holzhausen'],['Hochtal Skischule',1,1,'x','Hochtal']]},
+  {nr:'12',n:'Palmera – Rosental – Weizenfeld',f:'#e8a020',H:[['Palmera Boulevard',2,4,'x','Palmera'],['Rosental',1,1,'x','Rosental'],['Weizenfeld',1,1,'x','Weizenfeld']]},
+  {nr:'13',n:'Palmera – Santa Rosa – Savanna',f:'#c84ab0',H:[['Palmera Boulevard',2,4,'x','Palmera'],['Santa Rosa',1,1,'x','Santa Rosa'],['Olivera',1,1,'x','Olivera'],['Lodge Savanna',1,1,'x','Lodge Savanna']]},
+  {nr:'14',n:'Nordlicht – Eiderfjord',f:'#5ac8c8',H:[['Nordlicht Hafen',1,1,'x','Nordlicht'],['Tannrode',1,1,'x','Tannrode'],['Eiderfjord',1,1,'x','Eiderfjord']]}];
 SCHILDER.push(...LINIEN.map((l,i)=>['linie'+i,`${l.nr}  ${l.n}`,'#111417','#ffb52e',420,60]),['hst','H','#ffd21a','#1f7a34',66,66]);
 const P2=36,ort=h=>{const v=h[4]?VORORTE[V(h[4])]:null,X=v?vkx(v,h[1]):knoten(h[1]),Z=v?vkz(v,h[2]):knoten(h[2]);return h[3]=='x'?{n:h[0],x:X+P2,z:Z}:{n:h[0],x:X,z:Z+P2}};
 // Weg einer Linie: das Verkehrs-Navi einmal rundherum fahren lassen und alle Punkte festhalten

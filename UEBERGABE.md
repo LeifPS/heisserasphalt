@@ -37,3 +37,13 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - Unfall mit Polizeiautos: `G.rempler` in `polizei.js`.
 - Fahrweise: `draengler.js` (`ai.wild` 0/1/2, Überholen mit Seitenversatz), eingebunden in `kiFahrer`. Unfälle und Staus messen: `unfaelle.mjs [Sekunden] [Orte]`.
 - Offen: `werkstatt/story`.
+
+## Nachtrag 23.12. nachmittags: Nordland und Südland
+- `neugeo.js` (nur Daten): Küsten, 19 Orte, 11 Seen, Straßen A 4/A 5/A 6, Höhenraster, `ORTE_SEHEN`; `inNeu(x,z)` sagt, ob ein Punkt im neuen Land liegt. `land.js` hängt alles an (`k.neu`, `v.neu`); alte Bauer (umland, westland) überspringen das **vor** jedem Zufallswert.
+- `neuland.js`: lädt in Kacheln (240 m) in kleinen Schritten bis 600 m, entlädt ab 860 m. `merken()` merkt sich alles, was ein Schritt in `E.stat` und die Listen von `W` schreibt, `loesche()` nimmt es wieder weg. Grobe Fernfassung je Kachel und Straße. Weite Sprünge bauen sofort (`neuSofort`). Neue Bauten: `SCHRITTE.push({x,z,f(E,k)})`.
+- `neuboden.js`: Bodenfarben, Felder, Einzelhöfe (`HOEFE`). `neuleben.js`: Haken `LEBEN` (Bewegtes), `ANGEBOTE` (Taste E), `IMMER`.
+- `neudaten.js` ist erzeugt: feste Läden und Hausumrisse für Karte und Navi. Nach Änderungen an Orten/Sehenswürdigkeiten `node test/skripte/neudaten.mjs` laufen lassen.
+- `sehen_nord.js`, `sehen_sued.js` (Sehenswürdigkeiten, Mitfahrten), `neuauftrag.js` (21 Aufträge, 4 Überfälle, 12 Geschäfte, Fotosafari).
+- Bahn verlängert bis Kohlenbach (NZ=9 Züge), Buslinien 9–14.
+- Tests: `neuland` (Bilder: "x,z,yaw,pitch,höhe"), `karteneu`, `fahrtneu` (Laden beim Fahren, restloses Entladen), `ausflug`, `neuauftrag`, `sehnord`, `sehsued`.
+- Atlas fast voll (`UV._voll` = belegter Anteil).
