@@ -1,6 +1,6 @@
 // Start, Eingabe, Hauptschleife und Zeichnen
 import {touchBild} from './touch.js';
-import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';import {alsEigen,tuningSchritt,tuningNetz} from './tuning.js';import {frei as freigabe,merkeFrei,pruefe} from './sperre.js';
+import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';import {rufeAuto,alsEigen,tuningSchritt,tuningNetz} from './tuning.js';import {frei as freigabe,merkeFrei,pruefe} from './sperre.js';
 import {Engine,MB,M4,MAT} from './engine.js';
 import {makeAtlas,CARS,WAFFEN} from './models.js';
 import {initDraw,drawCar,drawPed,drawProp,drawPropM,drawWaffe,waffeAt,modell,FARBE} from './draw.js';
@@ -74,8 +74,9 @@ async function starte(online){merke('name',$('name').value);const kind=erzwungen
   if(G.netz&&parent!==window)try{parent.postMessage({lgh:'status',spiel:'heisserasphalt',raum:G.netz.raum},'*')}catch{} // Freunde im Hub sehen den Raum
   if(kind){Object.assign(G.me,{geld:lies('k-geld',3000),waffen:{faust:{mag:1,res:0}},stat:{jobs:0,rennen:0,look:G.me.stat.look,...lies('k-stat',{})}});aktiviere()}
   laeuft=true;G.pause=false;$('start').hidden=true;$('hud').hidden=false;if(G.me.stat.haft>2&&!G.haft)G.haftStart(G.me.stat.haftS||1,{},G.me.stat.haft);try{G.ton=G.ton||macheTon();G.ton.laut(+$('lautst').value);G.ton.ctx.resume();if(!G.radio){const g=G.ton.ctx.createGain();g.gain.value=.8;g.connect(G.ton.aus);G.radio=macheRadio(G.ton.ctx,g)}}catch(e){console.warn(e)}
-  const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+rnd(-4,4);m.z=w.z+rnd(-3,3)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
-function startAuto(){const x=knoten(3)-5.9,z=-18;for(const c of[...G.cars.values()])if(c.frei&&hyp(c.x-x,c.z-z)<5)G.cars.delete(c.id);let zz=z;for(let i=0;i<6;i++){let f=true;for(const c of G.cars.values())if(hyp(c.x-x,c.z-zz)<5)f=false;if(f)break;zz-=6}neuesAuto({kind:'limousine',x,z:zz,h:0,color:CARS.limousine.f[(G.pid||0)%4],extra:{meins:1}});alsEigen([...G.cars.values()].at(-1))}
+  const m=G.me;if(G.pid){const w=W.orte.spawn;m.x=w.x+((G.pid-1)%4-1.5)*2;m.z=w.z+((G.pid-1)%8>3?2.2:0)}startAuto();fang();G.hud.waffe();G.hud.liste();G.hud.meldung('Willkommen in der Stadt','Dein alter Meridian steht an der Straße. Aufträge findest du auf der Karte (M).',5.5)}
+// Jeder bekommt seinen eigenen Platz in der Reihe am Straßenrand (Spielernummer), damit nie zwei Wagen ineinander stehen
+function startAuto(){const x=knoten(3)-5.9,z=-14-((Math.max(1,G.pid)-1)%8)*6.6;for(const c of[...G.cars.values()])if(c!=G.me.car&&hyp(c.x-x,c.z-z)<4.6&&(c.frei||c.own))G.cars.delete(c.id);alsEigen(neuesAuto({kind:'limousine',x,z,h:0,color:CARS.limousine.f[(G.pid||0)%6],extra:{meins:1}}))}
 // ---------- Eingabe ----------
 const fang=()=>{if(!laeuft||G.menu)return;cv.focus();if(G.touch)return;try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
 document.addEventListener('pointerlockerror',()=>{G.ohneLock=true});
@@ -96,6 +97,7 @@ addEventListener('keydown',e=>{if(!laeuft||/^(INPUT|TEXTAREA)$/.test(e.target.ta
   else if(m.car&&blinkTaste(k)){}else if(k=='KeyL'&&m.car)m.car.lights=m.car.lights?0:1;else if(/^Digit[1-9]$/.test(k))fach(+k[5]-1);else if(k=='KeyQ')fach(-1)});
 addEventListener('keyup',e=>{T.delete(e.code);if(e.code=='KeyE')G.haltT=0});addEventListener('blur',()=>{T.clear();M.l=M.r=0});
 $('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('navist').checked=naviStimme();$('navist').onchange=e=>naviStimme(e.target.checked);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
+$('ruf').onclick=()=>{pausiere(false);rufeAuto()};
 $('stand').onclick=()=>window.LGH?.oeffnen();if(self!==top)document.body.classList.add('hub');
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
 $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').oninput=e=>{G.ton?.laut(+e.target.value);merke('laut',+e.target.value)};$('quali').oninput=e=>{E.scale=+e.target.value;G.festQ=1;merke('quali',E.scale)};

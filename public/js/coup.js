@@ -116,7 +116,7 @@ export function coupAngebot(){const m=G.me,j=G.job;if(j?.angebot){const a=j.ange
 // ---------- Mitmachen ----------
 function mitmachen(host,c){const j={n:COUPS[c].n,host,ck:c,ph:0,L:[],weg:new Set(),ich:0,bag:0,tx:'Bleib bei deiner Truppe',text:()=>j.ich>=TASCHE&&j.ph==3?'Deine Tasche ist voll. Raus hier!':j.tx,angebot:()=>G.me.car?null:griff(j,i=>G.netz?.ev({k:'coup',a:'nimm',i,to:host})),schritt:()=>{if(!G.spieler.has(host)){G.hud.meldung(j.n,'Dein Mitspieler ist weg.',2.5);G.jobWeg(true)}},ende:()=>{if(!j.aus)G.netz?.ev({k:'coup',a:'raus',to:host})}};neuJob(j);maske(1);G.netz?.ev({k:'coup',a:'mit',to:host})}
 G.coupEv=e=>{const s=G.spieler.get(e.von),j=G.job;if(!s)return;
-  if(e.a=='an'&&COUPS[e.c]){ruf[e.von]={c:e.c,t:G.t+600};G.hud?.meldung(`${s.name} plant: ${COUPS[e.c].n}`,'Geh hin und drück E, um mitzumachen.',4)}
+  if(e.a=='an'&&COUPS[e.c]){ruf[e.von]={c:e.c,t:G.t+600};G.hud?.nachricht(`${s.name} plant: ${COUPS[e.c].n}`)}
   else if(e.a=='mit'&&j?.c&&j.ph<9&&j.team.size<3){j.team.set(e.von,1);j.nT=0;G.hud?.meldung(s.name,'ist dabei. Die Beute wird geteilt.',3)}
   else if(e.a=='mit')G.netz?.ev({k:'coup',a:'ende',to:e.von});
   else if(e.a=='raus'&&j?.c)j.team.delete(e.von);

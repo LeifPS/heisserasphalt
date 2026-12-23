@@ -55,7 +55,7 @@ export function boom(x,y,z,r,dmg,von){if(G.kind)return;boomFX(x,y,z,r);G.netz?.e
 export function autosSchritt(dt){const L=[...G.cars.values()];
   for(const c of L){
     if(c.own&&!c.frei){if(CARS[c.kind].flug){if(!c.ai?.pol)G.fliege(c,dt)}else if(!CARS[c.kind].boot){fahre(c,dt);if(c==G.me?.car)G.schanze?.(c,dt);if(c.y<-.3)G.nass(c,dt)}}
-    else if(!c.frei&&c.n){const n=c.n;n.x+=n.vx*dt;n.z+=n.vz*dt;n.h+=n.w*dt;const k=Math.min(1,dt*9);if(hyp(n.x-c.x,n.z-c.z)>9){c.x=n.x;c.z=n.z;c.h=n.h}c.x=lerp(c.x,n.x,k);c.z=lerp(c.z,n.z,k);c.h+=wd(c.h,n.h)*k;c.vx=n.vx;c.vz=n.vz;c.w=n.w;c.y=CARS[c.kind].flug?lerp(c.y,n.y,k):lerp(c.y,boden(c.x,c.z,Math.max(c.y,n.y||0)),k);c.steer=lerp(c.steer,n.st,k);c.rot+=vF(c)/modell(c.kind).R*dt;if(CARS[c.kind].flug)c.spin+=dt*(c.drv?26:0)}
+    else if(!c.frei&&c.n){const f=CARS[c.kind].flug;c.y=f?lerp(c.y,c.ny||0,Math.min(1,dt*9)):lerp(c.y,boden(c.x,c.z,Math.max(c.y,c.ny||0)),Math.min(1,dt*9));c.rot+=vF(c)/modell(c.kind).R*dt;if(f)c.spin+=dt*(c.drv?26:0)}
     if(CARS[c.kind].boot)G.boot(c,dt);else if(c.kind=='sattelzug')G.nachlauf(c,dt);
     if(c.boomT&&G.t>c.boomT&&!c.wreck&&c.own){c.wreck=1;c.boomT=0;c.wT=G.t;zerfetzt(c);const d=c.drv;c.ai=null;c.siren=0;boom(c.x,c.y+.4,c.z,c.kind=='panzer'?9:6.5,62,c.boomVon);if(d&&d.t=='me')G.ichSchaden(400,'Autoexplosion');c.drv=null;c.vx+=rnd(-2,2);c.w+=rnd(-1.5,1.5)}
     if(c.hp<c.max*.4&&!c.wreck||c.wreck&&G.t-c.wT<14){c.rt=(c.rt||0)-dt;if(c.rt<0){c.rt=c.boomT||c.wreck?.05:c.hp<=0?.11:.14+.3*(c.hp/c.max);const o=c.L*.36,x=c.x+Math.sin(c.h)*o,z=c.z+Math.cos(c.h)*o;rauch(x,c.y+.9,z,.5,c.hp<c.max*.2?.07:.3);if(c.boomT||c.wreck)G.fx.push({x:x+rnd(-.4,.4),y:c.y+.8,z:z+rnd(-.4,.4),vx:0,vy:rnd(1.5,3),vz:0,g:-1,l:.5,s:.55,gr:-.4,c:[3,1.1,.2],a:.8,k:0,r:rnd(6)})}}

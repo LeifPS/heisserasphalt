@@ -3,7 +3,7 @@ import {auf} from '../spiel.mjs';const A=await auf(8203,{w:900,h:500}),p=await A
 await p.evaluate(async()=>{window.N=await import('/js/neuland.js');window.V=await import('/js/world.js');window.S=(await import('/js/state.js')).G;window.J=await import('/js/jobs.js');window.X=await import('/js/neuauftrag.js');window.PH=await import('/js/physik.js');window.I=await import('/js/inhalt.js');S.me.schutz=1e9;S.me.geld=1e6;
 window.setz=(x,z)=>{const m=S.me,c=m.car,f=Math.hypot(x-m.x,z-m.z)>100;if(c){c.x=x;c.z=z;c.vx=c.vz=0}m.x=x;m.z=z;m.v=0;if(f)N.neuSofort(x,z);m.y=V.boden(x,z);if(c)c.y=m.y};
 window.raus=()=>{const c=S.me.car;if(c)c.drv=null;S.me.car=null};window.rein=c=>{raus();S.me.car=c;c.drv={t:'me'};setz(c.x,c.z)};window.weg=()=>{S.sterne=0;S.heat=0;S.punkte=0}});
-const w=process.argv[2]||'',L=await p.evaluate(w=>X.NEU_AUFTRAEGE.map((o,i)=>[i,o.o]).filter(o=>o[1].includes(w)).map(o=>o[0]),w);
+const w=process.argv[2]||'',L=await p.evaluate(w=>X.NEU_AUFTRAEGE.map((o,i)=>[i,o.o]).filter(o=>o[1].startsWith(w)).map(o=>o[0]),w);
 for(const i of L)console.log(await p.evaluate(i=>{const o=X.NEU_AUFTRAEGE[i],q=V.W.orte[o.o],m=S.me,t0=performance.now();raus();S.jobWeg(true);weg();setz(q.x,q.z);const zuB=V.W.col.some(c=>q.x>c.x0-.3&&q.x<c.x1+.3&&q.z>c.z0-.3&&q.z<c.z1+.3&&c.y1>.8&&c.y0<1.5)?' START BLOCKIERT':'';const a=J.angebot();if(!a||!a.t.startsWith(o.n))return o.n+': KEIN ANGEBOT '+a?.t+zuB;const g=m.geld;a.f();const j=S.job;if(!j)return o.n+': kein Job';let k=0,info='';
  if(j.tore){info=` ${j.tore.length} Tore ${j.tore.l|0} m`;rein(PH.neuesAuto({kind:'sport',x:m.x,z:m.z,h:0}))}
  while(S.job==j&&k++<(j.tore?120:160)&&performance.now()-t0<12000){if(j.tore){const t=j.tore[j.i],c=m.car;m.x=c.x=t.x;m.z=c.z=t.z;c.vx=c.vz=0;j.schritt(.05);continue}

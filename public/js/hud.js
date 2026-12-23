@@ -25,6 +25,8 @@ export function macheHud(){const KT=macheKarte();let hb0='',geldA=0,melT=0,lw=nu
   const H={
     funk(t){const e=$('funk');e.lastChild.textContent=t;e.classList.add('an');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('an'),5200)},
     meldung(a,b,s=3){$('mel').firstChild.textContent=a;$('mel').lastChild.textContent=b||'';$('mel').classList.add('an');melT=G.t+s},
+    // Was andere betrifft, steht klein am Rand, nie groß in der Mitte
+    nachricht(t){const u=$('neu'),l=document.createElement('li');l.textContent=t;u.append(l);while(u.children.length>4)u.firstChild.remove();requestAnimationFrame(()=>l.classList.add('an'));setTimeout(()=>{l.classList.remove('an');setTimeout(()=>l.remove(),350)},5000)},
     geld(n){if(!n)return;$('gp').textContent=(n>0?'+':'−')+Math.abs(n)+' $';$('gp').style.color=n>0?'#b8f28a':'#ff9a86';$('gp').classList.add('an');clearTimeout(H.gt);H.gt=setTimeout(()=>$('gp').classList.remove('an'),1600)},
     stern(n,w){const e=st[5-n]||st[0];const q=[...$('sterne').children][5-n];q?.classList.add('neu');setTimeout(()=>q?.classList.remove('neu'),260);const T=['','Die Polizei sucht dich','Verstärkung ist unterwegs','Der Helikopter kommt','SWAT rückt aus','Sie schicken den Panzer'];H.meldung(w,T[n],2.2)},
     waffe(){lw=null},auto(n){$('an').textContent=n;lk=''},

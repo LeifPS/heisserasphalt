@@ -4,7 +4,7 @@ import {G,cl,hyp,rnd,pick} from './state.js';
 import {CARS,SPEC,wheel,DK} from './models.js';
 import {M4,MB,MAT} from './engine.js';
 import {modell,FARBE} from './draw.js';
-import {W,boden} from './world.js';
+import {W,boden,nah,aussen} from './world.js';
 import {neuesAuto,vF,rauch} from './physik.js';
 import {umlackiert} from './fahndung.js';
 import {heil} from './schaeden.js';
@@ -22,11 +22,15 @@ export function werte(c){const d=CARS[c.kind],t=c.tu;if(!t||!(t.m||t.r))return d
 const ausruesten=(c,t)=>{c.tu={...t};if(t.co)c.color=t.co;const m=CARS[c.kind].hp*(1+.25*(t.p||0)),q=c.hp/c.max;c.max=m;c.hp=m*q;return c};
 // Eigenen Wagen vor die Tür stellen; ein schon herumstehender wird abgeholt, es gibt jeden nur einmal
 export function bringe(k,x,z,h){for(const c of[...G.cars.values()])if(c.own&&c!=G.me.car&&(c.eigen&&c.kind==k||hyp(c.x-x,c.z-z)<4.5&&!c.drv)||c.frei&&hyp(c.x-x,c.z-z)<4.5)G.cars.delete(c.id);const c=neuesAuto({kind:k,x,z,h,extra:{meins:1,eigen:1}});ausruesten(c,akte(k));melde(c);return c}
+// Aus dem Pausenmenü: der zuletzt benutzte eigene Wagen kommt neben dich
+let rufT=-99;export function rufeAuto(){const m=G.me,sag=(a,b)=>G.hud.meldung(a,b,2.6);if(m.car)return sag('Du sitzt schon in einem Auto','');if(G.haft||m.tot||m.fahrt||m.schw||(m.y||0)>4)return sag('Hier geht das nicht','Komm erst an eine Straße.');if(G.sterne)return sag('Nicht jetzt','Häng erst die Polizei ab.');if(G.t-rufT<20)return sag('Moment noch',`In ${Math.ceil(20-G.t+rufT)} Sekunden wieder.`);
+  const k=st().autos.includes(m.stat.letztes)?m.stat.letztes:'limousine',mo=modell(k),y=m.y||0;for(let i=0;i<90;i++){const a=i*2.4,d=mo.W+2+i*.16,x=m.x+Math.sin(a)*d,z=m.z+Math.cos(a)*d,h=m.h;let ok=Math.abs(boden(x,z)-y)<1&&aussen(x,z)<-2;for(const c of G.cars.values())if(hyp(c.x-x,c.z-z)<mo.L*.5+c.L*.5+.4&&!(c.eigen&&c.kind==k))ok=false;for(const o of[-.45,0,.45])for(const c of nah(x+Math.sin(h)*mo.L*o,z+Math.cos(h)*mo.L*o)){const X=x+Math.sin(h)*mo.L*o,Z=z+Math.cos(h)*mo.L*o,r=mo.W*.5+.3;if(X>c.x0-r&&X<c.x1+r&&Z>c.z0-r&&Z<c.z1+r&&c.y1>y+.35&&c.y0<y+2)ok=false}if(!ok)continue;bringe(k,x,z,h);rufT=G.t;G.ton?.hupe(x,z);return sag(CARS[k].n,'steht neben dir.')}
+  sag('Kein Platz','Geh ein paar Schritte ins Freie.')}
 export const alsEigen=c=>{st();c.eigen=1;ausruesten(c,akte(c.kind));return c};
 // ---------- Voraussetzungen für die Spitzenklasse ----------
 export function fehlt(k){const d=CARS[k],s=G.me.stat,L=[],n=(d.siege||0)-(s.siege||0),j=(d.jobs||0)-(s.jobs||0);if(n>0)L.push(`noch ${n} ${n==1?'Rennsieg':'Rennsiege'}`);if(j>0)L.push(`noch ${j} ${j==1?'Auftrag':'Aufträge'}`);if(d.alle){const m=['natter','hyper','sturm','phantom'].filter(q=>!(s.autos||[]).includes(q)).length;if(m)L.push(`noch ${m} ${m==1?'Wagen':'Wagen'} der Klasse S`)}return L.join(', ')}
 G.sieg=()=>{const s=G.me.stat;s.siege=(s.siege||0)+1;const neu=Object.keys(CARS).filter(k=>CARS[k].siege==s.siege&&!fehlt(k));setTimeout(()=>G.hud?.meldung(`Rennsieg Nummer ${s.siege}`,neu.length?`Das Autohaus verkauft dir jetzt: ${neu.map(k=>CARS[k].n).join(', ')}`:'Siege schalten die schnellsten Wagen im Autohaus frei.',5),4800)};
-const REIHE=['knirps','roller','kleinwagen','limousine','quad','kombi','buggy','familie','motorrad','suv','pickup','gelaende','oldtimer','wiesel','wohnmobil','leichenwagen','sattelzug','muscle','cabrio','mammut','coupe','volta','sakura','polar','regent','falke','bueffel','stretchlimo','sport','keil','rennmaschine','natter','hyper','sturm','phantom','nova'];
+const REIHE=['knirps','roller','kleinwagen','limousine','quad','kombi','buggy','familie','motorrad','suv','gelaende','oldtimer','wiesel','wohnmobil','leichenwagen','sattelzug','muscle','mammut','coupe','volta','sakura','polar','regent','falke','bueffel','stretchlimo','sport','keil','rennmaschine','natter','hyper','sturm','phantom','nova'];
 const tempo=k=>{const t=G.me.stat.tuning?.[k];return Math.round(CARS[k].v*(1+[0,.03,.07,.12][t?.m||0])*3.6)};
 export const AUTOS=(platz,nurEigene)=>()=>{const my=st().autos,L=[];for(const k of [...REIHE,...my.filter(k=>!REIHE.includes(k))]){if(!CARS[k])continue;const hat=my.includes(k);if(nurEigene&&!hat)continue;const f=hat?'':fehlt(k),kl=CARS[k].kl;
   L.push({id:'a-'+k,n:CARS[k].n,car:k,farbe:hat?G.me.stat.tuning?.[k]?.co:null,p:hat?0:preis(k),gratis:hat?'Abholen':'',aus:!!f,kl:f?'zu':'',i:`${tempo(k)} km/h${kl?`, Klasse ${kl}`:''}${f?'. Gesperrt: '+f:''}`,f:()=>{if(!hat)my.push(k);const[x,z,h]=platz();bringe(k,x,z,h);G.hud.zu();G.hud.meldung(CARS[k].n,hat?'steht vor der Tür.':'gehört jetzt dir. In der Werkstatt kannst du ihn umbauen.',3)}})}return L.sort((a,b)=>!!b.gratis-!!a.gratis)};
@@ -49,7 +53,7 @@ export function tuningAngebot(){const m=G.me,c=m.car;for(const o of W.alle.lack|
   return null}
 // ---------- Nitro ----------
 G.nitro=c=>{const n=c.tu?.n;if(!n)return 1;const T=G.T;c.ni??=1;const an=(T.has('ShiftLeft')||T.has('ShiftRight'))&&c.th>0&&!c.niAus&&!G.menu&&!G.pause;return c.niAn=an?1.75:1};
-export function tuningSchritt(dt){const c=G.me?.car,e=document.getElementById('nit');if(e)e.hidden=!c?.tu?.n;if(!c?.tu?.n)return;const n=c.tu.n;if(c.niAn>1){c.ni-=dt/[0,2.2,3.4,4.6][n];if(c.ni<=0){c.ni=0;c.niAus=1}const S=Math.sin(c.h),K=Math.cos(c.h);for(const s of[.35,-.35])G.fx.push({x:c.x-S*c.L*.52+K*s,y:c.y+.32,z:c.z-K*c.L*.52-S*s,vx:c.vx-S*7,vy:.2,vz:c.vz-K*7,g:0,l:.13,s:.17,c:[.5,1,2.6],a:.8,k:1,r:rnd(6)})}else{c.ni=Math.min(1,c.ni+dt/[0,14,11,7][n]);if(c.ni>.25)c.niAus=0}
+export function tuningSchritt(dt){const c=G.me?.car;if(c?.eigen)G.me.stat.letztes=c.kind;const e=document.getElementById('nit');if(e)e.hidden=!c?.tu?.n;if(!c?.tu?.n)return;const n=c.tu.n;if(c.niAn>1){c.ni-=dt/[0,2.2,3.4,4.6][n];if(c.ni<=0){c.ni=0;c.niAus=1}const S=Math.sin(c.h),K=Math.cos(c.h);for(const s of[.35,-.35])G.fx.push({x:c.x-S*c.L*.52+K*s,y:c.y+.32,z:c.z-K*c.L*.52-S*s,vx:c.vx-S*7,vy:.2,vz:c.vz-K*7,g:0,l:.13,s:.17,c:[.5,1,2.6],a:.8,k:1,r:rnd(6)})}else{c.ni=Math.min(1,c.ni+dt/[0,14,11,7][n]);if(c.ni>.25)c.niAus=0}
   if(e){e.firstElementChild.firstChild.style.width=c.ni*100+'%';e.className=c.niAn>1?'an':''}}
 // ---------- Aussehen ----------
 const FE={},SP={},hoch={},X=M4.id(),B=M4.id();

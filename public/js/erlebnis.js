@@ -10,7 +10,7 @@ import {inNeu} from './neugeo.js';
 import {LEBEN,ANGEBOTE,IMMER} from './neuleben.js';
 import {G,cl,hyp} from './state.js';
 import {drawCar} from './draw.js';
-import {neuesAuto} from './physik.js';
+import {bringe} from './tuning.js';
 const H=.15,sag=(a,b,s=4)=>G.hud?.meldung(a,b,s),eur=n=>n.toLocaleString('de-DE')+' $',zu=o=>hyp(o.x-G.me.x,o.z-G.me.z),st=()=>G.me.stat.erlebnis||(G.me.stat.erlebnis={}),liste=k=>st()[k]||(st()[k]=[]),funde=()=>G.me.stat.scheunen||(G.me.stat.scheunen=[]);
 SCHILDER.push(['erDrift','DRIFTZONE','#5a2a8a','#ffe27a',300,60],['erTempo','TEMPOFALLE','#1f4a8a','#ffffff',320,60],['erBlick','AUSSICHTSPUNKT','#2f5a3a','#fff1d6',400,60]);
 // ---------- Plätze suchen ----------
@@ -57,7 +57,7 @@ for(const o of SCHEUNEN)LEBEN.push({x:o.x,z:o.z,r:210,schritt(dt){const z=offen(
 function hole(o,neu){const F=funde();if(neu&&!F.includes(o.id)){F.push(o.id);const A=G.me.stat.autos||(G.me.stat.autos=[]);if(!A.includes(o.auto))A.push(o.auto);G.ton?.jubel();
     if(F.length>=SCHEUNEN.length){G.geld(10000);sag('Alle Scheunen gefunden!',`${o.n} gehört dir. Dazu 10.000 $ Bonus.`,6)}else sag(o.n+' gehört dir!',o.besonders?'Ein Einzelstück, das es nirgends zu kaufen gibt.':`Scheunenfund ${F.length} von ${SCHEUNEN.length}. Du kannst ihn hier immer wieder abholen.`,5.5)}
   else sag(o.n,'steht für dich bereit.',2.5);
-  return neuesAuto({kind:o.auto,color:o.farbe,x:o.x,z:o.z,h:o.w,extra:{meins:1}})}
+  const t=(G.me.stat.tuning??={})[o.auto]??={};t.co??=o.farbe;return bringe(o.auto,o.x,o.z,o.w)}
 // ---------- Zonen auf der Straße ----------
 const belegt=[];
 function zone(X,Z,lang,wert){let b=null,bw=-1e9;for(const k of LAND){if(k.l<lang+120)continue;const n=k.p.length,je=k.l/(n-1),w=Math.round(lang/je);for(let i=6;i+w<n-6;i+=Math.max(1,Math.round(24/je))){const p=k.p[i+(w>>1)],d=hyp(p[0]-X,p[1]-Z);if(d>1700||!inNeu(p[0],p[1])||belegt.some(q=>hyp(q[0]-p[0],q[1]-p[1])<500))continue;
