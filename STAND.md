@@ -14,6 +14,10 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - [x] Wald in Straßennähe deutlich dichter, Alleen, Büsche. (172 Plätze; Schilder-Atlas jetzt zu 97 % voll, für neue Schilder `HO` in models.js erhöhen.)
 - [x] **Landform realistischer:** (Abstandsfelder in `neugeo.js`, Erzeuger in `werkstatt/kueste`) Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
 
+### Züge von innen, neue Zugmodelle, Navi für Bus und Bahn (gebaut, 23.12. nachts)
+- [x] `zuginnen.js`: alle Zugmodelle (nah mit Innenraum, fern dunkel), Mitfahrt in Zugkoordinaten l/q, Sitze, Fahrgäste, Kamera C (innen, Schulter, außen). Mitspieler im selben Zug über `m.zugCode`. Tests `zuginnen.mjs [bild|lauf]`, `zugbild.mjs`
+- [x] `oepnv.js`: Verbindungssuche nach Fahrplan (`suche`), Begleitung (`begleite`), Wege an Bahnhöfen (`zugang`). Umschalter in der Karte, `ha-navi-art`. Test `oepnv.mjs [plan|reise|bild]`
+
 ### Häuser, Bahnverbund, Regen, Weiterspielen (gebaut, 23.12. abends)
 - [x] `haus.js`: sechs Häuser (Wohnwagen Lindenau bis Villa Goldküste), immer nur eines, Umzug rechnet 70 % an, `stat.haus`. Test `haus.mjs [kinder|bilder]`, `haus-logik.mjs`. Ideen: Einrichtung nachkaufen, Spielkonsole
 - [x] Bahnverbund: gemeinsame Stücke in `gleisdaten.js` (`VERBUND`), Fahrplan in `fahrplan.js` (Takt 180 s, Versatz in `PLAN`). Nach jeder Änderung an Trassen `strecke.mjs` (ohne Browser), Mitfahrt `fahrt.mjs [0-3]`. Straßen werden weiter aus den alten Trassen gerechnet

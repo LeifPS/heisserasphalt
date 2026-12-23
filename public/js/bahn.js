@@ -7,7 +7,7 @@ import {W,kol,kolS,EXTRA,GL as GLAS} from './world.js';
 import {LINIEN_B,gleisP,gleisArt,gleisD,kueste,UEB,aufStrasse} from './land.js';
 import {TAKT,ZL,SP,spur,zugPos,zugAbfahrten} from './fahrplan.js';
 import {schaden,funken} from './physik.js';
-import {baueInnen,zeichneInnen,einsteigen,zugFahrt as fahrtInnen,zugRaus,raus} from './zuginnen.js';
+import {baueInnen,zeichneInnen,einsteigen,zugFahrt as fahrtInnen,zugRaus,FERN,lichter} from './zuginnen.js';
 // alle Bahnsteiganlagen in fester Reihenfolge; der Hauptbahnhof kommt je Linie einmal vor
 export const HALTE=LINIEN_B.flatMap(l=>l.st.map((st,i)=>({l,st,i})));
 HALTE.forEach(({st},i)=>SCHILDER.push(['bhf'+i,st.t,'#123a8c','#fff',284,44]));
@@ -83,12 +83,8 @@ EXTRA.push(E=>{
   // Bahnübergänge: Andreaskreuz, Blinklicht, Schranke
   for(const u of UEB){const b=new MB();u.arm=[];for(const r of[1,-1]){const dx=u.dx*r,dz=u.dz*r;if(u.nb.some(v=>(u.x-v.x)*dx+(u.z-v.z)*dz>0))continue;const x=u.x-dx*8.6-dz*5.9,z=u.z-dz*8.6+dx*5.9,ry=Math.atan2(-dx,-dz);b.at(x,0,z,ry,()=>{b.box(0,1.7,0,.14,3.4,.14,'#e9e6de').box(0,.55,.0,.5,1,.6,'#c9ced2',M.METALL);for(const s of[1,-1])b.box(0,3.1,.1,1.5,.2,.05,'#f4f2ec',0,{rz:s*.62}).box(s*.55,3.1+.39,.13,.3,.2,.03,'#d8241c',0,{rz:s*.62}).box(s*.55,3.1-.39,.13,.3,.2,.03,'#d8241c',0,{rz:-s*.62});b.box(0,2.2,.12,.5,.75,.1,'#15181b')});kol(x-.3,z-.3,x+.3,z+.3,0,3.4);
       const A={x,z,ry,kol:[]};for(const q of[1.6,3,4.6]){const X=x+dz*q,Z=z-dx*q;A.kol.push(kol(X-.75,Z-.75,X+.75,Z+.75,0,-1))}A.dx=dz;A.dz=-dx;u.arm.push(A)}E.mesh(b,{stat:1})}
-  // Zugmodelle: Kopf (vorn +Z) und Mittelwagen
-  const wagen=(kopf,l)=>{const b=new MB(),R=l.farbe,re='re'+l.i,L=24.4;b.box(0,1.32,0,2.9,.86,L,R,M.LACK,{ch:.05}).box(0,.92,0,2.92,.1,L,'#f2f0ea',M.LACK).box(0,2.42,kopf?-.9:0,2.86,1.36,L-(kopf?1.8:0),'#1c2228',M.METALL).box(0,3.32,kopf?-.7:0,2.9,.5,L-(kopf?1.4:0),R,M.LACK,{ch:.12}).box(0,3.66,-.6,2.3,.26,L-3,'#b9bfc4',M.METALL,{ch:.08}).box(0,.62,0,2.5,.5,L-1.4,'#2a2e33');
-    for(const x of[1,-1]){for(let i=0;i<11;i++){const z=-10.4+i*2.08;if(Math.abs(Math.abs(z)-6.2)<1)continue;b.box(x*1.44,2.42,z,.05,1.36,.16,'#d9dcde',M.LACK)}for(const z of[6.2,-6.2])b.box(x*1.44,2.0,z,.05,2.2,1.5,'#0f1215');decal(b,re,x*1.47,1.36,0,1.5,{ry:x*Math.PI/2});for(const z of[8.6,-8.6])for(const q of[1.2,-1.2])b.cyl(x*.75,.62,z+q,.44,.44,.14,'#3a3d42',M.METALL,14,'x')}for(const z of[8.6,-8.6])b.box(0,.55,z,2.1,.3,3.4,'#24272b');
-    if(kopf){const z=L/2;b.poly([[-1.43,1.75,z-.02],[1.43,1.75,z-.02],[1.25,3.1,z-1.5],[-1.25,3.1,z-1.5]],'#10151a',M.METALL).box(0,3.3,z-1.75,2.7,.5,.9,R,M.LACK,{ch:.12}).box(0,1.3,z+.02,2.7,.75,.12,'#f2f0ea',M.LACK,{ch:.05});for(const s of[1,-1]){b.poly([[s*1.43,1.75,z-.02],[s*1.25,3.1,z-1.5],[s*1.43,3.1,z-1.9],[s*1.43,1.75,z-1.9]],'#1c2228',M.METALL);b.poly([[s*1.43,1.75,z-1.9],[s*1.43,3.1,z-1.9],[s*1.25,3.1,z-1.5],[s*1.43,1.75,z-.02]],'#1c2228',M.METALL);b.box(s*.95,1.4,z+.1,.42,.2,.06,'#fff6dc',M.LAMPE).box(s*.5,1.4,z+.1,.2,.14,.06,'#ff2a1a',M.LAMPE)}b.box(0,.75,z+.1,1.6,.3,.5,'#24272b');decal(b,re,0,3.28,z-1.28,.9,{licht:1})}
-    else{b.box(0,4,-7,1.4,.12,.3,'#555');for(const s of[1,-1])b.box(0,4.5,-7+s*.45,.1,.08,1.5,'#444',M.METALL,{rx:s*.72});b.box(0,5.05,-7,1.7,.06,.3,'#333')}b.box(0,2,-L/2-.3,1.9,2.6,.7,'#22262a');if(!kopf)b.box(0,2,L/2+.3,1.9,2.6,.7,'#22262a');return E.mesh(b)};
-  me.kopf=LINIEN_B.map(l=>wagen(1,l));me.mitte=LINIEN_B.map(l=>wagen(0,l));let b=new MB();b.box(0,0,0,.06,2.15,1.46,'#e6e8ea',M.LACK).box(.02,.35,0,.05,1,.9,'#1c2228',M.METALL);me.tuer=E.mesh(b);b=new MB();b.box(2.9,0,0,5.8,.13,.1,'#f4f2ec');for(let i=0;i<4;i++)b.box(.9+i*1.45,0,0,.7,.135,.105,'#d8241c');b.box(-.5,0,0,.9,.3,.22,'#8d9398');me.arm=E.mesh(b);baueInnen(E,HALTE)});
+  // Türen für die Ferne, Schrankenarm; die Zugmodelle selbst stehen in zuginnen.js
+  let b=new MB();b.box(0,0,0,.06,2.15,1.46,'#e6e8ea',M.LACK).box(.02,.35,0,.05,1,.9,'#1c2228',M.METALL);me.tuer=E.mesh(b);b=new MB();b.box(2.9,0,0,5.8,.13,.1,'#f4f2ec');for(let i=0;i<4;i++)b.box(.9+i*1.45,0,0,.7,.135,.105,'#d8241c');b.box(-.5,0,0,.9,.3,.22,'#8d9398');me.arm=E.mesh(b);baueInnen(E,HALTE)});
 // ---------- Jeder Schritt ----------
 const lok=(w,x,z)=>{const S=Math.sin(w.h),K=Math.cos(w.h),a=x-w.x,b=z-w.z;return[a*K-b*S,a*S+b*K]};
 let glT=0;
@@ -113,7 +109,7 @@ export function zugAngebot(){const m=G.me;for(const z of ZUEGE){if(z.halt<0||z.a
 export function zugFahrt(F,dt){const z=F.zug;fahrtInnen(F,dt);if(z.ab!=F.ab&&z.halt<0){if(F.ab!=null)G.hud.meldung('Nächster Halt',z.l.st[z.next].t+umst(z.l.st[z.next]),z.l.st[z.next].hbf?4:2.6);F.ab=z.ab}}
 // ---------- Zeichnen ----------
 const A=M4.id();
-export function bahnZeichne(E){const c=G.cam,n=E.env.night;for(const z of ZUEGE)z.w.forEach((w,i)=>{const d=hyp(w.x-c.x,w.z-c.z);if(d>750||d>40&&!E.vis(w.x,w.y+2,w.z,14))return;M4.trs(A,w.x,w.y+.12,w.z,w.h+(i==2?Math.PI:0),i==2?w.n:-w.n);const S=Math.sin(w.h),K=Math.cos(w.h),innen=d<55||G.me.fahrt?.zug==z;if(innen)zeichneInnen(E,z,i,A,d);else E.add((i==1?me.mitte:me.kopf)[z.l.i],A);if(d<160&&!innen)for(const s of[1,-1])for(const q of[6.2,-6.2]){const a=z.auf*1.35,x=s*(1.475+Math.min(.05,a)),f=q+a;M4.trs(A,w.x+K*x+S*f,w.y+2.1,w.z-S*x+K*f,w.h+(s>0?0:Math.PI));E.add(me.tuer,A)}
-    if(n>.15&&d<260){if(i==0)for(const s of[1,-1])E.part(w.x+S*12.6+K*s*.95,w.y+1.55,w.z+K*12.6-S*s*.95,1.6,1,.95,.8,.6*n,1);if(i==0&&d<90)E.light(w.x+S*13,w.y+1.8,w.z+K*13,46,4*n,3.8*n,3.2*n,[S,-.06,K],.85);if(d<70&&!innen)E.light(w.x,w.y+3,w.z,14,1.5*n,1.35*n,1*n)}});
+export function bahnZeichne(E){const c=G.cam,n=E.env.night;for(const z of ZUEGE)z.w.forEach((w,i)=>{const d=hyp(w.x-c.x,w.z-c.z);if(d>750||d>40&&!E.vis(w.x,w.y+2,w.z,14))return;M4.trs(A,w.x,w.y+.12,w.z,w.h+(i==2?Math.PI:0),i==2?w.n:-w.n);const S=Math.sin(w.h),K=Math.cos(w.h),innen=d<55||G.me.fahrt?.zug==z;if(innen)zeichneInnen(E,z,i,A,d);else E.add(FERN[i==1?1:0][z.l.i],A);if(d<420)lichter(E,i,A);if(d<160&&!innen)for(const s of[1,-1])for(const q of[6.2,-6.2]){const a=z.auf*1.35,x=s*(1.475+Math.min(.05,a)),f=q+a;M4.trs(A,w.x+K*x+S*f,w.y+2.1,w.z-S*x+K*f,w.h+(s>0?0:Math.PI));E.add(me.tuer,A)}
+    if(n>.15&&d<260){if(i==0)for(const s of[1,-1])E.part(w.x+S*13.5+K*s*.6,w.y+1.45,w.z+K*13.5-S*s*.6,1.6,1,.95,.8,.6*n,1);if(i==0&&d<90)E.light(w.x+S*13.8,w.y+1.8,w.z+K*13.8,46,4*n,3.8*n,3.2*n,[S,-.06,K],.85);if(d<70&&!innen)E.light(w.x,w.y+3,w.z,14,1.5*n,1.35*n,1*n)}});
   for(const u of UEB)if(hyp(u.x-c.x,u.z-c.z)<320)u.arm.forEach((a,i)=>{const w=(1-(u.w||0))*1.45;M4.trs(A,a.x,1.05,a.z,Math.atan2(-a.dz,a.dx),0,w);E.add(me.arm,A);if(u.zu&&(G.t*1.8+i*.5)%1<.5)E.part(a.x,2.3,a.z,.8,1,.1,.05,.9,1)})}
 G.fahrtSchritt=(F,dt)=>F.zug?zugFahrt(F,dt):F.schritt(F);G.fahrtRaus=F=>F.zug?zugRaus(F):F.raus(F);

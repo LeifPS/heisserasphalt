@@ -11,7 +11,7 @@ import {JOBS} from './jobs.js';
 import {GESCH} from './inhalt.js';
 import {LINIEN} from './bus.js';
 import {vF} from './physik.js';
-import {naviWeg,naviRest} from './navi.js';
+import {naviWeg,naviRest,naviArt} from './navi.js';import {plan,linie,richtung,farbe,halte} from './oepnv.js';
 import {strassenName,STRASSEN} from './strassen.js';
 import {CARS} from './models.js';
 import {GRUPPEN,symbol,symbolBild,nadel} from './symbole.js';
@@ -171,6 +171,11 @@ export function macheKarte(hud){bereite();const mini=$('mini'),mg=mini.getContex
   function tipp(){const q=maus&&!zieh?.bewegt?punkte.filter(q=>hyp(q.x-maus[0],q.y-maus[1])<q.s*.62).sort((a,b)=>hyp(a.x-maus[0],a.y-maus[1])-hyp(b.x-maus[0],b.y-maus[1]))[0]:null;if(q?.o!=schwebt?.o)lT=0;schwebt=q||null;gk.style.cursor=zieh?.bewegt?'grabbing':q?'pointer':'grab';tp.classList.toggle('an',!!q);if(!q)return;const o=q.o,a=ARTEN[o.art];setz(tp.children[0],o.n);setz(tp.children[1],a.n!=o.n&&!o.n.includes(a.n)?`${a.n}. ${o.d}`:o.d);setz(tp.children[2],`${weite(hyp(o.x-G.me.x,o.z-G.me.z))} entfernt, ${ortName(o.x,o.z)}`);setz(tp.children[3],q.mehr.length?`Daneben: ${[...new Set(q.mehr.map(o=>o.n))].slice(0,4).join(', ')}`:'');const w=tp.offsetWidth,h=tp.offsetHeight;tp.style.left=cl(q.x-w/2,6,Math.max(6,bw-w-6))+'px';tp.style.top=(q.y-q.s/2-h-8<4?q.y+q.s/2+10:q.y-q.s/2-h-8)+'px'}
   const marke=(o,n)=>{G.marke=o&&{x:o.x,z:o.z,r:5,n:n||''};lT=0;zielText();legendeText()};
   function zielText(){const e=$('kziel'),z=G.marke;e.hidden=!z;if(z)setz(e.firstElementChild,`Ziel: ${z.n||ortName(z.x,z.z)}`)}
+  // Umschalter Auto / Bus und Bahn, dazu der Reiseplan als Liste
+  const kp=$('kplan');let kpK='';const artZeig=()=>{for(const b of $('kart').children)b.setAttribute('aria-pressed',b.dataset.a==naviArt())};for(const b of $('kart').children)b.onclick=()=>{naviArt(b.dataset.a);artZeig();lT=0};artZeig();
+  function reiseplan(){const z=G.ziel||G.marke,o=naviArt()=='oeffi',P=o&&!G.me.car?plan():null,mn=s=>Math.max(1,Math.round(s/60))+' Min.';let Z=[];if(o&&!z)Z=[['kopf','Klick auf die Karte und such dir ein Ziel aus.']];else if(o&&G.me.car)Z=[['kopf','Steig aus, dann zeige ich dir Bus und Bahn.']];else if(P){Z=[['kopf',`Ankunft in ${mn(P.an-G.uhr)}${P.preis?`, Fahrkarten ${P.preis} $`:''}`]];P.L.forEach((l,i)=>{const f=i<P.i?' fertig':'';Z.push(l.art=='geh'?['geh'+f,'Zu Fuß',l.ende?'zum Ziel':'bis '+l.nach.n,weite(l.d),'']:['fahrt'+f,linie(l),l.nach.n,`ab ${l.von.n} Richtung ${richtung(l)}, ${halte(l.n)}`,farbe(l)])})}
+    const k=JSON.stringify(Z);if(k==kpK)return;kpK=k;kp.classList.toggle('an',!!Z.length);if(!Z.length)return;kp.textContent='';for(const[c,a,b,d,f]of Z){const e=document.createElement('li');e.className=c;if(c=='kopf')e.textContent=a;else{const q=['b','span','small'].map(t=>document.createElement(t));q[0].textContent=a;q[1].textContent=b;q[2].textContent=d;if(f)q[0].style.setProperty('--f',f);e.append(...q)}kp.append(e)}}
+  setInterval(()=>{if(!$('karte').hidden){artZeig();reiseplan()}},300);
   const stelle=e=>{const b=gk.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},welt=([a,b],q=A)=>{const f=f0(q);return{x:q.x+(a-bw/2)/f,z:q.z+(b-bh/2)/f}},zoom=(k,p=[bw/2,bh/2])=>{const w=welt(p,Z);Z.h=cl(Z.h*k,70,GK.S);const f=f0(Z);Z.x=w.x-(p[0]-bw/2)/f;Z.z=w.z-(p[1]-bh/2)/f;halt(Z)};
   gk.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.25:.8,stelle(e))},{passive:false});
   gk.addEventListener('pointerdown',e=>{if(e.button)return;const p=stelle(e);maus=p;zieh={p,x:Z.x,z:Z.z,bewegt:0};try{gk.setPointerCapture(e.pointerId)}catch{}});
