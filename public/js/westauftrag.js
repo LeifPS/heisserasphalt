@@ -1,4 +1,5 @@
 // Aufträge, Überfälle und Geschäfte in Fernwest. Ablaufsteuerung wie in neuauftrag.js, dazu Verfolger, Stellung halten, Fluchtwagen und Konvoi
+import {passt} from './kinder.js';
 import {MB,MAT as M} from './engine.js';
 import {CARS} from './models.js';
 import {G,cl,rnd,hyp,pick} from './state.js';
@@ -88,12 +89,12 @@ const LISTE=[
   // ---------- Große Überfälle ----------
   {o:'fCasino',n:'Grand Casino Dorado',ort:[DO,40],art:'bande',coup:1,geld:40000,b:'Zugangskarte, Fluchtwagen, Tresor. Der größte Coup in Fernwest, etwa 40.000 $.',S:()=>{const t=tresor(),fest=t!=CAS;return[tu(strasse(RK,2),'Zugangskarte in Rotklipp holen','Karte stehlen',{cr:[25,'Diebstahl',1]}),frei,{a:'auto',p:strasse(DO,18),kind:'sport',t:'Hol den Fluchtwagen in Dorado'},hin(CAS,'Stell den Fluchtwagen am Casino ab','Fluchtwagen steht bereit',{ohne:1}),kampf(CAS,'Wachen am Casino ausschalten',6,{wer:'Casinowachen',hp:120,chef:1}),tu({...t},'Öffne den Tresor mit der Karte','Tresor öffnen',{h:5,fest,cr:[200,'Casinoüberfall',4]}),halt({...t},'Halte den Tresor',45,{wellen:3,n:3,wer:'Casinowachen',hp:110}),tu({...t},'Pack das Geld ein','Geld einpacken',{h:6,fest,f:()=>{if(G.sterne<4)G.verbrechen(200,'Casinoüberfall',4,{laut:1})}}),frei,hin(strasse(PM,1),'Übergabe in Palmares',0,{ohne:1})]},ende:'Das Haus verliert.'},
   {o:'fGold',n:'Goldtransport Kupferberg',ort:[KU,6],art:'bande',coup:1,geld:16000,b:'Ein Konvoi bringt Gold nach Dorado. Stopp ihn auf der Landstraße, etwa 16.000 $.',S:()=>{const p=amWeg(-10250,-1030),k=KA.find(k=>k.typ=='land'&&k.p.some(q=>q[0]==p.x&&q[1]==p.z));return[tu(strasse(KU,3),'Sprengladung in Kupferberg holen','Ladung einpacken'),{a:'stop',p,k,nach:strasse(DO,2),t:'Finde den Goldkonvoi zwischen Kupferberg und Dorado',cr:[130,'Überfall auf Goldtransport',3]},kampf(null,'Begleitschutz ausschalten',4,{heck:1,wer:'Begleitschutz',hp:110}),tu(null,'Sprengladung an die Hecktür','Ladung zünden',{heck:1,h:3,f:s=>boomFX(s.p.x,s.p.y+1,s.p.z,3)}),tu(null,'Pack das Gold ein','Gold einpacken',{heck:1,h:5}),frei,hin(strasse(KH,3),'Übergabe in Kap Horizont',0,{ohne:1})]},ende:'Das Gold ist verladen.'}];
-for(const o of LISTE)FREIZEIT.push({o:o.o,n:o.n,art:o.art,d:o.coup?'Großer Überfall':o.ren?'Rennen':'Auftrag'});
+for(const o of LISTE)FREIZEIT.push({q:o,o:o.o,n:o.n,art:o.art,d:o.coup?'Großer Überfall':o.ren?'Rennen':'Auftrag'});
 // ---------- Geschäfte ----------
 const LADEN=[['fgHotel','Hotel Fata Morgana Dorado',DO,33,150000],['fgStudio','Nachtclub Neonwüste Dorado',DO,48,85000],['fgMotel','Motel Rotklipp',RK,4,12000],['fgSalz','Salzwerk Salzgrund',SG,2,18000],['fgKupfer','Kupferhütte Kupferberg',KU,1,60000],['fgHafen','Containerhafen Kap Horizont',KH,5,110000],['fgPlant','Kakaoplantage Jadehain',JA,5,26000],['fgSurf','Strandbar Palmares',PM,4,8000]];
 for(const[k,n,,,p]of LADEN)GESCH[k]={n,p,e:Math.round(p/37/5)*5};
 EXTRA.push(E=>{const B=new MB(),pf=(p,f)=>B.cyl(p.x+1.1,1.25,p.z,.05,.05,2.2,'#7a8288',M.METALL,8).box(p.x+1.1,2.25,p.z,.5,.36,.05,f);for(const o of LISTE){const p=gw(o.ort[0],o.ort[1],o.coup?2:0);W.orte[o.o]={x:p.x,z:p.z};pf(p,o.coup?'#a8322a':'#d8962c')}for(const[k,,n,i]of LADEN){const p=gw(n,i,1);W.orte[k]={x:p.x,z:p.z};pf(p,'#2f8a5a')}E.mesh(B,{stat:1})});
 // ---------- Angebote ----------
 ANGEBOTE.unshift(()=>{const m=G.me,c=m.car;if(G.job||m.x>-6700||(c?hyp(c.vx,c.vz):m.v)>4)return null;
-  for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}return null});
+  for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)&&passt({q:o})){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}return null});
 export {LISTE as WEST_AUFTRAEGE,LADEN as WEST_LADEN};

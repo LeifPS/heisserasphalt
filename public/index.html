@@ -69,6 +69,8 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 input[type=range]{accent-color:var(--rot);width:100%;height:30px}
 @media(max-width:1000px){#bar{gap:3px}#bar div{width:40px;height:40px}#ul{--mk:166px}#funk{bottom:278px}#mort{font-size:14.5px}#mort span{font-size:13.5px}#mlad{font-size:13px}}@media(max-height:560px){#ul{--mk:176px}#funk{bottom:288px}}@media(max-width:820px){#start{grid-template-columns:1fr}#start>section{clip-path:none;padding-right:20px;background:#0d3f47e6}.ta{grid-template-columns:auto 1fr}#ul{--mk:150px}#funk{bottom:262px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.kindl{display:flex;align-items:center;gap:14px;background:#0b2f36;border-radius:12px;padding:10px 14px;cursor:pointer;transition:background .2s}.kindl:hover{background:#14505b}.kindl input{position:absolute;opacity:0;width:0}.kindl i{flex:none;width:50px;height:28px;border-radius:14px;background:#0008;position:relative;transition:background .22s}.kindl i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#cfe3e0;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}.kindl input:checked+i{background:#2f9a86}.kindl input:checked+i::after{transform:translateX(22px);background:#fff}.kindl input:focus-visible+i{outline:3px solid var(--gold)}.kindl b{display:block;font-size:19px}.kindl small{display:block;font-size:15px;opacity:.85;line-height:1.25}
+.kinder :is(#bar,#wf,#sterne,#steck,#funk,#fest,#we,#hp,#kzz,#scan,.nk){display:none!important}
 </style></head><body>
 <canvas id="welt" tabindex="0" aria-label="Spielwelt"></canvas>
 <div id="hud" hidden>
@@ -90,13 +92,14 @@ input[type=range]{accent-color:var(--rot);width:100%;height:30px}
 </div>
 <div id="start" class="voll"><section>
   <h1>Heißer<br>Asphalt</h1>
-  <p>Klau dir ein Auto, flieg Helikopter, räum die Bank aus, kauf dir die halbe Stadt und häng die Polizei ab.</p>
+  <p id="slogan">Klau dir ein Auto, flieg Helikopter, räum die Bank aus, kauf dir die halbe Stadt und häng die Polizei ab.</p>
   <div class="fe"><label for="name">Dein Name</label><input id="name" maxlength="16" autocomplete="off" spellcheck="false"></div>
   <div class="fe" id="raumf"><label for="raum">Raum (mit Freunden denselben Namen eingeben)</label><input id="raum" maxlength="24" autocomplete="off" spellcheck="false" placeholder="offene Stadt"></div>
+  <label class="kindl" id="kindf"><input type="checkbox" id="kindan"><i></i><span><b>Kindermodus</b><small>Keine Waffen, keine Polizei, nichts Verbotenes. Eigener Spielstand.</small></span></label>
   <div id="lade"><i></i></div>
   <div class="re"><button class="kn" id="online" disabled>Online spielen</button><button class="kn b" id="solo" disabled>Allein spielen</button></div>
   <div id="fehler" role="status"></div>
-  <div class="ta"><kbd>WASD</kbd><span>Laufen, Fahren</span><kbd>Maus</kbd><span>Umsehen</span><kbd>E</kbd><span>Auto, Laden, Aufträge</span><kbd>LMT RMT</kbd><span>Schießen, Zielen</span><kbd>Shift</kbd><span>Rennen</span><kbd>Leer</kbd><span>Springen, Handbremse</span><kbd>1–9 Rad</kbd><span>Waffe, Q im Fach, R lädt</span><kbd>C</kbd><span>Kamera, Cockpit</span><kbd>M</kbd><span>Karte und Ziel</span><kbd>H N</kbd><span>Hupe, Radio</span><kbd>Y X V</kbd><span>Blinker links, rechts, Warnblinker</span></div>
+  <div class="ta"><kbd>WASD</kbd><span>Laufen, Fahren</span><kbd>Maus</kbd><span>Umsehen</span><kbd>E</kbd><span>Auto, Laden, Aufträge</span><kbd class="nk">LMT RMT</kbd><span class="nk">Schießen, Zielen</span><kbd>Shift</kbd><span>Rennen</span><kbd>Leer</kbd><span>Springen, Handbremse</span><kbd class="nk">1–9 Rad</kbd><span class="nk">Waffe, Q im Fach, R lädt</span><kbd>C</kbd><span>Kamera, Cockpit</span><kbd>M</kbd><span>Karte und Ziel</span><kbd>H N</kbd><span>Hupe, Radio</span><kbd>Y X V</kbd><span>Blinker links, rechts, Warnblinker</span></div>
 </section></div>
 <div id="pause" class="voll mitte" hidden><div><h2>Pause</h2><p id="pt"></p><div class="fe"><label for="empf">Mausempfindlichkeit</label><input type="range" id="empf" min="0.3" max="2.5" step="0.05" value="1"></div><div class="fe"><label for="lautst">Lautstärke</label><input type="range" id="lautst" min="0" max="1" step="0.05" value="0.7"></div><div class="fe"><label for="quali">Grafik (links schneller, rechts schärfer)</label><input type="range" id="quali" min="0.5" max="2" step="0.1" value="1"></div><div class="fe"><label><input type="checkbox" id="navist" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">Navi spricht</label></div><div class="re" style="margin-top:18px"><button class="kn" id="weiter">Weiter</button><button class="kn b" id="abbr">Auftrag abbrechen</button><button class="kn b" id="teilen">Raum-Link kopieren</button></div></div></div>
 <div id="laden" class="voll mitte" hidden><div><h2 id="lt"></h2><span><span id="lu"></span> Du hast <b id="lg"></b>. <kbd>E</kbd> schließt.</span><div id="wa"></div></div></div>

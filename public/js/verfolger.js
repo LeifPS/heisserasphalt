@@ -10,7 +10,7 @@ const vz=v=>v<0?-1:1;
 // ---------- Ist der Weg frei? ----------
 // Strahl mit Breite r auf Fahrzeughöhe (gleiche Regel wie stoss), st = Steigung. Liefert die freie Strecke bis max.
 export function blick(x,z,y,dx,dz,max,r,st=0){let b=max;const ix=1/(dx||1e-9),iz=1/(dz||1e-9);
-  for(let t=0;t<b+7;t+=6)for(const c of nah(x+dx*Math.min(t,max),z+dz*Math.min(t,max))){const a0=(c.x0-r-x)*ix,a1=(c.x1+r-x)*ix,b0=(c.z0-r-z)*iz,b1=(c.z1+r-z)*iz,n=Math.max(Math.min(a0,a1),Math.min(b0,b1)),f=Math.min(Math.max(a0,a1),Math.max(b0,b1));if(n>f||f<0||n>=b)continue;const Y=y+st*Math.max(0,n);if(Y>=c.y1-.3||Y+1.6<c.y0)continue;
+  for(let t=0;t<b+7;t+=6)for(const c of nah(x+dx*Math.min(t,max),z+dz*Math.min(t,max))){const a0=(c.x0-r-x)*ix,a1=(c.x1+r-x)*ix,b0=(c.z0-r-z)*iz,b1=(c.z1+r-z)*iz,n=Math.max(Math.min(a0,a1),Math.min(b0,b1)),f=Math.min(Math.max(a0,a1),Math.max(b0,b1));if(n>f||f<0||n>=b)continue;const Y=y+st*Math.max(0,n);if(Y>=c.y1-.3||Y+1.6<c.y0)continue;if(c.o){const[X,Q,hx,hz,s,k]=c.o,u=(x-X)*k-(z-Q)*s,v=(x-X)*s+(z-Q)*k,iu=1/(dx*k-dz*s||1e-9),iv=1/(dx*s+dz*k||1e-9),p0=(-hx-r-u)*iu,p1=(hx+r-u)*iu,q0=(-hz-r-v)*iv,q1=(hz+r-v)*iv,n2=Math.max(Math.min(p0,p1),Math.min(q0,q1)),f2=Math.min(Math.max(p0,p1),Math.max(q0,q1));if(n2>f2||f2<0||n2>=b)continue;if(n2>0){b=n2;continue}}
     if(n<=0){if(((c.x0+c.x1)/2-x)*dx+((c.z0+c.z1)/2-z)*dz<=0)continue;return 0}b=n}return b}
 // Gelände zwischen zwei Punkten: keine Klippe, kein Wasser, keine Brückenkante
 function gelaende(ax,az,ay,bx,bz,by){if(ax>-RA&&bx>-RA)return true;const d=hyp(bx-ax,bz-az),n=Math.ceil(d/5);let h=ay;for(let i=1;i<=n;i++){const t=i/n,q=boden(ax+(bx-ax)*t,az+(bz-az)*t,h);if(q<-.1||Math.abs(q-h)>d/n*.32+.25)return false;h=q}return by==null||Math.abs(h-by)<1.6}

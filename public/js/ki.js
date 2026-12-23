@@ -75,7 +75,7 @@ export function kiFahrer(c,dt){const ai=c.ai;if(ai.wild==null)temperament(c,ai);
   if(ue?.bl!=null)c.blink=ue.bl;const a=ue?lenke(c,ue.pf[0].x,ue.pf[0].z,z):lenke(c,p.x,p.z,z);if(p.bus==null&&!wart&&(d<(p.kurve?2.6:p.kr?3.2:p.weit?7:4.5)||p.weit&&(c.x-p.x)*p.dx+(c.z-p.z)*p.dz>0&&d<16||d<9&&Math.abs(a)>1.6))ai.pfad.shift();if(d>70||Math.abs(vF(c))<.4&&z>3&&!(ai.blk>11)){ai.st=(ai.st||0)+dt;if(ai.st>3){c.th=-1;c.st=-c.st;if(ai.st>4.5)ai.st=0}}else ai.st=0;if(pan&&Math.random()<dt*.3)G.ton?.hupe(c.x,c.z)}
 
 // ---------- Personen ----------
-export function neuerPed(o){const p={id:o.id||neueId('p'),seed:o.seed??(Math.random()*9999|0),typ:o.typ||'zivil',x:o.x,z:o.z,y:o.y??boden(o.x,o.z),h:o.h||0,v:0,hp:o.hp??60,st:o.st||'geh',own:o.own??true,owner:o.owner??G.pid,gang:rnd(6),t:G.t,tot:0,fall:0,waffe:o.waffe||null,kvx:0,kvz:0,...o.extra};p.k=look(p.seed,p.typ);p.sp=o.sp||rnd(1.2,1.9);G.peds.set(p.id,p);return p}
+export function neuerPed(o){if(G.kind&&(o.waffe||/gang|boss|swat|wache/.test(o.typ||'')))o={...o,waffe:null,typ:o.typ=='cop'?'cop':'zivil'};const p={id:o.id||neueId('p'),seed:o.seed??(Math.random()*9999|0),typ:o.typ||'zivil',x:o.x,z:o.z,y:o.y??boden(o.x,o.z),h:o.h||0,v:0,hp:o.hp??60,st:o.st||'geh',own:o.own??true,owner:o.owner??G.pid,gang:rnd(6),t:G.t,tot:0,fall:0,waffe:o.waffe||null,kvx:0,kvz:0,...o.extra};p.k=look(p.seed,p.typ);p.sp=o.sp||rnd(1.2,1.9);G.peds.set(p.id,p);return p}
 const bM=b=>b[2]==null?[mitte(b[0]),mitte(b[1]),N,N]:[vmx(VORORTE[b[2]],b[0]),vmz(VORORTE[b[2]],b[1]),VORORTE[b[2]].ni,VORORTE[b[2]].nj];
 const ecke=(b,c)=>{const q=bM(b);return{x:q[0]+(c==0||c==3?-1:1)*26.4,z:q[1]+(c<2?-1:1)*26.4}};
 const zielGeh=p=>{const q=ecke(p.b,p.c);p.zx=q.x+rnd(-1,1);p.zz=q.z+rnd(-1,1)};

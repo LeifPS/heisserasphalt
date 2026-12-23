@@ -1,7 +1,7 @@
 // Neues Land: Bodenfarben und Felder. Reine Rechnung ohne Grafik, auch für Gras und Minikarte
 import {rng} from './world.js';
 import {vorort,kueste,SEEN,seeRand,seeTiefe,inBerg,aufStrasse,gleisD} from './land.js';
-import {ORTE_SEHEN,VULKAN,WX,inNeu} from './neugeo.js';
+import {ORTE_SEHEN,VULKAN,WX,inNeu,grenzeAlt} from './neugeo.js';
 export const T=240,H=.15;export const X0=-12720,Z0=-8160,NX=52,NZ=64,LADE=600,WEG=860;
 export const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),gl=(a,b,v)=>{const t=v<=a?0:v>=b?1:(v-a)/(b-a);return t*t*(3-2*t)},rausch=(x,z)=>Math.sin(x*.021+z*.013)*Math.sin(z*.027-x*.009)+.5*Math.sin(x*.067-z*.051);
 export const welle=(x,z)=>.5+.27*Math.sin(x*.0052+z*.0031+1)+.2*Math.sin(z*.0071-x*.0042+2.2)+.13*Math.sin(x*.013+z*.011)+.08*Math.sin(x*.027-z*.023);
@@ -9,11 +9,12 @@ export const welle=(x,z)=>.5+.27*Math.sin(x*.0052+z*.0031+1)+.2*Math.sin(z*.0071
 export const GR=[111,154,74],SCHNEE=[232,238,243],HERBST=[142,146,74],WALD=[88,128,66],FELS=[136,128,116],SAND=[220,200,150],SAV=[190,168,96],SATT=[92,150,66],TROCKEN=[168,156,88],ASCHE=[70,66,66],SUMPF=[104,128,72],ROT=[176,116,74];
 // Fernwest: rote Wüste im Norden, Salzebene im Osten, Dschungel im Südwesten
 const WUESTE=[196,132,88],DUENE=[222,186,130],SALZ=[234,230,218],DSCHUNGEL=[66,122,58],GARRIGUE=[158,152,84],kreis=(x,z,a,b,q)=>Math.exp(-(((x-a)**2+(z-b)**2)/(q*q)));
-export const istWest=(x,z)=>x<WX,dschungel=(x,z)=>Math.min(1,gl(.35,.7,kreis(x,z,-11300,1650,1500)+kreis(x,z,-10300,2100,900)*.8)),
-  salzig=(x,z)=>gl(.42,.62,kreis(x,z,-7740,760,430)+rausch(x*.5,z*.5)*.05);
+export const istWest=(x,z)=>x<WX,dschungel=(x,z)=>Math.min(1,gl(.22,.78,.16*rausch(x*.22,z*.22)+.09*rausch(x*.7,z*.7)+kreis(x,z,-11300,1650,1500)+kreis(x,z,-10300,2100,900)*.8)),
+  salzig=(x,z)=>gl(.42,.62,kreis(x,z,-7740,760,430)+rausch(x*.5,z*.5)*.13);
 function bodenWest(x,z,r){let c=mix(WUESTE,DUENE,gl(.35,.7,welle(x,z)));c=mix(c,GARRIGUE,Math.min(.85,kreis(x,z,-8500,1900,900)));c=mix(c,DSCHUNGEL,dschungel(x,z));return mix(c,SALZ,salzig(x,z))}
-export function bodenNeu(x,z){let c;const r=rausch(x,z);if(x<WX)c=bodenWest(x,z,r);else if(z<0){c=mix(GR,WALD,gl(.42,.62,welle(x,z)));c=mix(c,HERBST,gl(-5200,-6300,-z*-1)*.0+gl(.2,.8,Math.sin(x*.0021+z*.0013))*.35);const s=gl(6550,7050,-z+r*60)*(1-gl(-2100,-1500,x)*.8);c=mix(c,SCHNEE,s)}
-  else{const g=(a,b,q)=>Math.exp(-(((x-a)**2+(z-b)**2)/(q*q)));let s=g(-4700,3900,1050),t=g(-900,3300,900)+g(-1900,2700,700),u=g(-5500,3150,520),e=g(-3300,2900,900)+g(-3700,3500,700),o=g(-3600,5800,700);c=mix(GR,SAV,Math.min(1,s*1.25));c=mix(c,SATT,Math.min(1,t));c=mix(c,SUMPF,Math.min(1,u*1.2));c=mix(c,TROCKEN,Math.min(.8,e*.8));c=mix(c,ROT,Math.min(.6,o*.6));const v=Math.hypot(x-VULKAN.x,z-VULKAN.z);c=mix(c,ASCHE,1-gl(300,620,v))}
+export function bodenNeu(x,z){let c;const r=rausch(x,z);if(x<WX)c=bodenWest(x,z,r);else if(z<0){c=mix(GR,WALD,gl(.42,.62,welle(x,z)));c=mix(c,HERBST,gl(-5200,-6300,-z*-1)*.0+gl(.2,.8,Math.sin(x*.0021+z*.0013))*.35);const s=gl(6250,7150,-z+r*60+190*rausch(x*.18,z*.18)-gl(-2300,-900,x)*420);c=mix(c,SCHNEE,s)}
+  else{const g=(a,b,q)=>Math.exp(-(((x-a)**2+(z-b)**2)/(q*q)));let s=g(-4700,3900,1050),t=g(-900,3300,900)+g(-1900,2700,700),u=g(-5500,3150,520),e=g(-3300,2900,900)+g(-3700,3500,700),o=g(-3600,5800,700);c=mix(GR,SAV,Math.min(1,s*1.25));c=mix(c,SATT,Math.min(1,t));c=mix(c,SUMPF,Math.min(1,u*1.2));c=mix(c,TROCKEN,Math.min(.8,e*.8));c=mix(c,ROT,Math.min(.6,o*.6));const v=Math.hypot(x-VULKAN.x,z-VULKAN.z);c=mix(c,ASCHE,1-gl(260,700,v+r*50))}
+  if(x>=WX){const g=grenzeAlt(x,z);if(g<620)c=mix(GR,c,gl(0,620,g+r*40))}
   const q=1+r*.05;return[Math.min(250,c[0]*q),Math.min(250,c[1]*q),Math.min(250,c[2]*q)]}
 // ---------- Felder: höchstens zwei je Kachel, aus dem Kachelzufall ----------
 export const HOEFE=[];                                              // Einzelhöfe, füllt neuland.js

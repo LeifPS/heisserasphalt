@@ -4,7 +4,7 @@ import {MB,MAT as M} from './engine.js';
 import {G} from './state.js';
 import {W,rng,kol,nah,aussen,EXTRA,SPAET,boden,Bau,BAU,pick} from './world.js';
 import {P,HB,VORORTE,KN,KA,K_ALT,zelle,vmx,vmz,vkx,vkz,vorort,kueste,SEEN,seeRand,seeTiefe,bergH,inBerg,huegelig,ebnen,kuppeNah,aufStrasse,gleisD,BREIT} from './land.js';
-import {ORTE_NEU,ORTE_SEHEN,VULKAN,inNeu} from './neugeo.js';
+import {ORTE_NEU,ORTE_SEHEN,VULKAN,inNeu,grenzeAlt} from './neugeo.js';
 import {LAEDEN} from './neudaten.js';
 import {baeumeTeil,baeumeWeg} from './natur.js';
 import {baueStrasse} from './umland.js';
@@ -12,7 +12,7 @@ import {TYP,baueRand} from './wegrand.js';
 import './wegrand1.js';
 import './wegrand2.js';
 import {T,H,X0,Z0,NX,NZ,LADE,WEG,mix,gl,rausch,welle,bodenNeu,felderIn,feldBei,sperr,HOEFE,RAND,randNah,istWest,dschungel,salzig,SCHNEE,FELS,SAND} from './neuboden.js';
-const hoch=(x,z)=>{const o=aussen(x,z);return o<42?H+bergH(x,z):Math.max(-1.7,H-(o-42)*.05)};
+const hoch=(x,z)=>{const o=aussen(x,z);return o<42?H+(grenzeAlt(x,z)<.5?0:bergH(x,z)):Math.max(-1.7,H-(o-42)*.05)};
 function farbe(x,z,h,st){let c=bodenNeu(x,z);const k=aussen(x,z);const hart=h>1.5&&inBerg(x,z);if(hart&&x<-6700){const s=Math.sin(h*.42+rausch(x*.3,z*.3)*1.2);c=mix(c,z>300?[96,112,84]:s>.35?[214,150,104]:s>-.3?[178,98,62]:[150,78,52],gl(.3,.75,st))}else if(hart){const w=rausch(x*1.6,z*1.6)*18;c=mix(c,FELS,gl(.46,.8,st));if(z<0)c=mix(c,SCHNEE,gl(78,120,h+w)*(1-gl(.8,1.3,st)*.75));else c=mix(c,[96,60,48],gl(120,160,h)*.5)}if(k>30)c=mix(c,z<-6700?[214,220,224]:SAND,gl(30,45,k));return c}
 // ---------- Kacheln ----------
 export const KACHEL=[],SCHRITTE=[];                                   // SCHRITTE: weitere Bauer {x,z,f(E,k)}, z. B. Sehenswürdigkeiten
@@ -33,11 +33,12 @@ function loesche(E,teil){for(const m of teil.m)E.weg(m);if(teil.f)for(const f of
 const neuTeil=()=>({m:[],l:[],b:[],a:[],f:[]});
 // ----- Schritte einer Kachel -----
 function schrittBoden(E,k){const g=new MB(),wa=new MB(),berg=inBerg(k.cx,k.cz)||inBerg(k.x+4,k.z+4)||inBerg(k.x+T-4,k.z+4)||inBerg(k.x+4,k.z+T-4)||inBerg(k.x+T-4,k.z+T-4),weich=!berg&&huegelig(k.x,k.z,k.x+T,k.z+T),m=berg?10:weich?15:20,xs=new Set(),zs=new Set(),x1=k.x+T,z1=k.z+T;for(let q=0;q<=T;q+=m){xs.add(k.x+q);zs.add(k.z+q)}
-  if(weich){for(const x of[-2640,-3400])if(x>k.x&&x<k.x+T)xs.add(x);for(const z of[-3300,2440,1300])if(z>k.z&&z<k.z+T)zs.add(z)}
+  // An der Grenze zum alten Land wird geschnitten, damit dort nicht zwei Böden übereinander liegen
+  for(const x of[-2640,-3400,-3560])if(x>k.x&&x<k.x+T)xs.add(x);for(const z of[-3300,-2580,2440,1300,1660])if(z>k.z&&z<k.z+T)zs.add(z);
   const loch=[];for(const v of VORORTE){if(!v.neu||v.x-v.ni*36-9>x1||v.x+v.ni*36+9<k.x||v.z-v.nj*36-9>z1||v.z+v.nj*36+9<k.z)continue;for(let j=0;j<v.nj;j++)for(let i=0;i<v.ni;i++)if(zelle(v,i,j))loch.push([vkx(v,i)-7,vkz(v,j)-7,vkx(v,i+1)+7,vkz(v,j+1)+7])}
   const F=felderIn(k.i,k.j);for(const q of[...loch,...F]){for(const x of[q[0],q[2]])if(x>k.x&&x<x1)xs.add(x);for(const z of[q[1],q[3]])if(z>k.z&&z<z1)zs.add(z)}
   const X=[...xs].sort((a,b)=>a-b),Z=[...zs].sort((a,b)=>a-b),nx=X.length,id=new Map(),ecke=(i,j)=>{const q=j*nx+i;let v=id.get(q);if(v==null){const x=X[i],z=Z[j],y=hoch(x,z);let n=[0,20,0],st=0;if(berg||weich){n=[hoch(x-10,z)-hoch(x+10,z),20,hoch(x,z-10)-hoch(x,z+10)];st=Math.hypot(n[0],n[2])/20}v=g.v([x,y,z],n,farbe(x,z,y-H,st),M.GRAS);id.set(q,v)}return v};
-  for(let j=0;j<Z.length-1;j++)for(let i=0;i<nx-1;i++){const mx=(X[i]+X[i+1])/2,mz=(Z[j]+Z[j+1])/2;if(aussen(mx,mz)>86||loch.some(q=>mx>q[0]&&mx<q[2]&&mz>q[1]&&mz<q[3]))continue;const f=F.find(q=>mx>q[0]&&mx<q[2]&&mz>q[1]&&mz<q[3]);if(f){const P=(x,z)=>[x,weich?hoch(x,z)+.02:H,z];g.poly([P(X[i],Z[j]),P(X[i],Z[j+1]),P(X[i+1],Z[j+1]),P(X[i+1],Z[j])],f[4],M.GRAS);continue}const a=ecke(i,j),b=ecke(i+1,j),c=ecke(i+1,j+1),d=ecke(i,j+1);g.i.push(a,c,b,a,d,c)}
+  for(let j=0;j<Z.length-1;j++)for(let i=0;i<nx-1;i++){const mx=(X[i]+X[i+1])/2,mz=(Z[j]+Z[j+1])/2;if(aussen(mx,mz)>86||!inNeu(mx,mz)||loch.some(q=>mx>q[0]&&mx<q[2]&&mz>q[1]&&mz<q[3]))continue;const f=F.find(q=>mx>q[0]&&mx<q[2]&&mz>q[1]&&mz<q[3]);if(f){const P=(x,z)=>[x,weich?hoch(x,z)+.02:H,z];g.poly([P(X[i],Z[j]),P(X[i],Z[j+1]),P(X[i+1],Z[j+1]),P(X[i+1],Z[j])],f[4],M.GRAS);continue}const a=ecke(i,j),b=ecke(i+1,j),c=ecke(i+1,j+1),d=ecke(i,j+1);g.i.push(a,c,b,a,d,c)}
   for(const s of SEEN)if(s.neu&&kachelBei(s.x,s.z)==k){const R=(e,yy,c,mt,o)=>{const L=[];for(let i=0;i<48;i++){const w=i/48*6.2832,r=seeRand(s,w)+e;L.push([s.x+Math.sin(w)*r,yy,s.z+Math.cos(w)*r])}for(let i=0;i<48;i++)o.poly([[s.x,yy,s.z],L[i],L[(i+1)%48]],c,mt)};R(6,H+.02,s.z<-6500?'#dfe6ea':'#cdb987',M.GRAS,g);if(s.n=='Eissee')R(0,H+.07,'#c4e2ee',M.METALL,g);else R(0,H+.06,'#2a7f9a',M.WASSER,wa)}
   if(g.i.length)E.mesh(g,{stat:1,noShadow:1});if(wa.i.length)E.mesh(wa,{stat:1,noShadow:1,wasser:1})
   // Reben

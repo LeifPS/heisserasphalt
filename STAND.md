@@ -12,7 +12,7 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - [x] Landstraßen zwischen flachen Abschnitten über Kuppen führen (`k.h` und `k.berg=1`, höchstens 5 % Steigung).
 - [x] **Orte am Straßenrand:** Schnittstelle steht in `wegrand.js` (`typ(...)`, `Schraeg`, `baueRand(E,{x,z,w,typ,seed,reg})`), Baupläne in `wegrand1.js` (Dörfer, Versorgung) und `wegrand2.js` (Land, Gewerbe, Freizeit). Noch zu tun: Plätze alle 250 bis 400 m an den neuen Landstraßen suchen, flach halten, in `neuland.js` als Bauschritt je Kachel aufrufen, Bäume/Felder/Höfe davon fernhalten. Dazu Straßendörfer: 8 bis 14 Häuser (`haus`, `hausg`, `gasthof`, `dorfladen`, `kapelle`, `dorfplatz`) beidseitig entlang von 150 bis 250 m. Ansehen mit `test/skripte/randtypen.mjs PORT PRAEFIX typ…`.
 - [x] Wald in Straßennähe deutlich dichter, Alleen, Büsche. (172 Plätze; Schilder-Atlas jetzt zu 97 % voll, für neue Schilder `HO` in models.js erhöhen.)
-- [ ] **Landform realistischer:** Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
+- [x] **Landform realistischer:** (Abstandsfelder in `neugeo.js`, Erzeuger in `werkstatt/kueste`) Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
 
 ### Etappe B: drei Bahnlinien mit Hauptbahnhof
 - [ ] `bahn.js`, `gleisP`, `gleisD`, `UEB` (land.js), `karte.js`, `tafeln.js` kennen nur eine Linie `GL`. Auf eine Liste von Linien umbauen, Gleise mit Höhe (Brücken über Autobahn und Meer).
@@ -20,12 +20,15 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - Hauptbahnhof bei Marienthal (Platz und Trasse noch prüfen): drei Linien parallel im Abstand von 17 m, dazwischen Mittelbahnsteige, Halle. Alle Linien gleicher Takt; auf gemeinsamen Stücken die Wendezeiten so wählen, dass sich Züge nicht treffen (per Skript suchen). Gemeinsame Gleise nur einmal bauen.
 
 ### Etappe C: kleine Fehler auf der Karte
-- [ ] Monte Fumo und der Berg bei Jadehain haben auf der Karte weiße Gipfel (Einfärbung nach Höhe in `gelaende.js` und `karteGross`), dort liegt kein Schnee.
-- [ ] Neue Aufträge teilen sich Symbol und Legendenname mit alten („Kopfgeld Westland 15x“): in `karte.js` `ARTEN` neutral benennen oder eigene Arten anlegen.
-- [ ] Harte Farbkante im Boden an der Landenge zum Südland (z um 1300 bis 2440).
+- [x] Monte Fumo und der Berg bei Jadehain haben auf der Karte weiße Gipfel (Einfärbung nach Höhe in `gelaende.js` und `karteGross`), dort liegt kein Schnee.
+- [x] Neue Aufträge teilen sich Symbol und Legendenname mit alten („Kopfgeld Westland 15x“): in `karte.js` `ARTEN` neutral benennen oder eigene Arten anlegen.
+- [x] Harte Farbkante im Boden an der Landenge zum Südland (z um 1300 bis 2440).
 - Übersichtskarte als Bild: `node test/skripte/kartenbild.mjs ziel.jpg`.
 
 ## Fertig
+- **Kindermodus** (`kinder.js`): ein Schalter `G.kind` über demselben Spiel (Startseite oder Adresse mit `?kinder`, dann nicht abschaltbar). Neue Aufträge, Angebote, Menüs und Kartenpunkte laufen automatisch durch `passt()` (Wortfilter und Prüfung der Schritte). Von Hand: `kinder:true` oder `kinder:false` am Auftrag. Eigener Spielstand (`ha-k-…`), eigene Online-Räume `kinder-…`. Test: `kinder.mjs` zeigt, was bleibt und was wegfällt; nach neuen Inhalten einmal ansehen. Geplant: mehr Autos und Tuning, später eigenes Haus bauen.
+- **Schäden** (`schaeden.js`): Karosserie verformt sich an der Aufprallstelle, Scheiben reißen und brechen, Lampen gehen aus, Leistung und Lenkung lassen nach. Zusammenstöße lassen kein Auto explodieren (`schaden(…,1)`), nur Beschuss und Explosionen. Test: `schaeden.mjs`.
+- **Kollision:** `kolS` in world.js sind gedrehte Kästen (Leitplanken, Pfeiler). `spuren.mjs alles` fährt alle Fahrlinien ab und meldet unsichtbare Hindernisse.
 - Nordland und Südland : 19 Orte, A 4/5/6, Bahn bis Kohlenbach, 21 Aufträge, 4 Überfälle, 12 Geschäfte, 14 Sehenswürdigkeiten.
 - Fernwest (x < -6700): 8 Orte (Dorado, Rotklipp, Salzgrund, Kupferberg, Kap Horizont, Jadehain, San Telmo, Palmares), alles online; A 4 über die Nordwestbrücke verlängert, Südwestbrücke nach Laguna, 8 Sehenswürdigkeiten (`sehen_west1.js`, `sehen_west2.js`), `westauftrag.js` (12 Aufträge, 2 Überfälle, 8 Geschäfte), Buslinien 15 und 16.
 - Bahn im Süden verlängert: Fischbach – Santa Rosa – Weizenfeld – Palmera (12 Bahnhöfe, 17,2 km, fährt unter A 1 und A 5 durch).

@@ -1,0 +1,6 @@
+// Fährt ein Auto geführt über jede Autobahn und Landstraße (rechte Fahrlinie, alle Spuren) und meldet unsichtbare Hindernisse
+const{auf}=await import('../spiel.mjs');const A=await auf(8248,{w:300,h:200});const p=await A.neu('T',false);const alles=process.argv[2]=='alles';
+console.log(await p.evaluate(async alles=>{const S=(await import('/js/state.js')).G,L=await import('/js/land.js'),V=await import('/js/world.js'),N=await import('/js/neuland.js');lauf(.1);const out=[];let n=0;S.me.car=null;
+for(const k of L.KA){if(k.typ=='ort'||!alles&&k.typ!='bahn'&&k.typ!='rampe')continue;let lx=1e9,lz=0,c=0;for(let i=2;i<k.p.length-2;i++){const[x,z]=k.p[i];if(Math.hypot(x-lx,z-lz)>240){N.neuSofort(x,z);lx=x;lz=z}
+  for(const r of k.ein?[1]:[1,-1])for(const sp of k.typ=='bahn'?[0,1]:[0]){const q=L.spurP(k,i,r,sp),y=k.h?L.fahrHoehe(k,i,q.x,q.z):.2;n++;V.stoss(q.x,q.z,.95,y,(a,b,t)=>{if(t>.12&&c++<2)out.push(`${k.typ} ${k.nr||k.id} bei ${q.x|0},${q.z|0} y ${y.toFixed(1)} Tiefe ${t.toFixed(2)} `+JSON.stringify(V.nah(q.x,q.z).filter(w=>q.x>w.x0-1&&q.x<w.x1+1&&q.z>w.z0-1&&q.z<w.z1+1&&y<w.y1-.3&&y+1.6>w.y0).map(w=>[(w.x1-w.x0).toFixed(1),(w.z1-w.z0).toFixed(1),w.y0,w.y1,w.pl||0])))})}}}
+return n+' Stellen, Hindernisse auf der Fahrbahn: '+out.length+'\n'+out.slice(0,60).join('\n')},alles));await A.ende();

@@ -169,6 +169,7 @@ export class Engine{
     const f=new Float32Array(d.vb);let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=0;i<f.length;i+=7){x0=Math.min(x0,f[i]);x1=Math.max(x1,f[i]);y0=Math.min(y0,f[i+1]);y1=Math.max(y1,f[i+1]);z0=Math.min(z0,f[i+2]);z1=Math.max(z1,f[i+2])}
     const m={va,ib,vbuf:b,ebuf:e,n:d.ib.length,c:0,cap:0,a:new Float32Array(16*8),glass:!!o.glass,wasser:!!o.wasser,halt:!!o.halt,noShadow:!!o.noShadow,box:[x0,y0,z0,x1,y1,z1],cen:[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],rad:Math.hypot(x1-x0,y1-y0,z1-z0)/2,stat:!!o.stat};(o.stat?this.stat:this.meshes).push(m);return m}
   weg(m){const gl=this.gl,i=this.stat.indexOf(m);if(i<0)return;this.stat.splice(i,1);gl.deleteBuffer(m.vbuf);gl.deleteBuffer(m.ebuf);gl.deleteVertexArray(m.va)}
+  wegM(m){const gl=this.gl,i=this.meshes.indexOf(m);if(i<0)return;this.meshes.splice(i,1);for(const b of[m.vbuf,m.ebuf,m.ib])gl.deleteBuffer(b);gl.deleteVertexArray(m.va)}
   add(m,t,r=1,g=1,b=1,f=0){if(!m)return;let o=m.c*16;if(o+16>m.a.length){const n=new Float32Array(m.a.length*2);n.set(m.a);m.a=n}const a=m.a;a[o]=t[0];a[o+1]=t[1];a[o+2]=t[2];a[o+3]=t[4];a[o+4]=t[5];a[o+5]=t[6];a[o+6]=t[8];a[o+7]=t[9];a[o+8]=t[10];a[o+9]=t[12];a[o+10]=t[13];a[o+11]=t[14];a[o+12]=r;a[o+13]=g;a[o+14]=b;a[o+15]=f;m.c++}
   // Art 0 = weich, 1 = leuchtend, 2 = Stern
   part(x,y,z,s,r,g,b,a,k=0,rot=0){if(this.pn>=3000)return;const o=this.pn++*10,p=this.pa;p[o]=x;p[o+1]=y;p[o+2]=z;p[o+3]=s;p[o+4]=r;p[o+5]=g;p[o+6]=b;p[o+7]=a;p[o+8]=rot;p[o+9]=k}

@@ -9,7 +9,7 @@ G.steck={};let T0=0,scT=0;
 const ZEI=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
 export function kennzeichen(c){if(c.kz)return c.kz;if(CARS[c.kind].flug||c.kind=='panzer')return c.kz='ohne';c.kzI=ZEI(c.id)%KZL.length;return c.kz=KZL[c.kzI]}
 // Wagen wurde gestohlen: Er bleibt es für immer. Wann es auffällt, hängt vom Besitzer ab
-export function gestohlen(c,art){if(c.geklaut)return;c.geklaut=G.t;c.meldT=G.t+(art=='raub'?rnd(16,26):art=='alarm'?rnd(12,20):art=='polizei'?4:rnd(70,170));kennzeichen(c)}
+export function gestohlen(c,art){if(c.geklaut||G.kind)return;c.geklaut=G.t;c.meldT=G.t+(art=='raub'?rnd(16,26):art=='alarm'?rnd(12,20):art=='polizei'?4:rnd(70,170));kennzeichen(c)}
 // Falsche Schilder: Die Anzeige läuft ins Leere, bei einer gründlichen Kontrolle fliegt es trotzdem auf
 export function neueSchilder(c){const alt=c.kzI;do c.kzI=Math.random()*KZL.length|0;while(c.kzI==alt);c.kz=KZL[c.kzI];if(c.geklaut){c.gemeldet=0;c.falsch=1;c.meldT=1e9}}
 // ---------- Steckbrief ----------

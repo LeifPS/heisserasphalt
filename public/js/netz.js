@@ -4,6 +4,7 @@ import {G,rnd,dist,look} from './state.js';
 import {neuesAuto,KIND,schaden,boomFX,funken} from './physik.js';
 import {neuerPed} from './ki.js';
 import {WFOLGE,CARS} from './models.js';
+import {delle,zerfetzt} from './schaeden.js';
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
 const TYP=['zivil','cop','swat','verk'],ST=['geh','flucht','hoch','kampf','cop','warten','tot','laden'],POSE=[0,'ziel','hand'];
 export function verbinde(raum,name){return new Promise((ok,nein)=>{let ws,fertig=false;try{ws=new WebSocket(`${location.protocol=='https:'?'wss':'ws'}://${location.host}/ws/${encodeURIComponent(raum)}?name=${encodeURIComponent(name)}`)}catch(e){return nein(e)}
@@ -18,7 +19,7 @@ const FARB=['#45e0c0','#ff7ab0','#7ab8ff','#ffd24a','#b98aff','#8be05a','#ff9a4a
 function weg(id){G.spieler.delete(id);for(const[k,c]of G.cars)if(!c.own&&!c.frei&&c.owner==id)G.cars.delete(k);for(const[k,p]of G.peds)if(!p.own&&p.owner==id)G.peds.delete(k);G.hud?.liste()}
 function empfange(m,N){const me=G.me;
   if(m.t=='s'){const s=G.spieler.get(m.von);if(!s)return;const a=m.m;if(a){s.n={x:a[0],y:a[1],z:a[2],h:a[3],v:a[5]};if(!s.da){s.da=1;s.x=a[0];s.y=a[1];s.z=a[2]}s.nick=a[4];const f=a[6];const t=f&1;if(t&&!s.tot)s.tot=G.t;if(!t)s.tot=0;s.zielt=f&2;s.liegt=f&4;s.luft=f&8;if(f&16)s.schlagT=G.t;s.waffe=Number.isInteger(a[7])&&WFOLGE[a[7]]||'faust';s.car=a[8]||null;s.hp=a[9];if(s.sterne!=a[10]||s.geld!=a[11]){s.sterne=a[10];s.geld=a[11];G.hud?.liste()}s.t=G.t}
-    for(const c of m.c||[]){let k=G.cars.get(c[0]);if(k&&k.own&&!k.frei){if(k.drv?.t=='me'||me?.steigt?.c==k||m.von>G.pid)continue;k.own=false;k.ai=null}const kind=KIND[c[1]];if(!kind)continue;if(!k||k.kind!=kind){if(k)G.cars.delete(c[0]);k=neuesAuto({id:c[0],kind,color:CARS[kind].f[c[2]]||CARS[kind].f[0],x:c[3],z:c[4],h:c[5],own:false,owner:m.von})}if(k.frei)k.frei=false;k.own=false;k.owner=m.von;k.nT=G.t;k.n={x:c[3],z:c[4],h:c[5],vx:c[6],vz:c[7],w:c[8],st:c[9],y:c[14]??0};const f=c[10];k.lights=f&1;k.brake=f&2;k.siren=f&4;k.blink=(f&96)==96?2:f&32?1:f&64?-1:0;if(f&8&&!k.wreck){k.wreck=1;k.wT=G.t}k.doorL=f&16?1.1:k.doorL;k.hp=c[11]/100*k.max;k.drv=c[12]?{t:['','npc','cop','rp'][c[12]],seed:c[13]}:null;if(c[15]!=null)k.aim=c[15]}
+    for(const c of m.c||[]){let k=G.cars.get(c[0]);if(k&&k.own&&!k.frei){if(k.drv?.t=='me'||me?.steigt?.c==k||m.von>G.pid)continue;k.own=false;k.ai=null}const kind=KIND[c[1]];if(!kind)continue;if(!k||k.kind!=kind){if(k)G.cars.delete(c[0]);k=neuesAuto({id:c[0],kind,color:CARS[kind].f[c[2]]||CARS[kind].f[0],x:c[3],z:c[4],h:c[5],own:false,owner:m.von})}if(k.frei)k.frei=false;k.own=false;k.owner=m.von;k.nT=G.t;k.n={x:c[3],z:c[4],h:c[5],vx:c[6],vz:c[7],w:c[8],st:c[9],y:c[14]??0};const f=c[10];k.lights=f&1;k.brake=f&2;k.siren=f&4;k.blink=(f&96)==96?2:f&32?1:f&64?-1:0;if(f&8&&!k.wreck){k.wreck=1;k.wT=G.t;zerfetzt(k)}k.doorL=f&16?1.1:k.doorL;k.hp=c[11]/100*k.max;k.drv=c[12]?{t:['','npc','cop','rp'][c[12]],seed:c[13]}:null;if(c[15]!=null)k.aim=c[15]}
     for(const q of m.p||[]){let p=G.peds.get(q[0]);if(p?.own)continue;if(!p)p=neuerPed({id:q[0],seed:q[1],typ:TYP[q[2]],x:q[3],z:q[4],h:q[5],own:false,owner:m.von});p.owner=m.von;p.nT=G.t;p.n={x:q[3],z:q[4],h:q[5],v:q[6]};p.st=ST[q[7]];if(p.st=='tot'&&!p.tot){p.tot=G.t;if(G.t-(p.meinT??-99)<2)G.mord(p)}p.liegt=q[8]&4?G.t+.3:0;p.pose=POSE[q[8]&3];p.waffe=q[9]>0?WFOLGE[q[9]]:null}}
   else if(m.t=='e')ereignis(m);
   else if(m.t=='rein'){neuerMit(m);G.zeigLook?.();G.hud?.meldung(m.name,'ist jetzt in der Stadt',2.2)}
@@ -35,6 +36,7 @@ function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(document.hidden&&(m
   else if(m.k=='spot'){G.taken.set(m.s,G.t);const c=G.cars.get('k'+m.s);if(c?.own&&!c.frei&&m.von<G.pid&&!m.alt){if(me.car==c)G.rausgeworfen();if(me.steigt?.c==c){me.steigt=null;me.sitz=0}c.gesperrt=0;c.frei=true}if(c?.frei){c.frei=false;c.own=false;c.owner=m.von;c.nT=G.t+1;c.n={x:c.x,z:c.z,h:c.h,vx:0,vz:0,w:0,st:0,y:0}}}
   else if(m.k=='tot'){if(s){s.tot=G.t;if(m.by==G.pid&&m.by){G.geld(120);G.hud?.meldung(`${s.name} ausgeschaltet`,'+120 $',2.5);G.verbrechen(40,'Mord',2)}else G.hud?.meldung(s.name,`wurde ausgeschaltet (${String(m.von2||'')||'Straßenkampf'})`,1.8)}}
   else if(m.k=='look'){if(s&&m.l&&typeof m.l=='object'){const k={};for(const f of['haut','oben','unten'])k[f]=/^#[0-9a-f]{6}$/i.test(m.l[f])?m.l[f]:'#888888';k.kopf=Math.min(11,Math.max(0,m.l.kopf|0));k.rumpf=Math.min(6,Math.max(0,m.l.rumpf|0));s.k=k}}
+  else if(m.k=='delle'){const c=G.cars.get(m.id),v=m.v;if(c&&!c.own&&Array.isArray(v)&&v.length==5&&v.every(Number.isFinite))delle(c,v[0],v[1],v[2],Math.min(.7,Math.max(0,v[3])),Math.min(1.7,Math.max(.2,v[4])),false)}
   else if(m.k=='coup')G.coupEv?.(m);
   else if(m.k=='hupe'){if(s)G.ton?.hupe(s.x,s.z)}
 }

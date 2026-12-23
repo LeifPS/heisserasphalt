@@ -1,4 +1,5 @@
 // Minikarte und große Karte: Orte sammeln, Untergrund zeichnen, Route, Legende, Hinweise an den Läden
+import {passt} from './kinder.js';
 import {SUCHKREIS} from './polizei.js';
 import {SPERREN} from './taktik.js';
 import {G,hyp,cl} from './state.js';
@@ -40,7 +41,7 @@ export const ARTEN={
   gipfel:{n:'Sternwarte',d:'Höchster Punkt der Karte',g:'frei',p:4},
   burg:{n:'Burg',d:'Ruine mit Aussicht',g:'frei',p:4},
   angel:{n:'Angeln',g:'frei',p:5},berg:{n:'Bergrennen',g:'frei',p:4},schirm:{n:'Fallschirm',g:'frei',p:5},schuss:{n:'Schießstand',g:'frei',p:5},schlepp:{n:'Abschleppdienst',g:'frei',p:5},sprung:{n:'Sprungschanze',g:'frei',p:6},boot:{n:'Boote',g:'frei',p:4},
-  boxen:{n:'Boxring',g:'frei',p:4},laster:{n:'Containerschicht',g:'auftrag',p:3},wein:{n:'Weinlieferung',g:'auftrag',p:3},rallye:{n:'Rallye',g:'auftrag',p:3},regatta:{n:'Bootsrennen',g:'auftrag',p:3},gold:{n:'Goldsuche',g:'frei',p:4},bande:{n:'Kopfgeld Westland',g:'auftrag',p:3},tacho:{n:'Rekordfahrt',g:'frei',p:4},luft:{n:'Luftrennen',g:'auftrag',p:3},post:{n:'Eilpost',g:'auftrag',p:3},tour:{n:'Stadtführung',g:'auftrag',p:3},panne:{n:'Pannenhilfe',g:'auftrag',p:3},foto:{n:'Fotomotiv',d:'Mach ein Foto für den Reiseführer',g:'frei',p:7,ab:.12},
+  boxen:{n:'Boxring',g:'frei',p:4},laster:{n:'Fracht und Lieferung',g:'auftrag',p:3},wein:{n:'Weinlieferung',g:'auftrag',p:3},rallye:{n:'Rallye',g:'auftrag',p:3},regatta:{n:'Bootsrennen',g:'auftrag',p:3},gold:{n:'Goldsuche',g:'frei',p:4},bande:{n:'Kampfauftrag',g:'auftrag',p:3},tacho:{n:'Rekordfahrt',g:'frei',p:4},luft:{n:'Luftrennen',g:'auftrag',p:3},post:{n:'Eilpost',g:'auftrag',p:3},tour:{n:'Stadtführung',g:'auftrag',p:3},panne:{n:'Pannenhilfe',g:'auftrag',p:3},foto:{n:'Fotomotiv',d:'Mach ein Foto für den Reiseführer',g:'frei',p:7,ab:.12},
   knast:{n:'Gefängnis',d:'JVA Felsgrund, Haftzeit oder Ausbruch',g:'gefahr',p:3},
   ort:{n:'Sehenswertes',g:'frei',p:7,ab:.1}};
 for(const k in JOBS)ARTEN['j_'+k]={n:JOBS[k].n,d:JOBS[k].b||'Eine Buslinie nach Fahrplan fahren',g:'auftrag',p:2,job:1};
@@ -48,13 +49,13 @@ export const artBild=(a,eigen)=>{const q=GRUPPEN[ARTEN[a]?.g]||GRUPPEN.frei;retu
 const artUrl=a=>{const q=GRUPPEN[ARTEN[a]?.g]||GRUPPEN.frei;return symbolBild(a,q.f,q.s)};
 // Alle Orte der Karte. Neue Einträge in W.alle, JOBS, GESCH, G.freizeit [{o,n,art,d}] und G.kartenOrte [{x,z,n,d,art}] tauchen von selbst auf
 let liste=[],listeT=-9;
-export function orte(neu){if(!neu&&G.t-listeT<1&&G.t>=listeT)return liste;listeT=G.t;const O=W.orte,L=[],da=(art,o,n,d,x)=>{if(o&&Number.isFinite(o.x)&&Number.isFinite(o.z)){const A=ARTEN[art]||(ARTEN[art]={n:n||'Ort',g:'frei',p:6});L.push({art,o,x:o.x,z:o.z,y:o.y,n:n||A.n,d:d||A.d||A.n,g:A.g,p:A.p,ab:A.ab||0,...x})}};
+export function orte(neu){if(!neu&&G.t-listeT<1&&G.t>=listeT)return liste;listeT=G.t;const O=W.orte,L=[],da=(art,o,n,d,x)=>{if(o&&Number.isFinite(o.x)&&Number.isFinite(o.z)){const A=ARTEN[art]||(ARTEN[art]={n:n||'Ort',g:'frei',p:6});if(!passt({art,n:n||A.n,d:d||A.d,q:x?.q}))return;L.push({art,o,x:o.x,z:o.z,y:o.y,n:n||A.n,d:d||A.d||A.n,g:A.g,p:A.p,ab:A.ab||0,...x})}};
   for(const[k,a,n]of[['laden','waffen','Waffen Krause'],['kleidung','kleid','Modehaus'],['lack','lack'],['garage','garage'],['klinik','klinik'],['revier','revier']])for(const o of W.alle[k]||[])da(a,o,n);
   da('autohaus',O.autohaus);da('plan',O.plan);da('bank',O.tresor);da('flughafen',O.flughafen);da('fort',O.fort,'Fort Kessel');da('gipfel',O.gipfel,'Sternwarte Hochkopf');da('burg',O.burg,'Burg Altenstein');for(const k of['gang1','gang2','gang3'])da('gang',O[k]);da('knast',O.gefaengnis,'JVA Felsgrund');for(const t of W.tanken)da('tanke',t,'Tankstelle');for(const p of W.stellen||[])da('stelle',p,p.n);for(const l of W.liegen)da('boot',{x:l.x,z:l.z},'Anleger '+l.n,'Hier liegen Boote',{p:6,ab:.12});
   for(const k in JOBS){if(!ARTEN['j_'+k])ARTEN['j_'+k]={n:JOBS[k].n,d:JOBS[k].b,g:'auftrag',p:2,job:1};da('j_'+k,O[JOBS[k].o],0,0,{job:1})}
   const b=G.me?.stat.besitz||[];for(const k in GESCH){const q=GESCH[k],hat=b.includes(k);da('haus',O[k],q.n,hat?q.e?`Gehört dir, ${q.e} $ pro Minute`:'Gehört dir':`${q.p.toLocaleString('de-DE')} $${q.e?`, bringt ${q.e} $ pro Minute`:', eigenes Zuhause'}`,{eigen:hat,preis:hat?'':`${q.p.toLocaleString('de-DE')} $`})}
   for(const o of W.kassen)da('kasse',o);for(const s of W.bhf||[])da('bhf',s,'Bahnhof '+s.n);for(const h of W.halte||[])da('halt',{x:h.sx,z:h.sz},'Haltestelle '+h.n,h.L.map(i=>`Linie ${LINIEN[i].nr}`).join(', '));for(const q of W.blitzer||[])da('blitzer',{x:q.px??q.x,z:q.pz??q.z},0,q.max?`Erlaubt sind ${q.max} km/h`:0);
-  for(const f of[...(Array.isArray(G.freizeit)?G.freizeit:[]),...(Array.isArray(G.kartenOrte)?G.kartenOrte:[])])da(f.art||'ort',typeof f.o=='string'?O[f.o]:f.o||f,f.n,f.d);for(const q of W.orteWest||[])da('ort',q,q.n);
+  for(const f of[...(Array.isArray(G.freizeit)?G.freizeit:[]),...(Array.isArray(G.kartenOrte)?G.kartenOrte:[])])da(f.art||'ort',typeof f.o=='string'?O[f.o]:f.o||f,f.n,f.d,f.q&&{q:f.q});for(const q of W.orteWest||[])da('ort',q,q.n);
   return liste=L}
 // Kurzer Name der Gegend: Ort, Straße oder Stadtteil
 export function ortName(x,z){const n=strassenName(x,z);if(n){const v=draussen(x,z)&&vorort(x,z,20);return v?n+', '+v.n:n}if(draussen(x,z)){const v=vorort(x,z,20);if(v)return v.n;if(kueste(x,z)>45){const s=strasse(x,z);return s&&s.d<BREIT[KA[s.k].typ]+2&&KA[s.k].name||'Auf See'}for(const[k,r,n]of[['fort',110,'Fort Kessel'],['gipfel',90,'Hochkopf'],['burg',70,'Burg Altenstein'],['heide',130,'Flugplatz Heide']]){const o=W.orte[k];if(o&&hyp(o.x-x,o.z-z)<r)return n}for(const q of W.orteWest||[])if(hyp(q.x-x,q.z-z)<(q.r||50))return q.n;

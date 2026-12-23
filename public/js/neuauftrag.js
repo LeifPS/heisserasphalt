@@ -1,4 +1,5 @@
 // Aufträge, Überfälle und Geschäfte im neuen Land. Ein Auftrag ist eine Liste von Schritten (Art a), eine Ablaufsteuerung spielt sie ab
+import {passt} from './kinder.js';
 import {MB,MAT as M} from './engine.js';
 import {CARS} from './models.js';
 import {G,cl,rnd,hyp,pick} from './state.js';
@@ -84,7 +85,7 @@ const LISTE=[
   {o:'nBank',n:'Zentralbank Falkenstadt',ort:[FA,40],art:'bande',coup:1,geld:25000,b:'Bohrer und Code besorgen, dann in den Tresor. Etwa 25.000 $.',S:()=>[tu(sehen('mine'),'Bohrer im Tagebau stehlen','Bohrer mitnehmen',{cr:[30,'Einbruch',1]}),tu(strasse('Holzhausen',1),'Tresorcode in Holzhausen holen','Code stehlen'),frei,kampf(gw(FA,42,0),'Bankwachen ausschalten',5,{wer:'Bankwachen',hp:120}),tu(gw(FA,42,0),'Bohr das Schloss auf','Bohrer ansetzen',{h:9,cr:[180,'Banküberfall',4]}),tu(gw(FA,42,0,4),'Erste Tasche füllen','Einpacken',{h:4}),tu(gw(FA,42,0,10),'Zweite Tasche füllen','Einpacken',{h:4}),frei,hin(strasse('Birkensee',1),'Übergabe in Birkensee',0,{ohne:1})]},
   {o:'nMuseum',n:'Museumsraub Falkenstein',ort:['Holzhausen',3],art:'bande',coup:1,geld:14000,b:'Im Innenhof des Schlosses liegt die Falkenkrone. Etwa 14.000 $.',S:()=>[tu(strasse('Weidental',1),'Lageplan in Weidental holen','Lageplan nehmen'),kampf({x:-2750,z:-3560},'Wachen im Innenhof ausschalten',4,{wer:'Schlosswachen',hp:110}),tu({x:-2750,z:-3560},'Nimm die Falkenkrone','Vitrine knacken',{h:7,cr:[120,'Museumsraub',3]}),frei,hin(strasse('Tannrode',0),'Übergabe in Tannrode',0,{ohne:1})]},
   {o:'nGeld',n:'Geldtransport A 4',ort:['Weidental',3],art:'bande',coup:1,geld:9000,b:'Sprengladung holen, den Transporter auf der A 4 stoppen. Etwa 9.000 $.',S:()=>[tu(strasse(FA,1),'Sprengladung in Falkenstadt holen','Ladung einpacken'),{a:'stop',p:amWeg(-1370,-3690),t:'Finde den Geldtransporter auf der A 4 und halte ihn an',cr:[120,'Überfall auf Geldtransporter',3]},tu(null,'Sprengladung an die Hecktür','Ladung zünden',{heck:1,h:3,f:s=>boomFX(s.p.x,s.p.y+1,s.p.z,3)}),tu(null,'Pack das Geld ein','Geld einpacken',{heck:1,h:4}),frei,hin(strasse('Steinach',0),'Übergabe in Steinach',0,{ohne:1})]}];
-for(const o of LISTE)FREIZEIT.push({o:o.o,n:o.n,art:o.art,d:o.coup?'Großer Überfall':o.ren?'Rennen':'Auftrag'});
+for(const o of LISTE)FREIZEIT.push({q:o,o:o.o,n:o.n,art:o.art,d:o.coup?'Großer Überfall':o.ren?'Rennen':'Auftrag'});
 // ---------- Geschäfte ----------
 const LADEN=[['gFisch','Fischhalle Eiderfjord','Eiderfjord',3,9500],['gSaege','Holzhandel Holzhausen','Holzhausen',4,8000],['gKohle','Zeche Kohlenbach','Kohlenbach',5,38000],['gSkihuette','Skihütte Hochtal','Hochtal',4,16000],['gEis','Eisbar Nordlicht','Nordlicht',6,7000],['gTurm','Falken-Tower Falkenstadt',FA,30,90000],['gBrau','Brauerei Steinach','Steinach',5,14000],['gCasino','Spielhalle Palmera',PA,30,75000],['gWein','Weingut Rosental','Rosental',3,12000],['gLodge','Lodge Savanna','Lodge Savanna',3,22000],['gJacht','Jachthafen Puerto Sol','Puerto Sol',5,48000],['gCantina','Cantina Santa Rosa','Santa Rosa',5,5000]];
 for(const[k,n,,,p]of LADEN)GESCH[k]={n,p,e:Math.round(p/37/5)*5};
@@ -92,6 +93,6 @@ EXTRA.push(E=>{const B=[new MB(),new MB()],pf=(p,f)=>B[p.z<0?0:1].cyl(p.x+1.1,1.
   for(const o of ORTE_SEHEN)(G.kartenOrte??=[]).push({x:o.x,z:o.z,n:'Fotomotiv '+o.n,art:'foto'})});
 // ---------- Angebote ----------
 ANGEBOTE.push(()=>{const m=G.me,c=m.car;if(G.job||m.x>-6700&&m.z>-2790&&m.z<1290||(c?hyp(c.vx,c.vz):m.v)>4)return null;
-  for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}
+  for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)&&passt({q:o})){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}
   if(!c){const s=st(),F=s.foto||(s.foto=[]);for(const o of ORTE_SEHEN)if(!F.includes(o.k)&&zu(o)<o.r+15)return{t:'Foto machen: '+o.n,f:()=>{F.push(o.k);G.ton?.klick();G.geld(200);if(F.length==ORTE_SEHEN.length){G.geld(5000);G.ton?.jubel();sag('Fotosafari vollständig','Der Reiseverlag zahlt 5.000 $ Bonus.',5)}else sag('Foto für den Reiseführer',`${o.n}: +200 $. Noch ${ORTE_SEHEN.length-F.length} Motive im neuen Land.`,3.5)}}}return null});
 export {LISTE as NEU_AUFTRAEGE,LADEN as NEU_LADEN};

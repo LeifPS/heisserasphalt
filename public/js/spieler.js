@@ -1,4 +1,5 @@
 // Der eigene Spieler: Laufen, Kamera, Waffen, Ein- und Aussteigen, Einsammeln
+import {einschuss} from './schaeden.js';
 import {G,cl,lerp,wd,rnd,hyp,pick,dist,look} from './state.js';
 import {CARS,WAFFEN,FACH} from './models.js';
 import {modell} from './draw.js';
@@ -36,7 +37,7 @@ G.spurSchuss=(ax,ay,az,bx,by,bz)=>{G.spuren.push({a:[ax,ay,az],b:[bx,by,bz],t:G.
 const richt=()=>{const c=G.cam,p=c.pitch;return[Math.sin(c.yaw)*Math.cos(p),Math.sin(p),Math.cos(c.yaw)*Math.cos(p)]};
 export const waffeJetzt=()=>{const m=G.me,w=m.waffe;return m.car&&!['pistole','revolver','mp','leise','gold'].includes(w)?(m.waffen.pistole?'pistole':m.waffen.mp?'mp':m.waffen.revolver?'revolver':m.waffen.gold?'gold':m.waffen.leise?'leise':null):w};
 export function nachladen(selbst){if(selbst!==1&&!G.me.car&&G.zuenden?.())return;const m=G.me,w=waffeJetzt(),d=WAFFEN[w],b=m.waffen[w];if(!d||d.nah||m.lade||b.mag>=d.mag||b.res<=0)return;m.lade=G.t+d.re;m.ladeW=w;G.ton?.lade()}
-function schiesse(){const m=G.me,w=waffeJetzt();if(!w||m.steigt||m.tot||m.liegt>G.t)return;const d=WAFFEN[w],b=m.waffen[w];if(G.t<m.cd||m.lade||d.anlauf&&(m.anl||0)<1)return;const[dx,dy,dz]=richt();G.wutR=d.leise?9:0;
+function schiesse(){if(G.kind)return;const m=G.me,w=waffeJetzt();if(!w||m.steigt||m.tot||m.liegt>G.t)return;const d=WAFFEN[w],b=m.waffen[w];if(G.t<m.cd||m.lade||d.anlauf&&(m.anl||0)<1)return;const[dx,dy,dz]=richt();G.wutR=d.leise?9:0;
   if(d.nah){if(m.car)return;m.cd=G.t+d.rate;m.schlagT=G.t;m.links=!m.links;m.h=G.cam.yaw;G.ton?.schwing();let b2=null,bd=d.range+.3;const pr=(o,art)=>{const e=hyp(o.x-m.x,o.z-m.z);if(e<bd&&Math.abs((o.y||0)-m.y)<1.5&&Math.abs(wd(m.h,Math.atan2(o.x-m.x,o.z-m.z)))<1){bd=e;b2=[art,o]}};for(const p of G.peds.values())if(!p.tot&&!p.liegt)pr(p,'p');for(const s of G.spieler.values())if(!s.tot&&!s.car)pr(s,'s');
     setTimeout(()=>{if(b2){const[a,o]=b2,k=w=='schlaeger'?6:3.2;G.ton?.schlag(o.x,o.z);if(a=='p')G.pedSchaden(o,d.dmg,'ich',Math.sin(m.h)*k,Math.cos(m.h)*k);else{G.netz?.ev({k:'hit',to:o.id,d:d.dmg*.7,w});G.verbrechen(8,'Prügelei')}}else{const c=autoNah(1.6);if(c){schaden(c,w=='schlaeger'?7:2,'ich');G.ton?.krach(c.x,c.z,.3);if(c.drv&&c.ai)c.ai.panik=G.t+8}}},130);return}
   if(b.mag<=0){if(b.res>0)nachladen(1);else{m.cd=G.t+.35;G.ton?.klick()}return}
@@ -48,14 +49,14 @@ function schiesse(){const m=G.me,w=waffeJetzt();if(!w||m.steigt||m.tot||m.liegt>
     if(h.ped){G.hud?.treffer(h.kopf);if(d.taeub)G.betaeube(h.ped,d.taeub);else G.pedSchaden(h.ped,d.dmg*(h.kopf?2.4:1),'ich',ex*(d.pell?3:1.6),ez*(d.pell?3:1.6));
       // Durchschlag: dieselbe Kugel trifft auch, wer dahinter steht
       for(let n=1,t=h.t+.9,q;n<(d.durch||1)&&(q=treffer(sx+ex*t,sy+ey*t,sz+ez*t,ex,ey,ez,d.range)).ped;n++){t+=q.t+.9;G.spurSchuss(bx,by,bz,sx+ex*t,sy+ey*t,sz+ez*t);G.pedSchaden(q.ped,d.dmg*(q.kopf?2.4:1),'ich',ex*1.6,ez*1.6)}}else if(h.sp){G.hud?.treffer(h.kopf);G.netz?.ev({k:'hit',to:h.sp.id,d:d.dmg*(h.kopf?1.6:.75),w});G.verbrechen(10,'Angriff')}
-    else if(h.car){const a=h.car;funken(bx,by,bz,4);G.hud?.treffer();schaden(a,d.dmg*.42,'ich');if(a.own&&a.ai&&!a.ai.pol)a.ai.panik=G.t+12;if(a.own&&a.drv&&a.drv.t!='me'&&by>a.y+modell(a.kind).H*.55&&a.kind!='panzer'&&a.kind!='heli'&&Math.random()<d.dmg/140){const pol=a.drv.t=='cop';a.drv=null;a.th=.2;a.ai=null;a.hb=0;pol?G.verbrechen(60,'Polizist getötet',3,{laut:1}):G.verbrechen(40,'Mord',2)}}
+    else if(h.car){const a=h.car;funken(bx,by,bz,4);einschuss(a,bx,by,bz);G.hud?.treffer();schaden(a,d.dmg*.42,'ich');if(a.own&&a.ai&&!a.ai.pol)a.ai.panik=G.t+12;if(a.own&&a.drv&&a.drv.t!='me'&&by>a.y+modell(a.kind).H*.55&&a.kind!='panzer'&&a.kind!='heli'&&Math.random()<d.dmg/140){const pol=a.drv.t=='cop';a.drv=null;a.th=.2;a.ai=null;a.hb=0;pol?G.verbrechen(60,'Polizist getötet',3,{laut:1}):G.verbrechen(40,'Mord',2)}}
     else if(h.wand){funken(bx,by,bz,3);rauch(bx,by,bz,.18,.55,.6,.5)}}
   G.wutR=0;if(!d.leise){G.verbrechen(4,'Schüsse');if(G.t-(G.panT||-9)>.6){G.panT=G.t;panik(m.x,m.z,34)}}if(b.mag<=0&&b.res>0)nachladen(1);G.hud?.waffe()}
 // Waffenwahl: neun Fächer, jedes merkt sich die zuletzt benutzte Waffe
 const nimmW=w=>{const m=G.me;m.waffe=w;m.lade=0;(m.fach=m.fach||{})[FACH.findIndex(L=>L.includes(w))]=w;G.hud?.waffe()};
 export const imFach=i=>{const m=G.me,L=FACH[i],a=m.fach?.[i];return L.includes(m.waffe)?m.waffe:m.waffen[a]?a:L.find(w=>m.waffen[w])||L[0]};
-export function fach(i){const m=G.me;if(i<0)i=FACH.findIndex(L=>L.includes(m.waffe));const L=FACH[i].filter(w=>m.waffen[w]),k=L.indexOf(m.waffe);if(!L.length||k>=0&&L.length<2)return;nimmW(k<0?imFach(i):L[(k+1)%L.length]);if(L.length>1)G.hud?.meldung(WAFFEN[m.waffe].n,'',.9)}
-export function wechsel(r){const m=G.me,L=FACH.flat().filter(w=>m.waffen[w]);let i=L.indexOf(m.waffe);nimmW(L[(i+r+L.length)%L.length])}
+export function fach(i){if(G.kind)return;const m=G.me;if(i<0)i=FACH.findIndex(L=>L.includes(m.waffe));const L=FACH[i].filter(w=>m.waffen[w]),k=L.indexOf(m.waffe);if(!L.length||k>=0&&L.length<2)return;nimmW(k<0?imFach(i):L[(k+1)%L.length]);if(L.length>1)G.hud?.meldung(WAFFEN[m.waffe].n,'',.9)}
+export function wechsel(r){if(G.kind)return;const m=G.me,L=FACH.flat().filter(w=>m.waffen[w]);let i=L.indexOf(m.waffe);nimmW(L[(i+r+L.length)%L.length])}
 G.beute=p=>{const g=(p.typ=='zivil'?8+p.seed%45:p.typ=='gang'?70+p.seed%90:30+p.seed%50)*(G.me.waffe=='gold'?3:1);G.pick.push({x:p.x+rnd(-.5,.5),z:p.z+rnd(-.5,.5),y:p.y,g,t:G.t});if(p.waffe)G.pick.push({x:p.x+rnd(-.8,.8),z:p.z+rnd(-.8,.8),y:p.y,w:p.waffe,a:WAFFEN[p.waffe].mag*2,t:G.t})};
 // ---------- Schritt ----------
 export function spielerSchritt(dt){const m=G.me,c=G.cam;m.stehtT=0;
@@ -63,7 +64,7 @@ export function spielerSchritt(dt){const m=G.me,c=G.cam;m.stehtT=0;
   if(G.t-(G.festT||0)>.4)G.fest=Math.max(0,(G.fest||0)-dt*2);if(m.hp<50&&G.t-(m.letzterT||0)>7)m.hp=Math.min(50,m.hp+dt*4);
   if(m.lade&&G.t>m.lade){const d=WAFFEN[m.ladeW],b=m.waffen[m.ladeW];if(b){const n=Math.min(d.mag-b.mag,b.res);b.mag+=n;b.res-=n}m.lade=0;G.hud?.waffe()}
   if(m.fahrt){G.fahrtSchritt(m.fahrt);return}if(m.steigt){steigSchritt(dt);return}const an=!G.pause&&!G.menu,w=an&&(T.has('KeyW')||T.has('ArrowUp')),s=an&&(T.has('KeyS')||T.has('ArrowDown')),a=an&&(T.has('KeyA')||T.has('ArrowLeft')),d=an&&(T.has('KeyD')||T.has('ArrowRight'));
-  G.zielt=an&&M.r&&!WAFFEN[m.waffe].nah&&!m.car;
+  G.zielt=!G.kind&&an&&M.r&&!WAFFEN[m.waffe].nah&&!m.car;
   if(m.car){const k=m.car;k.th=(w?1:0)-(s?1:0);k.st=(a?1:0)-(d?1:0);k.hb=an&&T.has('Space')?1:0;k.boost=1;m.x=k.x;m.z=k.z;m.y=k.y;m.v=0;m.h=k.h;if(k.kind=='panzer'){k.aim+=cl(wd(k.aim,c.yaw),-dt*1.6,dt*1.6);k.nick=c.pitch+.1;if(M.l&&an&&G.t>m.cd){m.cd=G.t+1.7;panzerSchuss(k,'ich');G.schussT=G.t;G.verbrechen(20,'Panzerbeschuss',4,{laut:1});panik(k.x,k.z,60)}}else if(M.l&&an)schuss1();if(k.hp<=0&&k.boomT&&!k.warn){k.warn=1;G.hud?.meldung('Raus da!','Dein Auto fliegt gleich in die Luft.')}if(k.wreck)aussteigen();else if(G.sturz){G.sturz=0;const v=hyp(k.vx,k.vz);aussteigen();m.liegt=G.t+1.5;m.kvx=k.vx*.7;m.kvz=k.vz*.7;G.ichSchaden(8+v*.8,'Motorradsturz')}return}G.sturz=0;if(G.schwimm(dt,{w,s,a,d,an}))return;
   let mx=0,mz=0;if(m.liegt>G.t){m.fall=Math.min(1,m.fall+dt*8);m.kvx*=1-2*dt;m.kvz*=1-2*dt;mx=m.kvx;mz=m.kvz;m.v=0}else{const f=(w?1:0)-(s?1:0),r=(d?1:0)-(a?1:0),S=Math.sin(c.yaw),K=Math.cos(c.yaw);let x=S*f-K*r,z=K*f+S*r;const l=hyp(x,z);const zi=G.zielt||G.t-(m.schussT||-9)<.8,lauf=an&&(T.has('ShiftLeft')||T.has('ShiftRight')),v=l?(zi?2.3:lauf?6.4:3.5)*(WAFFEN[m.waffe].anlauf?m.anl>0?.55:.65:1):0;if(l){x/=l;z/=l;if(!zi)m.h+=wd(m.h,Math.atan2(x,z))*Math.min(1,dt*12)}if(zi)m.h+=wd(m.h,c.yaw)*Math.min(1,dt*18);m.mx=lerp(m.mx,x*v,Math.min(1,dt*11));m.mz=lerp(m.mz,z*v,Math.min(1,dt*11));mx=m.mx;mz=m.mz;m.v=hyp(mx,mz);m.gang+=m.v*dt*2.75}
   m.x+=mx*dt;m.z+=mz*dt;const am=m.y<=hoehe(m.x,m.z,m.y)+.03;if(an&&T.has('Space')&&am&&!m.liegt){m.vy=5.2}m.vy-=14*dt;const h0=hoehe(m.x,m.z,m.y);if(m.vy<-7&&m.y-h0>6)m.schirm=1;if(m.schirm){m.vy=Math.max(m.vy,-4.4);if(m.y-h0<.4)m.schirm=0}m.y+=m.vy*dt;const h=hoehe(m.x,m.z,m.y);if(m.y<=h){if(m.vy<-11)G.ichSchaden((-m.vy-10)*7,'Sturz');m.y=h;m.vy=0}else if(m.y-h<.32&&m.vy<=0){m.y=lerp(m.y,h,Math.min(1,dt*14))}m.luft=m.y-h>.35;
