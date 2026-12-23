@@ -200,7 +200,8 @@ export function strasse(x,z){let b=null,bd=1e9;const X=Math.floor(x/Z),Y=Math.fl
 export function fahrHoehe(k,i,x,z){if(!k.h)return .2;const p=k.p,f=(u,v)=>{const X=p[v][0]-p[u][0],Z=p[v][1]-p[u][1],l=X*X+Z*Z||1,t=((x-p[u][0])*X+(z-p[u][1])*Z)/l;return t<0?null:k.h[u]+(k.h[v]-k.h[u])*Math.min(1,t)};return(i<p.length-1?f(i,i+1):null)??(i>0?f(i-1,i):null)??k.h[i]}
 // Oberste Fahrbahn an (x,z), die nicht höher als y+1.4 liegt (y fehlt: nur ebenerdig); 0 = keine
 export function fahrbahn(x,z,y=.2){let best=0;const X=Math.floor(x/Z),Y=Math.floor(z/Z),M=new Map();for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=zell.get((X+i)*1000+Y+j);if(L)for(const q of L){const d=(q[0]-x)**2+(q[1]-z)**2,a=M.get(q[2]);if(!a||d<a[0])M.set(q[2],[d,q[3]])}}for(const[id,[d,i]]of M){const k=KA[id],w=BREIT[k.typ]+.8;if(d>w*w+9)continue;if(k.h){if(d>(w+.2)**2)continue}else if(d>w*w)continue;const h=fahrHoehe(k,i,x,z);if(h<=y+1.4&&h>best)best=h}return best}
-export const aufStrasse=(x,z,mehr=0)=>{const s=strasse(x,z);return!!s&&s.d<BREIT[KA[s.k].typ]+.8+mehr};
+// Jede Straße in Reichweite zählt, nicht nur die nächste: neben einer schmalen Rampe liegt oft noch die breite Autobahn
+export const aufStrasse=(x,z,mehr=0)=>{const X=Math.floor(x/Z),Y=Math.floor(z/Z);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=zell.get((X+i)*1000+Y+j);if(L)for(const q of L){const w=BREIT[KA[q[2]].typ]+.8+mehr,a=q[0]-x,b=q[1]-z;if(a*a+b*b<w*w)return true}}return false};
 // befestigte Plätze (Landebahn, Raststätte, Fahrerlager)
 export const BASIS=[-3216,-1186,-3006,-986],PLATZ=[[-1730,352,-1330,392],[-1540,392,-1330,424],[-2140,-800,-1980,-760],BASIS];
 // Westland: Wüstenflugplatz, Vorfeld, Solarpark, Autokino, Steinbruchsohle
