@@ -2,7 +2,8 @@
 import {MB,M4,MAT,rgb} from './engine.js';
 import {BAEUME} from './models.js';
 import {W,boden,aussen,rng,RA} from './world.js';
-import {seeTiefe,kueste,vorort,aufStrasse,aufPlatz,gleisD,bergH,inBerg} from './land.js';
+import {seeTiefe,kueste,vorort,aufStrasse,aufPlatz,gleisD,bergH,inBerg,KAI,WPLATZ} from './land.js';
+const WEG=[...KAI,...WPLATZ];
 import {G} from './state.js';
 const m1=M4.id(),z2=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
 // ---------- Bäume ----------
@@ -30,6 +31,8 @@ function grasBau(E){const o={noShadow:1,halt:1};gr={art:[E.mesh(halme(9,.30,.42,
   const b=new MB();for(let i=0;i<5;i++){const a=i*1.3,x=Math.cos(a)*.3*(i%2+.4),z=Math.sin(a)*.3*(i%2+.4),y=.24+(i%3)*.06;b.cyl(x,y/2,z,.012,.01,y,'#4f7a38',0,3,'y',0).cyl(x,y,z,.012,.055,.035,'#ffffff',MAT.STOFF,6).cyl(x,y+.02,z,.02,.02,.02,'#e8b820',0,5)}gr.art.push(E.mesh(b,o))}
 // Was wächst hier? 0 nichts, 1 Wiese, 2 Getreide, 3 Rüben
 function wuchs(x,z){if(aussen(x,z)>41)return 0;if(x>-RA)return G.istGras?.(x,z)?1:0;for(const f of FELDER)if(x>f[0]&&x<f[2]&&z>f[1]&&z<f[3]){if(x<f[0]+.8||x>f[2]-.8||z<f[1]+.8||z>f[3]-.8)return 0;const c=f[4];return c=='#a38a5c'||c=='#94703f'?0:c=='#8fa94a'||c=='#7f9f44'?3:2}
+  // Westland: nur wo der Boden grün ist, nicht in Wüste, Salzsee und Hafen
+  if(x<-3690){for(const q of WEG)if(x>q[0]-1&&x<q[2]+1&&z>q[1]-1&&z<q[3]+1)return 0;if(W.bodenWest){const c=W.bodenWest(x,z);if(c[1]<c[0]*.965)return 0}}
   if(kueste(x,z)>38||vorort(x,z,9)||aufPlatz(x,z,1)||seeTiefe(x,z)>0||gleisD(x,z)<4||aufStrasse(x,z,.4))return G.istGras?.(x,z)&&vorort(x,z)?1:0;
   if(inBerg(x,z)){const h=bergH(x,z);if(h>100||Math.abs(bergH(x+3,z)-h)+Math.abs(bergH(x,z+3)-h)>2.6)return 0}return 1}
 function grasZeichne(E,c){if(!gr)grasBau(E);const an=E.eff.gras&&c.y<30+boden(c.x,c.z);if(!an){for(const m of gr.art)m.c=0;gr.x=1e9;return}

@@ -9,7 +9,7 @@ export const SCHILDER=[],SCHRIFT=[];
 // Vorrat an Kennzeichen: jedes Auto bekommt eins davon, sichtbar vorn und hinten
 export const KZL=Array.from({length:96},(_,i)=>{const h=Math.imul(i+11,2654435761)>>>0,B='ABCDEFGHJKLMNPRSTUVWXYZ',O=['K','GL','LEV','BM','MR','AB','FB','SU'];return`${O[i%8]} ${B[(h>>>4)%23]}${B[(h>>>10)%23]} ${10+(h>>>15)%980}`});
 export function makeAtlas(){
-  const S=2048,HO=6144,cv=document.createElement('canvas');cv.width=S;cv.height=HO;const g=cv.getContext('2d');let x=4,y=4,row=0;
+  const S=2048,HO=7168,cv=document.createElement('canvas');cv.width=S;cv.height=HO;const g=cv.getContext('2d');let x=4,y=4,row=0;
   const put=(name,w,h,fn)=>{if(x+w+8>S){x=4;y+=row+8;row=0}g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();fn(w,h);g.restore();if(y+h>HO)console.warn('Atlas voll',name);UV[name]=[(x+1)/S,(y+1)/HO,(x+w-1)/S,(y+h-1)/HO,w/h];x+=w+8;row=Math.max(row,h)};
   const txt=(t,w,h,c,k=.72,f='900',ff='"Arial Narrow",Arial,sans-serif')=>{g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';let s=h*k;g.font=`${f} ${s}px ${ff}`;const m=g.measureText(t).width;if(m>w*.92){s*=w*.92/m;g.font=`${f} ${s}px ${ff}`}g.fillText(t,w/2,h/2+s*.05)};
   const sign=(n,t,bg,fg,w=512,h=112,o={})=>put(n,w,h,(W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);if(o.rand){g.strokeStyle=o.rand;g.lineWidth=8;g.strokeRect(8,8,W-16,H-16)}txt(t,W,H,fg,o.k||.66,o.f||'900',o.ff)});

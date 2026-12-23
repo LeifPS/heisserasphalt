@@ -23,3 +23,10 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - Neue Karte, Bahn und Busse sind solo getestet; zu zweit nur die alten Funktionen und der Bankraub.
 - Mitspieler sehen Wachleute bei Überfällen wahrscheinlich nicht.
 - Noch nichts auf dem echten PC geprüft (Leistung mit der größeren Karte!).
+
+## Nachtrag 23.12.
+- Neu: `gefaengnis.js` (Insel Felsgrund, Haft, Ausbruch), `boote.js`, `gelaende.js` (Kartenbild in Kacheln und Formen), `westaktiv.js` (Aufträge im Westland), `tafeln.js` (Abfahrtstafeln).
+- `EXTRA` baut Orte, `SPAET` läuft danach, wenn alle Orte feststehen (neue Aktivitäten dort eintragen).
+- Schilder-Atlas ist 2048 x 7168. Meldet der Browser „Atlas voll“, in `models.js` HO erhöhen (höchstens 8192).
+- Tests: `test/skripte/gefaengnis.mjs`, `westaktiv.mjs`, `karte.mjs`, `boote.mjs`.
+- Offen: nur noch `werkstatt/story`.

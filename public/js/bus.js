@@ -16,7 +16,9 @@ export const LINIEN=[
   {nr:'3',n:'Marienthal – Altenburg',f:'#e08a1e',H:[['Marienthal Markt',1,2,'x','Marienthal'],['Grubenfeld',0,1,'x','Grubenfeld'],['Fischbach Bahnhof',1,1,'x','Fischbach'],['Fischbach Hafen',1,1,'z','Fischbach'],['Altenburg Markt',1,0,'z','Altenburg'],['Altenburg Süd',0,3,'x','Altenburg']]},
   {nr:'4',n:'Hbf – Talheim',f:'#2fa05a',H:[HBF,['Möwitz',0,1,'x','Möwitz'],['Kiefernau',1,0,'z','Kiefernau'],['Neustadt Bahnhof',4,2,'x','Neustadt'],['Neustadt Zentrum',2,2,'x','Neustadt'],['Talheim',1,1,'z','Talheim']]},
   {nr:'5',n:'Uferpark – Möwenholm',f:'#8a4fc0',H:[['Uferpark',0,4,'z'],['Seebach',1,0,'x','Seebach'],['Sonnenstrand',1,1,'x','Sonnenstrand'],['Möwenholm',0,1,'x','Möwenholm']]},
-  {nr:'6',n:'Neustadt – Nordholm – Talheim',f:'#1fa3a3',H:[['Neustadt Zentrum',2,2,'x','Neustadt'],['Nordholm Hafen',1,1,'x','Nordholm'],['Talheim',1,1,'z','Talheim']]}];
+  {nr:'6',n:'Neustadt – Nordholm – Talheim',f:'#1fa3a3',H:[['Neustadt Zentrum',2,2,'x','Neustadt'],['Nordholm Hafen',1,1,'x','Nordholm'],['Talheim',1,1,'z','Talheim']]},
+  {nr:'7',n:'Kronhafen – Sandbucht',f:'#c8641e',H:[['Kronhafen Rathaus',4,4,'x','Kronhafen'],['Kronhafen Hafen',6,5,'z','Kronhafen'],['Sandbucht Strand',1,1,'x','Sandbucht']]},
+  {nr:'8',n:'Kronhafen – Rebental – Klippenau',f:'#7a5ad0',H:[['Kronhafen Rathaus',4,4,'x','Kronhafen'],['Rebental',0,1,'x','Rebental'],['Klippenau',1,1,'x','Klippenau']]}];
 SCHILDER.push(...LINIEN.map((l,i)=>['linie'+i,`${l.nr}  ${l.n}`,'#111417','#ffb52e',420,60]),['hst','H','#ffd21a','#1f7a34',66,66]);
 const P2=36,ort=h=>{const v=h[4]?VORORTE[V(h[4])]:null,X=v?vkx(v,h[1]):knoten(h[1]),Z=v?vkz(v,h[2]):knoten(h[2]);return h[3]=='x'?{n:h[0],x:X+P2,z:Z}:{n:h[0],x:X,z:Z+P2}};
 // Weg einer Linie: das Verkehrs-Navi einmal rundherum fahren lassen und alle Punkte festhalten

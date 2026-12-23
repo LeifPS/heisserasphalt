@@ -17,7 +17,7 @@ function zeuge(){const m=G.me,r=G.t-(G.schussT??-99)<2?75:G.wutR?14:32;if(G.ster
 // p = Schwere, was = Text, min = so viele Sterne gibt es mindestens, o.laut = fällt auch ohne Zeugen auf,
 // o.funk = ohne Zeugen erst nach so vielen Sekunden, o.leiche = kann später entdeckt werden
 const spaeter=[],leichen=[];let lT=0;
-G.verbrechen=(p,was,min=0,o={})=>{const m=G.me;if(m.tot||G.imKnast?.(was))return;if(!o.laut&&!zeuge()){if(o.funk)spaeter.push({t:G.t+o.funk,p,was,min});else if(o.leiche)leichen.push({q:o.leiche,t:G.t,was,min});return}
+G.verbrechen=(p,was,min=0,o={})=>{const m=G.me;if(m.tot||G.sport||G.imKnast?.(was))return;if(!o.laut&&!zeuge()){if(o.funk)spaeter.push({t:G.t+o.funk,p,was,min});else if(o.leiche)leichen.push({q:o.leiche,t:G.t,was,min});return}
   G.hitze=Math.min(480,Math.max(G.hitze+p,STUFE[min]));let s=0;while(s<5&&G.hitze>=STUFE[s+1])s++;if(!o.still)gesichtet();if(s>G.sterne){for(const c of G.cars.values())if(c.own&&c.ai?.streife&&c.drv&&dist(c,m)<150){Object.assign(c.ai,{streife:0,pol:1,crew:2,st:0});c.siren=1}G.sterne=s;G.hud?.stern(s,was);G.ton?.stern()}G.unge=0;G.abT=0;G.letzte={x:m.x,z:m.z}};
 G.mord=q=>{const pol=q.typ=='cop'||q.typ=='swat';if(pol)G.verbrechen(60,'Polizist getötet',3,{funk:9});else if(q.typ=='gang')G.verbrechen(9,'Schießerei');else G.verbrechen(40,q.typ=='verk'?'Verkäufer getötet':'Mord',2,{leiche:q})};
 G.diebstahl=k=>{if(k=='panzer')G.verbrechen(60,'Panzer gestohlen',5,{laut:1});else if(k=='heli')G.verbrechen(60,'Polizeihubschrauber gestohlen',4,{laut:1});else if(CARS[k].flug)G.verbrechen(50,'Hubschrauber gestohlen',3,{funk:25});else G.verbrechen(45,'Polizeifahrzeug gestohlen',3,{funk:12})};
