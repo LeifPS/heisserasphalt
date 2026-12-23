@@ -3,12 +3,14 @@ import {MB,M4,MAT} from './engine.js';
 import {decal,SCHILDER,CARS} from './models.js';
 import {G,cl,hyp,rnd,pick} from './state.js';
 import {W,EXTRA,knoten,nah} from './world.js';
-import {VORORTE,vkx,vkz,vmx,vmz,KN,KA,knotenBei,draussen} from './land.js';
+import {VORORTE,vkx,vkz,vmx,vmz,KN,KA,knotenBei,draussen,zelle} from './land.js';
 import {route,neueKi} from './ki.js';
 import {neuesAuto,vF} from './physik.js';
 import {modell} from './draw.js';
 const V=n=>VORORTE.findIndex(v=>v.n==n);
 // Haltestelle: [Name, i, j, Achse, Ort?] = Mitte des Straßenstücks ab Kreuzung (i,j)
+// Haltestelle mitten im Ort: waagerechtes Straßenstück mit Häusern auf beiden Seiten, möglichst nah an der Ortsmitte
+const mitte=n=>{const v=VORORTE[V(n)];let b=null,d=1e9;for(let j=0;j<=v.nj;j++)for(let i=0;i<v.ni;i++){const o=zelle(v,i,j-1),u=zelle(v,i,j);if(!o&&!u)continue;const e=Math.hypot(i+.5-v.ni/2,j-v.nj/2)+(o&&u?0:1.5);if(e<d){d=e;b=[n,i,j,'x',n]}}return b};
 const HBF=['Hauptbahnhof',0,1,'z'];
 export const LINIEN=[
   {nr:'1',n:'Stadtring',f:'#e23b2e',ring:1,H:[HBF,['Krause',2,3,'x'],['Stadtbank',4,3,'x'],['Klinik',5,4,'x'],['Strand',8,4,'z'],['Kraftwerk',7,7,'x'],['Stadion',3,7,'x'],['Hafen',1,7,'x'],['Uferpark',0,4,'z']]},
@@ -26,8 +28,24 @@ export const LINIEN=[
   {nr:'13',n:'Palmera – Santa Rosa – Savanna',f:'#c84ab0',H:[['Palmera Boulevard',2,4,'x','Palmera'],['Santa Rosa',1,1,'x','Santa Rosa'],['Olivera',1,1,'x','Olivera'],['Lodge Savanna',1,1,'x','Lodge Savanna']]},
   {nr:'14',n:'Nordlicht – Eiderfjord',f:'#5ac8c8',H:[['Nordlicht Hafen',1,1,'x','Nordlicht'],['Tannrode',1,1,'x','Tannrode'],['Eiderfjord',1,1,'x','Eiderfjord']]},
   {nr:'15',n:'Dorado Ring',f:'#ffcf3a',ring:1,H:[['Dorado Boulevard',5,4,'x','Dorado'],['Dorado Casino',8,3,'z','Dorado'],['Dorado Nord',4,1,'x','Dorado'],['Dorado West',2,4,'z','Dorado']]},
-  {nr:'16',n:'Dorado – San Telmo – Palmares',f:'#ff7a5a',H:[['Dorado Boulevard',5,4,'x','Dorado'],['San Telmo',1,1,'x','San Telmo'],['Palmares',1,1,'x','Palmares']]}];
-SCHILDER.push(...LINIEN.map((l,i)=>['linie'+i,`${l.nr}  ${l.n}`,'#111417','#ffb52e',420,60]),['hst','H','#ffd21a','#1f7a34',66,66]);
+  {nr:'16',n:'Dorado – San Telmo – Palmares',f:'#ff7a5a',H:[['Dorado Boulevard',5,4,'x','Dorado'],['San Telmo',1,1,'x','San Telmo'],['Palmares',1,1,'x','Palmares']]},
+  {nr:'17',n:'Dorado – Mesa Verde – Rotklipp',f:'#3fae8a',H:[['Dorado Boulevard',5,4,'x','Dorado'],mitte('Dorado Norte'),mitte('Mesa Verde'),mitte('Rotklipp')]},
+  {nr:'18',n:'Dorado – Kupferberg – Dos Palmas',f:'#b0622a',H:[['Dorado Boulevard',5,4,'x','Dorado'],mitte('Mirador'),mitte('Kupferberg'),mitte('Dos Palmas')]},
+  {nr:'19',n:'Dorado – Jadehain – Palmares',f:'#4f9a3a',H:[['Dorado Boulevard',5,4,'x','Dorado'],mitte('Dorado Sur'),mitte('Selva Alta'),mitte('Jadehain'),['Palmares',1,1,'x','Palmares']]},
+  {nr:'20',n:'Dorado – Oase – Salzgrund',f:'#3a8fc8',H:[['Dorado Boulevard',5,4,'x','Dorado'],mitte('Oase Serena'),mitte('Salzgrund')]},
+  {nr:'21',n:'San Telmo – Costa Brisa – Bahía Azul',f:'#d0507a',H:[['San Telmo',1,1,'x','San Telmo'],mitte('Costa Brisa'),mitte('Bahía Azul')]},
+  {nr:'22',n:'Dos Palmas – Kap Horizont – Jadehain',f:'#7a6ad8',H:[mitte('Dos Palmas'),mitte('Kap Horizont'),mitte('Jadehain')]},
+  {nr:'23',n:'Rotklipp – Puerto Oro – Kupferberg',f:'#c89a1e',H:[mitte('Rotklipp'),mitte('Puerto Oro'),mitte('Kupferberg')]},
+  {nr:'24',n:'Kronhafen – Dürrbach – Silberstein',f:'#8a7a5a',H:[['Kronhafen Rathaus',4,4,'x','Kronhafen'],mitte('Dürrbach'),mitte('Silberstein')]},
+  {nr:'25',n:'Palmera – Las Flores – Puerto Sol',f:'#e06a3a',H:[['Palmera Boulevard',2,4,'x','Palmera'],mitte('Palmera Sur'),['Rosental',1,1,'x','Rosental'],mitte('Las Flores'),mitte('Puerto Sol')]},
+  {nr:'26',n:'Weizenfeld – San Isidro – Punta Arena',f:'#5a8ad8',H:[['Weizenfeld',1,1,'x','Weizenfeld'],mitte('San Isidro'),mitte('Aschbach'),mitte('Punta Arena')]},
+  {nr:'27',n:'Santa Rosa – Villa Verde – Weizenfeld',f:'#6fae2f',H:[['Santa Rosa',1,1,'x','Santa Rosa'],mitte('Villa Verde'),['Weizenfeld',1,1,'x','Weizenfeld']]},
+  {nr:'28',n:'Laguna – Monte Claro – Savanna',f:'#a85ac8',H:[mitte('Laguna'),mitte('Monte Claro'),['Lodge Savanna',1,1,'x','Lodge Savanna']]},
+  {nr:'29',n:'Falkenstadt – Grenzwald – Holzhausen',f:'#2fa8a0',H:[['Falkenstadt Hbf',5,8,'x','Falkenstadt'],mitte('Falkenau'),mitte('Grenzwald'),['Holzhausen',1,1,'x','Holzhausen']]},
+  {nr:'30',n:'Tannrode – Tannberg – Seeblick',f:'#5f7fd0',H:[['Tannrode',1,1,'x','Tannrode'],mitte('Silbertal'),mitte('Tannberg'),['Steinach Markt',1,2,'x','Steinach'],mitte('Seeblick')]},
+  {nr:'31',n:'Nordlicht – Eisbucht',f:'#8ac8e8',H:[['Nordlicht Hafen',1,1,'x','Nordlicht'],mitte('Eisbucht')]},
+  {nr:'32',n:'Kohlenbach – Moosbach – Holzhausen',f:'#9a6a3a',H:[['Kohlenbach Werk',1,1,'x','Kohlenbach'],mitte('Moosbach'),['Holzhausen',1,1,'x','Holzhausen']]}];
+SCHILDER.push(...LINIEN.map((l,i)=>['linie'+i,`${l.nr}  ${l.n}`,'#111417','#ffb52e',280,40]),['hst','H','#ffd21a','#1f7a34',66,66]);
 const P2=36,ort=h=>{const v=h[4]?VORORTE[V(h[4])]:null,X=v?vkx(v,h[1]):knoten(h[1]),Z=v?vkz(v,h[2]):knoten(h[2]);return h[3]=='x'?{n:h[0],x:X+P2,z:Z}:{n:h[0],x:X,z:Z+P2}};
 // Weg einer Linie: das Verkehrs-Navi einmal rundherum fahren lassen und alle Punkte festhalten
 function bauLinie(l){const S=l.H.map(ort),R=l.ring?S:[...S,...S.slice(1,-1).reverse()];l.S=R;const h=l.H[0],v=h[4]?VORORTE[V(h[4])]:null;let ai;if(v){const a=v.K(h[1],h[2]),b=h[3]=='x'?v.K(h[1]+1,h[2]):v.K(h[1],h[2]+1),k=KA.find(k=>k.a==a&&k.b==b);ai={pfad:[],g:{k:k.id,r:1},spur:0,v:10.5}}else{ai=neueKi(h[1]+(h[3]=='x'?1:0),h[2]+(h[3]=='z'?1:0),h[3]=='x'?[1,0]:[0,1]);ai.spur=0}
@@ -49,7 +67,7 @@ EXTRA.push(E=>{const c=new MB(),da=[];LINIEN.forEach((l,i)=>{bauLinie(l);l.i=i;f
   // Busbahnhof am Hauptbahnhof
   const o=W.bhf.find(b=>b.n=='Asterburg');W.orte.jobBus={x:-312,z:o.z+13};W.park.push({x:-316,z:o.z-4,h:0,fest:'bus'});{const b=new MB();b.poly([[-321,.165,o.z-18],[-295,.165,o.z-18],[-295,.165,o.z+18],[-321,.165,o.z+18]],'#6c6d6f',MAT.ASPHALT);E.mesh(b,{stat:1,noShadow:1})}
 });
-export const linieVon=c=>{const m=/^b(\d)-/.exec(c.id);return m&&c.kind=='bus'?LINIEN[+m[1]]:null};
+export const linieVon=c=>{const m=/^b(\d+)-/.exec(c.id);return m&&c.kind=='bus'?LINIEN[+m[1]]:null};
 // ---------- Jeder Schritt: Busse in der Nähe aufstellen ----------
 let bT=0;
 export function busSchritt(dt){bT-=dt;if(bT>0)return;bT=.4;const m=G.me,E=G.E;

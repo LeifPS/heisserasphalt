@@ -14,6 +14,12 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - [x] Wald in Straßennähe deutlich dichter, Alleen, Büsche. (172 Plätze; Schilder-Atlas jetzt zu 97 % voll, für neue Schilder `HO` in models.js erhöhen.)
 - [x] **Landform realistischer:** (Abstandsfelder in `neugeo.js`, Erzeuger in `werkstatt/kueste`) Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
 
+### RE 4 und Buslinien 17–32 (gebaut, 23.12.)
+- [x] **RE 4** Marienthal Hbf – Rebental – Klippenau – Rotklipp – Dorado Hbf – Mirador – Kap Horizont (11,9 km, 1,7 km über das Meer), Trasse mit `test/skripte/trasse4.mjs`; Halle am Hbf auf vier Gleispaare verbreitert, Brücke über die A 4 in Fernwest
+- [x] 16 neue Buslinien, jeder Ort hat eine Haltestelle (`mitte('Ort')` in `bus.js` sucht sie selbst). Prüfen: `bahn4.mjs` (Bilder, Zugabstände, ganze Mitfahrt), `schiene4.mjs [16-32]` (Mitfahrt je Linie), `busstau.mjs <Index>` (wer hängt wovor)
+- [x] Schild-Atlas lief über: Anzeigen der Linien kleiner, Füllstand jetzt 99 % (`UV._voll`). Neue Schilder nur noch, wenn andere schrumpfen
+- [ ] Zwei Uferfelsen westlich von Klippenau (-5805,-1915 und -6024,-1713) streifen den Rand der RE-4-Gleise
+
 ### Etappe B: drei Bahnlinien mit Hauptbahnhof (gebaut)
 - [x] `LINIEN_B` in `land.js` (Trassen in `gleisdaten.js`, gesucht mit `test/skripte/kolbild.mjs` + `trasse.mjs`): **RE 1 Nord–Süd** Palmera – … – Marienthal Hbf – Talheim – Nordholm Süd – Steinach – Nordlicht; **RE 2 West–Ost** Silberstein – Dürrbach – Kronhafen – Marienthal Hbf – Lindenau – Möwitz; **RE 3 quer** Marienthal Hbf – Asterburg – … – Kohlenbach.
 - `gleisP(linie,s,o)` liefert auch die Höhe `y`; RE 2 fährt über das Wasser auf einer 6 m hohen Brücke. `KREUZ` = ebenerdige Kreuzungen zweier Linien, der Fahrplan (Takt 112 s) verschiebt die Linien so, dass dort nie zwei Züge zugleich sind.
