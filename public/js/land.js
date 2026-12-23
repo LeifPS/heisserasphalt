@@ -34,7 +34,7 @@ export const VORORTE=[
   {n:'Nordholm',x:-1500,z:-2640,art:'hafen',plan:['fRo','RUT']},
   {n:'Talheim',x:-1950,z:-1700,art:'berg',plan:['cR','tM','Rt']},
   {n:'Möwenholm',x:-2230,z:1860,art:'strand',plan:['Yf','RV']},
-  {n:'Kronhafen',x:-4456,z:250,art:'stadt',west:1,plan:['.ak..k.','..kSDaH','kPDzDSW','.kDZDNk','.aSyDkk','kJCEPkI','a.TOSFI','....a..']},
+  {n:'Kronhafen',x:-4456,z:250,art:'stadt',west:1,plan:['.ak..k.','..kSDaH','kPDzDSW','.kDZDNk','.aSyDkk','.JCEPkI','..TOSFI','....a..']},
   {n:'Sandbucht',x:-4680,z:900,art:'strand',west:1,plan:['VhNR','oYPo']},
   {n:'Dürrbach',x:-5560,z:-235,art:'wueste',west:1,plan:['mwl','lTw']},
   {n:'Silberstein',x:-6000,z:-180,art:'geist',west:1,plan:['vx','.v']},

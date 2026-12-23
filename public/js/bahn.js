@@ -13,6 +13,8 @@ const VM=32,AB=.85,HALT=17,WENDE=26,SP=2.2;export const ZL=38,NZ=4;
 const EV=[];{let t=0;const n=GL.st.length,leg=(a,b)=>{const d=Math.abs(b-a),z=d>VM*VM/AB?d/VM+VM/AB:2*Math.sqrt(d/AB);EV.push({t0:t,t1:t+z,a,b,d,dir:b>a?1:-1});t+=z};
   const halt=(i,dir,z)=>{EV.push({t0:t,t1:t+z,i,dir});t+=z};for(let i=0;i<n;i++){halt(i,i==n-1?-1:1,i==0||i==n-1?WENDE:HALT);if(i<n-1)leg(GL.st[i].s,GL.st[i+1].s)}for(let i=n-1;i>0;i--){leg(GL.st[i].s,GL.st[i-1].s);if(i>1)halt(i-1,-1,HALT)}EV.T=t}
 export const UMLAUF=EV.T;
+// Abfahrten an Bahnhof i, nach Zeit sortiert; s = Sekunden bis zur Einfahrt, 0 = steht da
+export function zugAbfahrten(i,t){const R=[];for(const e of EV)if(e.i===i)for(let n=0;n<NZ;n++){const u=((t+n*EV.T/NZ)%EV.T+EV.T)%EV.T;R.push({dir:e.dir,s:u>=e.t0&&u<e.t1?0:((e.t0-u)%EV.T+EV.T)%EV.T})}return R.sort((a,b)=>a.s-b.s)}
 export function zugPos(n,t){t=((t+n*EV.T/NZ)%EV.T+EV.T)%EV.T;const e=EV.find(e=>t<e.t1)||EV[0];if(e.i!=null){const s=GL.st[e.i].s;return{s,dir:e.dir,v:0,halt:e.i,rest:e.t1-t,seit:t-e.t0,next:e.i+e.dir}}
   const u=t-e.t0,z=e.t1-e.t0,b=Math.min(z/2,VM/AB);let d,v;if(u<b){d=AB*u*u/2;v=AB*u}else if(u>z-b){const r=z-u;d=e.d-AB*r*r/2;v=AB*r}else{d=AB*b*b/2+VM*(u-b);v=VM}return{s:e.a+e.dir*d,dir:e.dir,v,halt:-1,next:GL.st.findIndex(q=>q.s==e.b)}}
 // Gleis: rechts fahren; an den Endbahnhöfen wechselt der Zug beim Ausfahren über eine Weiche die Seite
