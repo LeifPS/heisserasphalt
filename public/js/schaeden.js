@@ -34,8 +34,15 @@ let hoehen={};const SPECH=k=>hoehen[k]??(roh(k).H||1.4);
 // Explosion oder Ausbrennen: rundherum zerknautscht, alle Scheiben weg
 export function zerfetzt(c){if(STARR(c.kind))return;const X=c.W/2,Z=c.L/2;c.dm??=neu();for(const[x,z,t]of[[.3,Z,.5],[-X,.5,.3],[X,-.7,.3],[-.4,-Z,.45],[X*.5,Z,.4]])delle(c,x,.8,z,t,1.3,false);Object.assign(c.dm.s,{v:2,h:2,l:2,r:2});c.dm.li=15;c.dm.dach=.22;c.dm.alt=1}
 // ---------- Auswirkung aufs Fahren: 1 = wie neu ----------
-export function kraft(c){const d=c.dm,h=c.max?c.hp/c.max:1;let k=h<.4?.55+h*1.1:1;if(d)k*=1-.28*d.zo.v;return Math.max(.42,Math.min(1,k))}
-export function zug(c){const d=c.dm;if(!d)return 0;return(d.zo.l-d.zo.r)*.05*Math.max(0,1-Math.abs(d.zo.l+d.zo.r-1)*.2)}
+// Je kaputter, desto schlechter: weniger Leistung, schwächere Bremsen, weniger Halt, die Lenkung zieht zur eingedrückten Seite und flattert, der Motor stottert
+export const defekt=c=>c.max?cl((1-c.hp/c.max-.08)/.85,0,1):0;
+export function kraft(c){const d=c.dm,z=defekt(c);let k=1-.5*z;if(d)k*=1-.24*d.zo.v;return Math.max(.36,k)}
+export const halt=c=>1-.3*defekt(c),bremse=c=>1-.4*defekt(c)-(c.dm?.12*Math.max(c.dm.zo.l,c.dm.zo.r):0);
+export function zug(c){const d=c.dm,z=defekt(c);let q=d?(d.zo.l-d.zo.r)*(.05+.075*z):0;if(z>.3&&c.drv?.t=='me')q+=Math.sin(G.t*8.3)*Math.sin(G.t*3.1)*(z-.3)*.06;return q}
+// Zündaussetzer ab etwa halb kaputt, je schlimmer, desto öfter
+export function stottert(c,dt){const z=defekt(c);if(z<.5||c.drv?.t!='me')return false;if(c.aus1>G.t)return true;if(Math.random()<dt*(z-.45)*1.7){c.aus1=G.t+.12+Math.random()*.28;G.ton?.klick?.();return true}return false}
+const TEXTE=[[.3,'Dein Auto hat gelitten','Es zieht schlechter und bremst später.'],[.55,'Der Motor stottert','Eine Werkstatt oder Lackiererei macht es wieder heil.'],[.8,'Das Auto fällt fast auseinander','Fahr vorsichtig oder nimm ein anderes.']];
+export function defektMelden(c){const z=defekt(c),n=TEXTE.filter(t=>z>=t[0]).length;if(n>(c.dfN||0))G.hud?.meldung(TEXTE[n-1][1],TEXTE[n-1][2],2.8);c.dfN=n}
 // ---------- Netze ----------
 // Vorlage je Fahrzeugart: Dreiecke so lange geteilt, bis keine Kante länger als 32 cm ist, sonst knickt das Blech nicht
 const VOR={};
