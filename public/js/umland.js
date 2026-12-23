@@ -23,7 +23,7 @@ EXTRA.push(E=>{
   {let b=null,bd=9;for(const k of KA)if(k.nr=='A 2')for(let i=2;i<k.p.length-2;i++){const[dx,dz]=tangente(k,i),x=k.p[i][0];if(x>-1560||x<-1690)continue;if(Math.abs(dz)<bd){bd=Math.abs(dz);b=k.p[i]}}RAST={x:b[0],z:b[1]-13.5-HB};loch.push([RAST.x-HB,RAST.z-HB,RAST.x+HB,RAST.z+HB])}
   for(const q of PLATZ)loch.push(q);
   const inLoch=(x,z,m=0)=>loch.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m);
-  const nahSee=(x,z,m)=>SEEN.some(s=>Math.hypot(x-s.x,z-s.z)<seeRand(s,Math.atan2(x-s.x,z-s.z))+m);
+  const nahSee=(x,z,m)=>SEEN.some(s=>Math.hypot(x-s.x,z-s.z)<s.r*1.3+60&&Math.hypot(x-s.x,z-s.z)<seeRand(s,Math.atan2(x-s.x,z-s.z))+m);
   const nahSperr=(x,z,m=0)=>sperr.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+m);
   // Höfe: verteilt an den Landstraßen
   const hof=[];for(const k of KA){if(k.neu||k.typ!='land'||k.west||k.privat||k.berg||k.see||k.l<260)continue;for(let v=0;v<14&&hof.length<22;v++){const i=(.18+rr()*.64)*k.p.length|0,s=rr()<.5?1:-1,[dx,dz]=tangente(k,i),x=k.p[i][0]-dz*s*31,z=k.p[i][1]+dx*s*31;if(x>-380||kueste(x,z)>-60||amGleis(x,z,23.9)||bergH(x,z)>.05||inLoch(x,z,45)||nahSee(x,z,45)||nahSperr(x,z,45)||hof.some(h=>Math.hypot(h.x-x,h.z-z)<330))continue;const n=strasse(x,z);let ok=true;for(let w=0;w<6.2;w+=.6)if(aufStrasse(x+Math.sin(w)*21,z+Math.cos(w)*21,1))ok=false;if(!ok)continue;hof.push({x,z,h:Math.atan2(dz*s,-dx*s)});break}}

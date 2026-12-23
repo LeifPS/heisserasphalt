@@ -19,7 +19,7 @@ const kuesteAlt=(x,z)=>{const a=Math.max(west(z)-x,x-ost(z),nord(x)-z,z-sued(x))
 const kuesteOst=(x,z)=>z<-3400||z>2500?kuesteNeu(x,z):z<-2420||z>1000?Math.min(kuesteAlt(x,z),kuesteNeu(x,z)):kuesteAlt(x,z);
 export const kueste=(x,z)=>x<-6560?Math.min(kuesteOst(x,z),kuesteWest(x,z)):kuesteOst(x,z);
 export const SEEN=[{x:-800,z:600,r:105,n:'Seebacher See'},{x:-2060,z:430,r:120,n:'Moorsee'},{x:-1390,z:-560,r:62,n:'Waldsee'},{x:-1480,z:-2190,r:135,n:'Großer Nordsee'},{x:-640,z:-2330,r:80,n:'Krähensee'},{x:-4270,z:-1330,r:72,n:'Kellersee',west:1},{x:-5110,z:-500,r:46,n:'Oase',west:1},...SEEN_NEU.map(s=>({...s,neu:1}))];
-export const seeTiefe=(x,z)=>{let t=0;for(const s of SEEN){const w=Math.atan2(x-s.x,z-s.z),r=seeRand(s,w)-Math.hypot(x-s.x,z-s.z);if(r>t)t=r}return t};
+export const seeTiefe=(x,z)=>{let t=0;for(const s of SEEN){const d=Math.hypot(x-s.x,z-s.z);if(d>s.r*1.3)continue;const w=Math.atan2(x-s.x,z-s.z),r=seeRand(s,w)-d;if(r>t)t=r}return t};
 export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.04*Math.sin(w*7));
 // ---------- Orte: eigene Raster, '.' = kein Block ----------
 export const VORORTE=[

@@ -47,3 +47,9 @@ Hinweise zum Zusammenführen: Die Zeilen sind sehr lang, deshalb meldet git auch
 - Bahn verlängert bis Kohlenbach (NZ=9 Züge), Buslinien 9–14.
 - Tests: `neuland` (Bilder: "x,z,yaw,pitch,höhe"), `karteneu`, `fahrtneu` (Laden beim Fahren, restloses Entladen), `ausflug`, `neuauftrag`, `sehnord`, `sehsued`.
 - Atlas fast voll (`UV._voll` = belegter Anteil).
+
+### Fernwest und Südbahn
+- `WX=-6700` in neugeo.js: westlich davon liegt Fernwest (eigene Küste `kuesteWest`, `istWest`, `dschungel`, `salzig` in neuboden.js). Straßen im Abschnitt „Fernwest“ von `strassenNeu`.
+- Straßen werden in Stücken (etwa 50 Punkte) geladen: `baueStrasse(k,i0,i1)`.
+- Die Bahn bleibt eine einzige Linie `GQ` (Palmera → Kohlenbach). Wo sie unter einer Autobahn durchfährt, ist die Autobahn per `hoehen`/`brueckeH` angehoben; ab 5 m Höhe entsteht kein Bahnübergang.
+- `STAND.md` enthält den aktuellen Arbeitsstand.

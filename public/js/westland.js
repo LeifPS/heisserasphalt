@@ -17,7 +17,7 @@ const beiX=(k,x)=>{for(let i=1;i<k.p.length;i++){const a=k.p[i-1],b=k.p[i];if((a
 export const ORTE_W=[];
 EXTRA.push(E=>{const rr=rng(6161),WKA=KA.filter(k=>k.west),FELD=[],sperr=[],stelle=(n,x,z,r)=>{sperr.push([x,z,r]);ORTE_W.push({n,x,z,r})},boden=(x,z)=>H+bergH(x,z);
   const loch=[];for(const v of VORORTE)if(v.west)v.plan.forEach((_,j)=>[...v.plan[j]].forEach((t,i)=>{if(t!='.')loch.push([vkx(v,i)-7,vkz(v,j)-7,vkx(v,i+1)+7,vkz(v,j+1)+7])}));for(const q of[...WPLATZ,...KAI])loch.push(q);
-  const inLoch=(x,z,m=0)=>loch.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m),see=SEEN.filter(s=>s.west),nahSee=(x,z,m)=>see.some(s=>Math.hypot(x-s.x,z-s.z)<seeRand(s,Math.atan2(x-s.x,z-s.z))+m),nahSperr=(x,z,m=0)=>sperr.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+m);
+  const inLoch=(x,z,m=0)=>loch.some(q=>x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m),see=SEEN.filter(s=>s.west),nahSee=(x,z,m)=>see.some(s=>Math.hypot(x-s.x,z-s.z)<s.r*1.3+60&&Math.hypot(x-s.x,z-s.z)<seeRand(s,Math.atan2(x-s.x,z-s.z))+m),nahSperr=(x,z,m=0)=>sperr.some(s=>Math.hypot(x-s[0],z-s[1])<s[2]+m);
   // Sehenswürdigkeiten zuerst anmelden, damit Felder, Bäume und Höfe ausweichen
   stelle('Wellenpark',-4440,1010,78);stelle('Golfclub Rebental',-4370,-640,118);stelle('Radioteleskop',-5230,-400,92);stelle('Dino Diner',-5054,70,48);stelle('Meteoritenkrater',KRATER.x,KRATER.z,120);stelle('Flugzeuglager',-5220,690,120);stelle('Ölfeld',-5430,150,70);stelle('Salzsee',SALZ.x,SALZ.z,135);stelle('Steinbruch',BRUCH.x,BRUCH.z,100);stelle('Leuchtfeuer Süd',-5330,1362,34);stelle('Leuchtfeuer Nord',-4236,-2066,30);stelle('Windpark',-4890,-1620,20);
   const strasseNah=(x,z,r)=>{for(let w=0;w<6.2;w+=.52)for(const q of[r,r*.5])if(aufStrasse(x+Math.sin(w)*q,z+Math.cos(w)*q,1))return true;return aufStrasse(x,z,2)};

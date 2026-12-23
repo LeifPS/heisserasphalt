@@ -31,7 +31,7 @@ export const ORTE_NEU=[
   {n:'Laguna',x:-5640,z:3230,art:'lagune',sued:1,plan:['ifi.','RMSi','.TUR']},
   {n:'Rosental',x:-1260,z:5420,art:'wein',sued:1,plan:['uR.','qMV','.Tu']},
   {n:'Olivera',x:-3720,z:3440,art:'wein',sued:1,plan:['uqR','lUT']},
-  {n:'Dorado',x:-9740,z:-100,art:'stadt',plan:['.hRoooRh..','hSDoDzSaR.','RDzDODzDSh','SoDVPoDzDa','aDzoODSDCS','RSDzDDaSKR','.TeSDoDTI.','..GTVuJT..']},
+  {n:'Dorado',x:-9740,z:-100,art:'stadt',plan:['.hRoooRh..','hSDoDzSaR.','RDzDODzDSh','SoDWPoDzDa','aDzoODSDCS','RSDHDDaSKR','.TeSDoDTI.','..GTVuJT..']},
   {n:'Rotklipp',x:-7950,z:-1150,art:'wueste',plan:['lTl','mMc','.Ul']},
   {n:'Salzgrund',x:-8100,z:180,art:'wueste',plan:['cml','lUT']},
   {n:'Kupferberg',x:-10700,z:-1500,art:'industrie',plan:['Igl','TMI','lUR']},
