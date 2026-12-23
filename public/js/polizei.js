@@ -107,6 +107,6 @@ function cop(p,dt,s,ges,Z){const m=G.me,d=dist(p,m),D=d3(p,m),swat=p.typ=='swat'
   else if(scharf&&sieht&&!mg&&!m.car&&d<30&&G.t<(p.wz||0)){p.pose=0;p.sT=Math.max(p.sT||0,.35);laufe(p,m.x+Math.sin(p.wi)*ideal*.85,m.z+Math.cos(p.wi)*ideal*.85,swat?4.6:5.3,dt)}
   else if(!sieht||d>(mg?28+p.seed%16:ideal)){p.pose=0;laufe(p,sieht?m.x:Z.x,sieht?m.z:Z.z,swat?4.6:5.3,dt)}else{p.v=lerp(p.v,0,dt*8);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*9)}
   if(mg&&sieht){p.pose='ziel';p.sT=(p.sT??.8)-dt;if(s>=4&&swat&&luftT>12&&G.t>rakT&&D>18&&!(p.sal>0)){rakT=G.t+rnd(8,11);p.sT=2;p.waffe='werfer';p.wT=G.t+1.5;rakete(p)}else if(p.waffe=='werfer'&&G.t>(p.wT||0))p.waffe='gewehr';if(p.sT<0){p.sal=p.sal>0?p.sal-1:8;p.sT=p.sal?.09:rnd(1.3,2.2);copSchuss(p,.5,5,'mg')}}
-  else if(scharf&&sieht&&D<(swat?55:34)){p.pose='ziel';p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*7);p.sT=(p.sT??.8)-dt;if(p.sT<0){if(swat){p.sal=p.sal>0?p.sal-1:4;p.sT=p.sal?.12:rnd(1.1,1.9)}else p.sT=rnd(.75,1.4);copSchuss(p,swat?.55:.5,swat?4.5:6,swat?'gewehr':'pistole')}}
+  else if(scharf&&sieht&&D<(swat?55:34)){p.pose='ziel';p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*Math.min(1,dt*7);p.sT=(p.sT??.8)-dt;if(p.sT<0){if(swat){p.sal=p.sal>0?p.sal-1:4;p.sT=p.sal?.12:rnd(1.1,1.9)}else p.sT=rnd(.75,1.4);copSchuss(p,swat?.55:.5,swat?4.5:6,swat?'gewehr':'pistole',swat?'SWAT':'Polizei')}}
   // Festnahme
   if(s<=2&&!m.tot&&Math.abs(m.y-p.y)<1.5&&(m.car?d<3.1&&hyp(m.car.vx,m.car.vz)<1.6:d<1.75&&m.v<2.6)&&!m.steigt){G.fest=(G.fest||0)+dt*1.0;G.festT=G.t;if(G.fest>1.9)G.verhaftet()}}

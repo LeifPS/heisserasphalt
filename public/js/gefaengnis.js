@@ -89,7 +89,7 @@ function alarmAn(t){if(!alarm){G.hud?.meldung('Alarm!',t,3.5);G.ton?.alarm()}ala
 // Taten im Gefängnis zählen nicht für die Fahndung, sondern lösen Alarm aus, wenn es eine Wache sieht
 G.imKnast=was=>{if(!H||dist(G.me,GEF)>170)return false;if(L?.some(p=>siehtMich(p)))alarmAn(was);return true};
 function wache(p,dt){const o=p.o,m=G.me;if(p.tot||p.liegt>G.t)return;
-  if(o.turm){const d=dist(p,m);if(alarm&&H&&verboten(m)&&d<95&&!m.tot){p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*5;p.pose='ziel';p.sT=(p.sT??rnd(.6,1.6))-dt;if(p.sT<0&&frei(p.x,p.y+1.7,p.z,m.x,m.y+1.2,m.z)){p.sT=rnd(1.1,2.2);copSchuss(p,.3,7,'gewehr')}}else{p.pose=0;p.h+=wd(p.h,p.ph+Math.sin(G.t*.35+p.seed)*.9)*dt*1.2}return}
+  if(o.turm){const d=dist(p,m);if(alarm&&H&&verboten(m)&&d<95&&!m.tot){p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*5;p.pose='ziel';p.sT=(p.sT??rnd(.6,1.6))-dt;if(p.sT<0&&frei(p.x,p.y+1.7,p.z,m.x,m.y+1.2,m.z)){p.sT=rnd(1.1,2.2);copSchuss(p,.3,7,'gewehr','Gefängniswache')}}else{p.pose=0;p.h+=wd(p.h,p.ph+Math.sin(G.t*.35+p.seed)*.9)*dt*1.2}return}
   if(alarm&&H&&!m.tot&&(dist(p,m)<60)){const d=dist(p,m);if(d>1.3||Math.abs(p.y-m.y)>1.6){if(m.schw||m.car){p.v=lerp(p.v,0,dt*5);return}lauf(p,m.x,m.z,5.1,dt)}else{p.v=lerp(p.v,0,dt*9);p.h+=wd(p.h,Math.atan2(m.x-p.x,m.z-p.z))*dt*8;if(!m.car){G.fest=(G.fest||0)+dt*.9;G.festT=G.t;if(G.fest>1.5)erwischt()}}return}
   if(o.W){const[x,z]=o.W[p.i%o.W.length];if(hyp(CX+x-p.x,CZ+z-p.z)<.7){p.i++;p.w=G.t+rnd(1,2.6)}else if(p.w>G.t)p.v=lerp(p.v,0,dt*6);else lauf(p,CX+x,CZ+z,1.35,dt)}else if(hyp(p.px-p.x,p.pz-p.z)>.8)lauf(p,p.px,p.pz,1.8,dt);else{p.v=lerp(p.v,0,dt*5);p.h+=wd(p.h,p.ph+Math.sin(G.t*.4+p.seed)*.7)*dt*2}}
 // Einfache Wegsuche: Räume mit Türen als Knoten
