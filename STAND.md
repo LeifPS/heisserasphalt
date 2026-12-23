@@ -14,6 +14,13 @@ Wörtlich sinngemäß: Die neuen Flächen sind riesig und leer, Städte zu weit 
 - [x] Wald in Straßennähe deutlich dichter, Alleen, Büsche. (172 Plätze; Schilder-Atlas jetzt zu 97 % voll, für neue Schilder `HO` in models.js erhöhen.)
 - [x] **Landform realistischer:** (Abstandsfelder in `neugeo.js`, Erzeuger in `werkstatt/kueste`) Umrisse in `neugeo.js` (`NK`, `SK`, `WK`) sind fast rechteckig. Buchten, Halbinseln, Flussmündungen und vorgelagerte Inseln einarbeiten, Übergänge zum alten Land breiter und ohne Farbkante, Klima fließend (Schnee im Norden, Wüste im Westen, Tropen im Süden). Vorher prüfen: Orte und Straßen mindestens 45 m von der Küste.
 
+### Häuser, Bahnverbund, Regen, Weiterspielen (gebaut, 23.12. abends)
+- [x] `haus.js`: sechs Häuser (Wohnwagen Lindenau bis Villa Goldküste), immer nur eines, Umzug rechnet 70 % an, `stat.haus`. Test `haus.mjs [kinder|bilder]`, `haus-logik.mjs`. Ideen: Einrichtung nachkaufen, Spielkonsole
+- [x] Bahnverbund: gemeinsame Stücke in `gleisdaten.js` (`VERBUND`), Fahrplan in `fahrplan.js` (Takt 180 s, Versatz in `PLAN`). Nach jeder Änderung an Trassen `strecke.mjs` (ohne Browser), Mitfahrt `fahrt.mjs [0-3]`. Straßen werden weiter aus den alten Trassen gerechnet
+- [x] Fußgängerbrücke am Marienthal Hbf, Bohlenübergänge an den anderen Bahnhöfen: `steg.mjs` mit `NUR=lauf|bohle|bild`
+- [x] `regen.js` (ein Drawcall), Regenton in `klang.js`; `weiter.js` stellt nach dem Neuladen Ort, Auto, Sterne und Uhr wieder her (`ha-weiter`, `ha-k-weiter`), Test `weiter.mjs 1|2`
+- [ ] Nachts stehen bei Regen noch Sterne am Himmel; Neuladen im Hub-Rahmen ungetestet
+
 ### Villenviertel und Ladebildschirm (gebaut, 23.12.)
 - [x] `villen.js`: Block `r` in Seebach, vier Anwesen. `topHeute()` wählt je Spieltag ein oder zwei Häuser mit einem Wagen der Spitzenklasse (nie Nova Eins). Klauen nur nach Knacken der Alarmanlage, drei Sterne, Wagen bleibt gestohlen. Test: `villen.mjs`
 - [x] Ladebildschirm `#vor` in `index.html` (reines CSS, nur `transform`), Texte über `lade(p,text)`. Test: `laden.mjs`
