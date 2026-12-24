@@ -33,7 +33,7 @@ function starte(o,von){const S=o.S().map(s=>({...s})),l=laenge(S,von),lohn=o.gel
   const j={k:o.coup?'coup':'frei',n:o.n,S,i:0,lohn,zeit:o.eng?l*1.35/o.eng+45:0,wg:null,hp:1};if(o.kind){j.wg=wagen(o.kind,von);j.wg.auftrag=1;j.hp=Math.max(1,j.wg.hp)}
   const ohneWg=s=>j.wg&&s.a=='hin'&&G.me.car!=j.wg;
   j.text=()=>{const s=S[j.i];if(!s)return'';return(ohneWg(s)?`Steig in den Wagen: ${CARS[j.wg.kind].n}`:s.info?.(s)||s.t)+(j.zeit?`, ${uhr(j.zeit)}`:'')+(o.info?.(j)||'')};
-  const weiter=()=>{const s=S[j.i++];if(G.job!=j)return;G.ton?.tor();if(s.cr)G.verbrechen(s.cr[0],s.cr[1],s.cr[2],{laut:1});if(j.i>=S.length){const q=j.wg?cl(j.wg.hp/j.hp,.25,1):1;if(o.coup){pause[o.o]=G.t+600;G.me.stat.coups=(G.me.stat.coups||0)+1}fertig(o.n,j.lohn*(.4+.6*q)*(o.eng?1+.4*cl(j.zeit/90,0,1):1),o.ende||(j.wg?`Zustand ${Math.round(q*100)} %.`:'Erledigt.'));return}if(s.d)sag(s.d,S[j.i].t,2.2)};
+  const weiter=()=>{const s=S[j.i++];if(G.job!=j)return;G.ton?.tor();if(s.cr)G.verbrechen(s.cr[0],s.cr[1],s.cr[2],{laut:1});if(j.i>=S.length){const q=j.wg?cl(j.wg.hp/j.hp,.25,1):1;if(o.coup){pause[o.o]=G.t+600;G.me.stat.coups=(G.me.stat.coups||0)+1}o.nach?.();fertig(o.n,j.lohn*(.4+.6*q)*(o.eng?1+.4*cl(j.zeit/90,0,1):1),o.ende||(j.wg?`Zustand ${Math.round(q*100)} %.`:'Erledigt.'));return}if(s.d)sag(s.d,S[j.i].t,2.2)};
   j.schritt=dt=>{const m=G.me,s=S[j.i];if(!s)return;if(m.tot){aus(o.n,'Auftrag gescheitert.');return}if(j.zeit&&(j.zeit-=dt)<=0){aus(o.n,'Die Zeit ist um.');return}
     if(j.wg&&(j.wg.hp<=0||!G.cars.has(j.wg.id)&&m.car!=j.wg)){aus(o.n,'Das Fahrzeug ist verloren.');return}o.jeder?.(j,dt);if(G.job!=j)return;const c=m.car,v=c?Math.abs(vF(c)):m.v||0;
     if(s.a=='eigen'){s.tick(dt,s,j,weiter,t=>aus(o.n,t));return}
@@ -57,7 +57,7 @@ const REN={};
 function rennen(o){const P=REN[o.o]??=(()=>{const L=o.weg(),T=[];let s=0,n=80;for(let i=1;i<L.length;i++){s+=hyp(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(s>=n||i==L.length-1){const a=L[i-1],b=L[Math.min(L.length-1,i+1)];T.push({x:L[i][0],z:L[i][1],y:L[i][2],h:Math.atan2(b[0]-a[0],b[1]-a[1])});n=s+(o.ab||130)}}T.l=s;return T})();if(P.length<2){sag(o.n,'Die Strecke ist gesperrt.');return}
   const Z=o.v.map(v=>P.l/v),darf=c=>!!c&&!CARS[c.kind].flug&&!CARS[c.kind].boot,r=o.r||12,j={k:'frei',n:o.n,tore:P,i:0,rz:0,wart:1,ohne:0,text:()=>j.wart?darf(G.me.car)?'Fahr durch das erste Tor':'Besorg dir ein Auto':`Tor ${j.i} von ${P.length}   ${uhr(j.rz)}   Gold ${uhr(Z[0])}`};
   j.schritt=dt=>{const m=G.me;if(m.tot){aus(o.n,'Rennen verloren.');return}if(!j.wart){j.rz+=dt;if(j.rz>Z[2]*1.6){aus(o.n,'Zu langsam.');return}j.ohne=darf(m.car)?0:j.ohne+dt;if(j.ohne>25){aus(o.n,'Du hast das Rennen verlassen.');return}}const t=P[j.i];ziel(t,r);if(!darf(m.car)||zu(t)>r)return;if(j.wart){j.wart=0;G.ton?.start();sag('Los!','',1)}else G.ton?.tor();
-    if(++j.i>=P.length){const s=st(),B=s.zeit||(s.zeit={}),me=j.rz<=Z[0]?3:j.rz<=Z[1]?2:j.rz<=Z[2]?1:0,neu=!B[o.o]||j.rz<B[o.o];if(neu)B[o.o]=+j.rz.toFixed(1);if(me==3)G.sieg();fertig(o.n,Z[1]/60*80*[.4,1,1.5,2.2][me]+100*me,`${MED[me]} in ${uhr(j.rz)}${neu?', neue Bestzeit':''}.`)}};an(j,o.b)}
+    if(++j.i>=P.length){const s=st(),B=s.zeit||(s.zeit={}),me=j.rz<=Z[0]?3:j.rz<=Z[1]?2:j.rz<=Z[2]?1:0,neu=!B[o.o]||j.rz<B[o.o];if(neu)B[o.o]=+j.rz.toFixed(1);if(me==3)G.sieg();o.nach?.();fertig(o.n,Z[1]/60*80*[.4,1,1.5,2.2][me]+100*me,`${MED[me]} in ${uhr(j.rz)}${neu?', neue Bestzeit':''}.`)}};an(j,o.b)}
 // ---------- Aufträge ----------
 const FA='Falkenstadt',PA='Palmera';
 const LISTE=[
@@ -115,4 +115,4 @@ EXTRA.push(E=>{const B=[new MB(),new MB()],pf=(p,f)=>B[p.z<0?0:1].cyl(p.x+1.1,1.
 ANGEBOTE.push(()=>{const m=G.me,c=m.car;if(G.job||m.x>-6700&&m.z>-2790&&m.z<1290||(c?hyp(c.vx,c.vz):m.v)>4)return null;
   for(const o of LISTE)if(zu(O(o.o))<(c?5.5:2.4)&&passt({q:o})){if(pause[o.o]>G.t)return{t:`${o.n}: in ${Math.ceil((pause[o.o]-G.t)/60)} Min. wieder`,f:()=>{}};return{t:`${o.n} ${o.coup?'überfallen':'starten'}`,j:c?1:0,f:()=>o.ren?rennen(o):starte(o,O(o.o))}}
   if(!c){const s=st(),F=s.foto||(s.foto=[]);for(const o of ORTE_SEHEN)if(!F.includes(o.k)&&zu(o)<o.r+15)return{t:'Foto machen: '+o.n,f:()=>{F.push(o.k);G.ton?.klick();G.geld(200);if(F.length==ORTE_SEHEN.length){G.geld(5000);G.ton?.jubel();sag('Fotosafari vollständig','Der Reiseverlag zahlt 5.000 $ Bonus.',5)}else sag('Foto für den Reiseführer',`${o.n}: +200 $. Noch ${ORTE_SEHEN.length-F.length} Motive im neuen Land.`,3.5)}}}return null});
-export {starte,pause,LISTE as NEU_AUFTRAEGE,LADEN as NEU_LADEN,hin,frei,strasse,unterwegs};
+export {starte,rennen,platz,tu,kampf,pause,LISTE as NEU_AUFTRAEGE,LADEN as NEU_LADEN,hin,frei,strasse,unterwegs};

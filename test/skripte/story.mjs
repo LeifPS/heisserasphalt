@@ -1,0 +1,11 @@
+// Geschichte komplett durchspielen: story.mjs [kinder] [bild]
+import {auf} from '../spiel.mjs';import {SPIELER} from './spielauto.mjs';const kind=process.argv.includes('kinder'),A=await auf(8205,{w:1100,h:620}),p=await A.neu('Leif',false),e=(f,a)=>p.evaluate(f,a);await e(SPIELER);
+await e(async k=>{window.ST=await import('/js/story.js');window.F=await import('/js/firma.js');if(k)(await import('/js/kinder.js')).aktiviere();lauf(1)},kind);
+const n=await e(()=>(G.kind?ST.KIND:ST.NORMAL).length);let gut=0;
+for(let i=0;i<n;i++){const r=await e(async i=>{const L=G.kind?ST.KIND:ST.NORMAL,k=L[i],o=W2.W.orte[k.wo],m=G.me,g=m.geld;if(m.car){m.car.drv=null;m.car=null}PO.fahndungWeg();hinz(o);for(let t=0;t<4;t++){lauf(.2);await new Promise(r=>setTimeout(r,20))}const q=[...G.peds.values()].find(p=>p.story);if(!q)return k.n+': keine Kontaktfigur';hinz({x:q.x+1.2,z:q.z});lauf(.1);const a=J.angebot();if(!/reden/.test(a?.t||''))return k.n+': Angebot '+a?.t;a.f();return'ok'},i);
+  if(r!='ok'){console.log('FEHL',r);break}
+  if(process.argv.includes('bild')&&i<2){await e(()=>{G.t+=.2;zeig();zeig()});await p.waitForTimeout(900);await p.screenshot({path:`/tmp/st_titel${i}.png`,timeout:90000});for(let z=0;z<3;z++){await e(()=>{G.t+=.2;G.szeneWeiter();zeig();zeig()});await p.waitForTimeout(400);await p.screenshot({path:`/tmp/st_${i}_${z}.png`,timeout:90000})}}
+  const q=await e(async i=>{const L=G.kind?ST.KIND:ST.NORMAL;await szeneDurch();const g=G.me.geld;if(!G.job)return L[i].n+': kein Auftrag';const r=await spielDurch();if(r!='fertig')return L[i].n+': '+r;await new Promise(r=>setTimeout(r,850));await szeneDurch();return ST.kapitel()==i+1?`ok +${G.me.geld-g} $`:L[i].n+': Kapitel bleibt '+ST.kapitel()},i);console.log(i+1,q);if(!q.startsWith('ok'))break;gut++}
+console.log(gut+' von '+n,await e(()=>JSON.stringify({autos:G.me.stat.autos,besitz:G.me.stat.besitz,einnahme:G.firmaE('werkstattM')})));
+console.log(await e(async()=>{const m=G.me;m.geld=50000;m.stat.besitz.push('diner');if(m.car){m.car.drv=null;m.car=null}const o=W2.W.orte.diner;hinz(o);lauf(.2);const a=J.angebot();a?.f();const b=document.getElementById('kauf-f-aus');b?.click();const s=F.stufe('diner');document.getElementById('kauf-f-nach')?.click();const j=G.job?.n,r=G.job?await spielDurch():'-';return`${a?.t}: Stufe ${s}, ${j}, ${r}, Einnahme ${G.firmaE('diner')}`}));
+await A.ende();

@@ -25,6 +25,8 @@ export const ARTEN={
   garage:{n:'Autoankauf',d:'Hier verkaufst du Autos',g:'laden',p:3},
   autohaus:{n:'Autohaus',d:'Autos kaufen und kostenlos wieder abholen',g:'laden',p:3},
   klinik:{n:'Klinik',d:'Hier kommst du nach einem K.o. wieder zu dir',g:'laden',p:2},
+  story:{n:'Geschichte',d:'Hier geht es mit der Geschichte weiter',g:'auftrag',p:0},
+  gebiet:{n:'Gebiet',d:'',g:'auftrag',p:2},
   plan:{n:'Planungstisch',d:'Große Überfälle vorbereiten und starten',g:'auftrag',p:1},
   bank:{n:'Stadtbank',d:'Der große Tresor. Vorbereitung am Planungstisch',g:'auftrag',p:2},
   kasse:{n:'Kasse',d:'Lässt sich ausrauben. Der Alarm läuft sofort',g:'auftrag',p:8,ab:.4},

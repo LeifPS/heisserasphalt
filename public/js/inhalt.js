@@ -24,7 +24,7 @@ function gang(p,dt){const m=G.me,d=dist(p,m);if(d<13&&!m.tot&&(G.zielt||G.t-(G.s
   else{p.pose=0;if(hyp(p.px-p.x,p.pz-p.z)>1)geheZu(p,p.px,p.pz,1.6,dt);else{p.v=lerp(p.v,0,dt*5);p.h+=wd(p.h,p.ph)*dt*2}}}
 // ---------- Geschäfte ----------
 export const GESCH={strand:{n:'Strandbude',p:1500,e:35},diner:{n:'Diner',p:4000,e:95},lackG:{n:'Lack und Leck',p:7000,e:170},clubG:{n:'Club Nebel',p:12000,e:300},hangar:{n:'Hangar am Flughafen',p:18000,e:470},wohnung:{n:'Penthouse im Turm',p:6000,e:0},hofladen:{n:'Hofladen Lindenau',p:2500,e:60},fischerei:{n:'Fischerei Hansen',p:5500,e:130},heide:{n:'Flugplatz Heide',p:14000,e:360},strandhotel:{n:'Strandhotel',p:22000,e:600}};
-let gT=60;export function geschSchritt(dt){const b=G.me.stat.besitz||(G.me.stat.besitz=[]);if(!b.length)return;gT-=dt;if(gT<0){gT=60;const s=b.reduce((a,k)=>a+(GESCH[k]?.e||0),0);if(s){G.geld(s);G.hud?.meldung('Einnahmen',`${s} $ aus deinen Geschäften`,2)}}}
+let gT=60;export function geschSchritt(dt){const b=G.me.stat.besitz||(G.me.stat.besitz=[]);if(!b.length)return;gT-=dt;if(gT<0){gT=60;const s=Math.round(b.reduce((a,k)=>a+(G.firmaE?.(k)??GESCH[k]?.e??0),0));if(s){G.geld(s);G.hud?.meldung('Einnahmen',`${s} $ aus deinen Geschäften`,2)}}}
 const pr=(o,r=2.2)=>o&&hyp(o.x-G.me.x,o.z-G.me.z)<r;
 export function extraAngebot(){const m=G.me,O=W.orte,b=m.stat.besitz||[];
   if(m.car){const v=hyp(m.car.vx,m.car.vz);if(pr(O.lack,4.4)&&v<2.5&&!CARS[m.car.kind].flug&&m.car.kind!='panzer')return{t:'Umlackieren, neue Schilder, reparieren (150 $)',j:1,f:()=>lackiere()};return null}

@@ -49,7 +49,7 @@ import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
-import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import './trubel.js';import {deckung} from './kampf.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
+import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import './trubel.js';import {szeneTasten} from './szene.js';import './story.js';import './firma.js';import {deckung} from './kampf.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},ROH={},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,ROH[k]=JSON.stringify(v))}catch{}};
 // Alles speichern. Beim Verlassen nur, wenn niemand den Spielstand inzwischen ersetzt hat (Spielstand-Code, Hub), sonst wäre der neue gleich wieder weg
@@ -102,7 +102,7 @@ cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(G.touch)return;if(!docu
 addEventListener('mouseup',e=>{if(e.button==0){M.l=0;mausHoch()}if(e.button==2)M.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
 let lx=null,ly=0;addEventListener('mousemove',e=>{if(document.pointerLockElement){M.dx+=cl(e.movementX,-200,200);M.dy+=cl(e.movementY,-200,200)}else if(G.ohneLock&&!G.touch&&laeuft&&!G.menu&&!G.pause){if(lx!=null){M.dx+=(e.clientX-lx)*1.6;M.dy+=(e.clientY-ly)*1.6}lx=e.clientX;ly=e.clientY;const r=innerWidth*.06;G.rand=e.clientX<r?-1:e.clientX>innerWidth-r?1:0}});
 addEventListener('wheel',e=>{if(laeuft&&!G.menu&&!G.pause&&!G.me.car)wechsel(e.deltaY>0?1:-1)},{passive:true});
-addEventListener('keydown',e=>{if(!laeuft||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.code;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(k))e.preventDefault();if(e.repeat)return;
+addEventListener('keydown',e=>{if(!laeuft||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.code;if(G.menu=='szene'){e.preventDefault();if(!e.repeat)szeneTasten(k);return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(k))e.preventDefault();if(e.repeat)return;
   if(k=='Escape'||k=='KeyP'){if(G.menu){G.hud.zu();fang()}else if(G.ohneLock||G.pause||k=='KeyP'){if(!G.pause)document.exitPointerLock?.();pausiere(!G.pause)}return}
   if(G.pause)return;if(k=='KeyM'){if(G.menu=='karte'){G.hud.zu();fang()}else if(!G.menu)G.hud.karteAuf();return}if(G.menu){if(k=='KeyE'){G.hud.zu();fang()}return}
   T.add(k);const m=G.me;if(m.tot)return;
@@ -164,7 +164,7 @@ export function schritt(dt){if(G.fx.length>1400)G.fx.splice(0,G.fx.length-1400);
   G.ang=G.pause||G.menu?null:angebot();if(G.haltT&&G.ang?.halt){G.haltT+=dt;if(G.haltT>G.ang.halt){G.haltT=0;G.ang.f()}}else if(!G.ang?.halt)G.haltT=0;
   if(G.menu=='laden'&&G.me.tot)G.hud.zu()}
 let owT=0,sp=0,fm=16,fz=0,orb=0;
-export function bild(dt){E.resize();himmel();let k;if(laeuft)k=kamera(dt);else{orb+=dt*.04;const r=150;k={eye:[Math.sin(orb+2.3)*r-40,62,Math.cos(orb+2.3)*r-40],at:[-40,14,-40],fov:.9,near:.5};G.cam.x=k.eye[0];G.cam.y=k.eye[1];G.cam.z=k.eye[2]}
+export function bild(dt){E.resize();himmel();let k;if(laeuft)k=G.szeneKam?.(dt)||kamera(dt);else{orb+=dt*.04;const r=150;k={eye:[Math.sin(orb+2.3)*r-40,62,Math.cos(orb+2.3)*r-40],at:[-40,14,-40],fov:.9,near:.5};G.cam.x=k.eye[0];G.cam.y=k.eye[1];G.cam.z=k.eye[2]}
   E.setCam(k.eye,k.at,k.fov,k.near);zeichne(dt);G.rot=Math.max(0,(G.rot||0)-dt*1.1);E.fx=[Math.min(.5,(G.rot||0)+(G.me.hp<28&&!G.me.tot?.25+.12*Math.sin(G.t*5):0)),G.me.tot?.85:0,0];E.render(G.t,laeuft?[G.me.x,0,G.me.z]:[-40,0,-40]);if(laeuft){G.hud.update(dt);G.ton?.schritt(dt);const c=G.me.car,cl0=W.orte.club;G.drin=!!G.me.fahrt?.zug&&G.cam.mode!=2||!G.me.car&&strahl(G.cam.x,G.cam.y+.3,G.cam.z,0,1,0,30)<29;if(G.radio){const an=c&&!c.wreck&&!G.stumm?(G.sender??0):-1;if(an!==G.radioI){G.radioI=an;G.radio.setze(an)}G.radio.clubNaehe(cl(1-hyp(cl0.x-G.me.x,cl0.z-9-G.me.z)/38,0,1));G.radio.schritt()}}}
 // Freigabe ohne Kindermodus: solange gespielt wird, bleibt sie gültig. Lag das Fenster länger weg, geht es zurück zur Startseite (dort ist der Kindermodus wieder an)
 // Im Hintergrund-Tab läuft die Welt für die Mitspieler weiter
