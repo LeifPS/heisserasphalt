@@ -13,7 +13,7 @@ const sag=(a,b='',s=3)=>G.hud.meldung(a,b,s),eur=n=>Math.round(n).toLocaleString
 // ---------- Tauchen ----------
 export const WRACKS=[['Albatros',-12640,-1680],['Santa Lucia',-12640,2040],['Kupferne Möwe',-11560,-3120],['Perla Negra',-10600,2520],['Wüstenschiff',-9760,-3120],['Tortuga',-8920,3120],['Mitternacht',-7600,-120],['Meerjungfrau',-6640,-4320],['Kormoran',-6400,4920],['Goldener Anker',-6160,1200],['Eisbrecher Nord',-6040,-6960],['Schildkröte',-5680,6480],['Polarstern',-4960,-8280],['Windsbraut',-4840,2280],['Alte Liebe',-3880,-1080],['Delfin',-3760,840],['Seestern',-2080,6360],['Klabautermann',-1840,1560],['Möwe Emma',-640,-4560],['Stadt Marienthal',-520,2640]].map(([n,x,z],i)=>({n,x,z,i,h:i*1.7}));
 for(const w of WRACKS)(G.kartenOrte??=[]).push({x:w.x,z:w.z,n:'Wrack „'+w.n+'“',d:'Tauchplatz mit Schatzkiste',art:'tauch',kinder:true});
-const TIEF=1.12;let luft=1,warn=0,wT=0;const VORRAT=()=>st().geraet?240:45;
+const TIEF=1.12;let luft=1,warn=0,wT=0;const VORRAT=()=>(st().geraet?240:45)*(1+(G.boni?.l||0));
 const s0=G.schwimm;G.schwimm=(dt,e)=>{const m=G.me;if(!m.tauch){luft=Math.min(1,luft+dt*.25);return s0(dt,e)}
   const ws=wasserH(m.x,m.z),T=G.T,C=G.cam;if(ws==null||m.tot||m.car){hoch();return s0(dt,e)}
   const f=(e.w?1:0)-(e.s?1:0),r=(e.d?1:0)-(e.a?1:0),S=Math.sin(C.yaw),K=Math.cos(C.yaw),P=C.pitch+.12;let x=S*f*Math.cos(P)-K*r,z=K*f*Math.cos(P)+S*r,y=f*Math.sin(P)+(e.an&&T.has('Space')?1:0);const l=Math.hypot(x,y,z),flott=e.an&&l&&(T.has('ShiftLeft')||T.has('ShiftRight')),v=(flott?4.6:3)*(st().geraet?1.25:1);if(l>1){x/=l;y/=l;z/=l}if(hyp(x,z)>.1)m.h+=wd(m.h,Math.atan2(x,z))*Math.min(1,dt*4);

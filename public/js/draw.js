@@ -3,6 +3,7 @@ import {MB,M4,rgb} from './engine.js';
 import {KZL,decal,SPEC,CARS,WMODELL,LENKRAD,figuren,PROPS,BAEUME} from './models.js';
 import {netzFuer} from './schaeden.js';
 import {felge,tuneZeichne} from './tuning.js';
+import {kopfZub,rumpfZub,armZub} from './zubehoer.js';
 let KZ,E,F,WM={},PM={},LR,modelle={};const A=M4.id(),B=M4.id(),C=M4.id(),D=M4.id(),R=M4.id();
 export const FARBE={};
 const f3=c=>FARBE[c]||(FARBE[c]=rgb(c));
@@ -43,12 +44,12 @@ export function drawPed(p,par){const k=p.k,h=f3(k.haut),o=f3(k.oben),u=f3(k.unte
   if(par){M4.trs(B,p.x,p.y,p.z,p.h||0);M4.mul(P,par,B)}else M4.trs(P,p.x,(p.y||0)+(fall?.13*fall:0),p.z,p.h,fall?-1.5*fall*(p.fd||1):0);
   const schw=p.pose=='schwimm';if(schw){const l=.35+.95*v;M4.trs(P,p.x-Math.sin(p.h)*l*.8,p.y+1.2-1.6*Math.cos(l),p.z-Math.cos(p.h)*l*.8,p.h,l)}
   const hip=sit?.12:hk?.5-bob*.5:.842-bob;M4.trs(B,0,hip,0,0,(sit?-.12:hk?.2:run*.18*v)+(p.pose=='hand'?.12:0));M4.mul(Q,P,B);
-  E.add((FR?F.rumpfW:F.rumpf)[k.rumpf],Q,...o);if(F.becken)E.add(F.becken,Q,...(k.rumpf==6?o:u));M4.trs(B,0,m.ky,0,(p.look||0),(p.nick||0)*.6-(run*.12*v));M4.mul(H,Q,B);if(!p.keinKopf)E.add(F.kopf[k.kopf]||F.kopf[0],H,...h);
+  E.add((FR?F.rumpfW:F.rumpf)[k.rumpf],Q,...o);if(F.becken)E.add(F.becken,Q,...(k.rumpf==6?o:u));M4.trs(B,0,m.ky,0,(p.look||0),(p.nick||0)*.6-(run*.12*v));M4.mul(H,Q,B);if(!p.keinKopf)E.add(F.kopf[k.kopf]||F.kopf[0],H,...h);if(k.zub){if(!p.keinKopf)kopfZub(E,H,k.zub);rumpfZub(E,Q,k.zub)}
   const ar=k.rumpf==0||k.rumpf==6?h:o,aim=p.pose=='ziel',up=p.pose=='hand',n=-(p.nick||0);
   // Arme: s=+1 links (+X), -1 rechts
   for(const s of[1,-1]){let a=-sw*s*.9,z=s*(mw.z||m.z),e=-.25-run*.9*v,yz=0;
     if(sit){a=-1.05;e=-.45;z=-s*.1}if(hk){a=-.5;e=-1.1;z=s*.05}if(aim){if(s<0){a=-1.5-n;e=-.05;z=s*-.12}else{a=-1.42-n;e=-.25;z=s*-.52}if(p.kurz&&s>0){a=-.2;z=.09}}if(p.pose=='telefon'&&s<0){a=-.75;e=-2.25;z=.12}if(up){a=-2.7;e=-.5;z=s*.3}if(p.pose=='schlag'&&s<0){const q=p.schlag||0;a=-2.5+q*2.2;e=-.2;z=0}if(p.pose=='kampf'){a=-1.0;e=-1.5;z=0;if(p.schlag!=null&&(s<0)==!p.links){const q=Math.sin(Math.min(1,p.schlag)*Math.PI);a-=.55*q;e+=1.4*q}}if(fall>.5){a=-2.4*s*.4-.6;z=s*1.1;e=-.4}if(schw){a=v>.25?-(g*.9+(s>0?0:Math.PI)):-1.1-Math.sin(g+s)*.35;z=v>.25?s*.12:s*(.7+Math.sin(g)*.3);e=-.3}
-    M4.trs(B,s*mw.sx,mw.sy,0,0,a,z,mw.s||1);M4.mul(S,Q,B);E.add(F.oarm,S,...o,0);add(F.uarm,S,0,-.27,0,e,0,ar,J);E.add(F.hand,J,...h);
+    M4.trs(B,s*mw.sx,mw.sy,0,0,a,z,mw.s||1);M4.mul(S,Q,B);E.add(F.oarm,S,...o,0);add(F.uarm,S,0,-.27,0,e,0,ar,J);if(k.zub?.ta&&ar==h)armZub(E,J,k.zub);E.add(F.hand,J,...h);
     if(s<0&&p.waffe&&p.waffe!='faust'){M4.trs(B,0,-.31,.02,0,Math.PI/2+(aim?.05:.0),0,1.12);M4.mul(D,J,B);if(p.mf){p.mf[0]=D[12]+D[8]*.45;p.mf[1]=D[13]+D[9]*.45;p.mf[2]=D[14]+D[10]*.45}E.add(WM[p.waffe],D)}}
   for(const s of[1,-1]){let a=sw*s,e=Math.max(0,-Math.sin(g+(s>0?-.9:2.24)))*(.7+run*.9)*v,z=0;if(sit){a=-1.45;e=1.15;z=s*.12}if(hk){a=-1.1+sw*s*.45;e=1.7;z=s*.06}if(p.luft){a=s>0?-.7:.2;e=.8}if(fall>.5){a=s*.25;e=.35;z=s*.12}if(schw){a=Math.sin(g*2+(s>0?0:Math.PI))*.35;e=.25;z=s*.06}
     M4.trs(B,s*.09,hip+.02,0,0,a,z);M4.mul(S,P,B);E.add(F.obein,S,...(F.becken&&k.rumpf==6?h:u));add(F.ubein,S,0,-.41,0,e,0,k.rumpf==6||k.kurz?h:u,J)}

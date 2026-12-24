@@ -37,7 +37,7 @@ export function zerfetzt(c){if(STARR(c.kind))return;const X=c.W/2,Z=c.L/2;c.dm??
 // Je kaputter, desto schlechter: weniger Leistung, schwächere Bremsen, weniger Halt, die Lenkung zieht zur eingedrückten Seite und flattert, der Motor stottert
 export const defekt=c=>c.max?cl((1-c.hp/c.max-.08)/.85,0,1):0;
 export function kraft(c){const d=c.dm,z=defekt(c);let k=1-.5*z;if(d)k*=1-.24*d.zo.v;return Math.max(.36,k)}
-export const halt=c=>1-.3*defekt(c),bremse=c=>1-.4*defekt(c)-(c.dm?.12*Math.max(c.dm.zo.l,c.dm.zo.r):0);
+export const halt=c=>1-.3*defekt(c)+(c==G.me?.car?G.boni?.f||0:0),bremse=c=>1-.4*defekt(c)-(c.dm?.12*Math.max(c.dm.zo.l,c.dm.zo.r):0);
 export function zug(c){const d=c.dm,z=defekt(c);let q=d?(d.zo.l-d.zo.r)*(.05+.075*z):0;if(z>.3&&c.drv?.t=='me')q+=Math.sin(G.t*8.3)*Math.sin(G.t*3.1)*(z-.3)*.06;return q}
 // Zündaussetzer ab etwa halb kaputt, je schlimmer, desto öfter
 export function stottert(c,dt){const z=defekt(c);if(z<.5||c.drv?.t!='me')return false;if(c.aus1>G.t)return true;if(Math.random()<dt*(z-.45)*1.7){c.aus1=G.t+.12+Math.random()*.28;G.ton?.klick?.();return true}return false}

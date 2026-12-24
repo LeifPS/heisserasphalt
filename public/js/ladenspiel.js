@@ -6,6 +6,7 @@ import {VORORTE} from './land.js';
 import {LADENORTE,TYP} from './laeden.js';
 import {ANGEBOTE,LEBEN,IMMER} from './neuleben.js';
 import {KLEIDER} from './inhalt.js';
+import {salon,huete} from './leben.js';
 import {TIERE,auswahl,kaufe,nimm,meins} from './tiere.js';
 import {automat} from './spielhalle.js';
 import {starteSchicht} from './schicht.js';
@@ -46,7 +47,7 @@ let ne=null;LEBEN.push({x:0,z:0,r:1e9,immer:()=>truhe.auf>0,zeichne(E){if(!truhe
 // ---------- Angebot je Ladenart ----------
 const look=(f,p)=>KLEIDER().filter(f).map(q=>({...q,p,kinder:true}));
 const EXTRA={
-  friseur:()=>look(q=>q.id[0]=='k'&&!['Kappe','Mütze'].includes(q.n),25),hut:()=>look(q=>['Kappe','Mütze'].includes(q.n),30),mode:()=>look(q=>/^[ro]/.test(q.id),40),schuhe:()=>[...look(q=>q.id[0]=='u',35),{id:'lauf',kinder:true,n:'Turnschuhe',p:80,i:'Fünf Minuten lang schneller laufen',mal:bild('👟'),f(){schwung(300);sag('Passen perfekt','Du läufst jetzt schneller.',2)}}],
+  friseur:()=>look(q=>q.id[0]=='k'&&!['Kappe','Mütze'].includes(q.n),25).concat(salon()),hut:()=>look(q=>['Kappe','Mütze'].includes(q.n),30).concat(huete()),mode:()=>look(q=>/^[ro]/.test(q.id),40),schuhe:()=>[...look(q=>q.id[0]=='u',35),{id:'lauf',kinder:true,n:'Turnschuhe',p:80,i:'Fünf Minuten lang schneller laufen',mal:bild('👟'),f(){schwung(300);sag('Passen perfekt','Du läufst jetzt schneller.',2)}}],
   zoo:l=>{const a=meins(),v=VORORTE.find(v=>v.n==l.ort),A=[...new Set([...auswahl(v),...Object.keys(a.hat)])];return[...A.map(k=>{const T=TIERE[k],h=a.hat[k];return{id:'t'+k,kinder:true,n:h?`${h} (${T.n})`:T.n,p:h?0:T.p,aus:a.an==k,gratis:h?a.an==k?'Ist bei dir':'Mitnehmen':'',i:h?'Gehört dir':'Begleitet dich überallhin und findet manchmal Geld',mal:bild(T.e,'#3a6a4a'),f(){if(h){nimm(k);sag(h+' kommt mit','',2)}else{const n=kaufe(k);G.ton?.jubel();sag('Dein neuer Freund',`${T.n} ${n} läuft dir jetzt hinterher.`,5)}}}}),...(a.an?[{id:'heim',kinder:true,n:'Tier hierlassen',p:0,gratis:'Abgeben',i:'Du kannst es in jeder Zoohandlung wieder abholen',mal:bild('🏠'),f(){nimm(null)}}]:[])]},
   spielhalle:()=>[['vollgas','Vollgas 2D','🏎️','Weiche den Autos aus und sammle Münzen'],['turm','Blockturm','🏗️','Staple so hoch du kannst']].map(([k,n,e,i])=>({id:k,kinder:true,n,p:5,i:`${i}. Bestwert ${G.me.stat.halle?.[k]||0}`,mal:bild(e,'#3a1a5a'),f(){G.hud.zu();automat(k,(q,neu)=>{const g=Math.min(400,q*4)+(neu?50:0);if(g)G.geld(g);sag(q+' Punkte',(neu?'Neuer Bestwert! ':'')+`Gewinn: ${eur(g)}`,4)})}})),
   werkzeug:()=>[{id:'rep',kinder:true,n:'Reparaturkoffer',p:90,i:'Repariert dein zuletzt gefahrenes Auto sofort',mal:bild('🧰'),f(){let c=null,d=90;for(const q of G.cars.values())if(q.own&&q.meins&&!q.drv&&zu(q)<d){d=zu(q);c=q}if(c){c.hp=c.max;c.platt=0;heil(c);sag('Wie neu','Dein Auto vor der Tür ist repariert.',3)}else{G.me.geld+=90;sag('Kein Auto in der Nähe','Stell deinen Wagen vor den Laden.',3)}}}],

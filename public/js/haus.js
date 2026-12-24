@@ -12,7 +12,7 @@ import {KLEIDER} from './inhalt.js';
 import {topHeute} from './villen.js';
 import {ANGEBOTE,LEBEN,IMMER} from './neuleben.js';
 SCHILDER.push(['zuverk','ZU VERKAUFEN','#b8302a','#fff',200,40]);
-const F=6,ANTEIL=.7,TAG=1500,SP=3.8,RT=6.2,T=1.1;                 // Hausfront, Anrechnung beim Umzug, Sekunden je Spieltag, Stellplatz, halbe Türbreite
+export const F=6,ANTEIL=.7,TAG=1500,SP=3.8,RT=6.2,T=1.1;                 // Hausfront, Anrechnung beim Umzug, Sekunden je Spieltag, Stellplatz, halbe Türbreite
 const euro=n=>Math.round(n).toLocaleString('de-DE')+' $';
 // c = Buchstabe im Ortsplan, w/d/h = Raum, hx/gx = Mitte Haus/Garage, s = Spalten, r = Reihen, geld = Einnahme je Spieltag, tune 1 = Lack und Aussehen, 2 = alles
 export const HAEUSER=[
@@ -24,7 +24,7 @@ export const HAEUSER=[
   {id:'villa',c:'d',n:'Villa Goldküste',p:400000,w:24,d:14,h:4.6,hx:-10.5,gx:12,s:3,r:2,geld:20000,tune:2,pool:1,klavier:1,wand:'#f4f2ec',innen:'#f2ead8',boden:'#d9d2c4',i:'Garage für 6 Autos mit voller Werkstatt, Pool und Klavier'}];
 const DREH={wagen:0,wohnung:0,reihe:0,loft:0,strand:0,villa:2};
 for(const h of HAEUSER){h.rot=DREH[h.id];h.pl=h.s*h.r;h.gw=h.s*SP+.6;h.gd=h.r*RT+.6;h.auf=0;h.tor=0;PLAN.forEach((z,j)=>{const i=z.indexOf(h.c);if(i>=0)Object.assign(h,{x:mitte(i),z:mitte(j),ort:'Asterburg'})});for(const v of VORORTE)v.plan.forEach((z,j)=>{const i=z.indexOf(h.c);if(i>=0)Object.assign(h,{x:vmx(v,i),z:vmz(v,j),ort:v.n})})}
-const welt=(h,x,z)=>h.rot?[h.x-x,h.z-z]:[h.x+x,h.z+z],lokal=(h,o)=>h.rot?[h.x-o.x,h.z-o.z]:[o.x-h.x,o.z-h.z];
+export const welt=(h,x,z)=>h.rot?[h.x-x,h.z-z]:[h.x+x,h.z+z],lokal=(h,o)=>h.rot?[h.x-o.x,h.z-o.z]:[o.x-h.x,o.z-h.z];
 const stell=(h,n)=>[h.gx+((n%h.s)-(h.s-1)/2)*SP,F-.3-RT*((n/h.s|0)+.5)];       // Mitte des n-ten Stellplatzes
 // Möbelpunkte im Raum (Mitte 0,0, Tür bei +Z): dort steht man zum Benutzen
 const punkte=h=>{const X=h.w/2,Z=h.d/2,eng=h.id=='wagen';return eng?{bett:[-X+2.5,.9],schrank:[-X+3.2,-Z+1.6],kueche:[2,-Z+1.6],tv:[X-1.7,1]}:{bett:[-X+3,-Z+2.2],schrank:[-X+4.6,-Z+1.8],kueche:[X-2.9,-Z+1.8],tv:h.p>50000?[X-4.6,Z-.9]:[X-3.9,Z-1.4],klavier:h.klavier?[-X+2.6,Z-3.4]:null}};
@@ -82,7 +82,7 @@ export function heim(h=mein()){if(!h)return null;const[x,z]=welt(h,h.hx,F+2.2);r
 const imHaus=(h,o)=>{const[x,z]=lokal(h,o);return Math.abs(x-h.hx)<h.w/2-.2&&z<F-.2&&z>F-h.d+.2&&(o.y||0)<3};
 G.heim=heim;G.haeuser=()=>{const s=akte(),alt=mein();return HAEUSER.map(h=>{const e=s?.id==h.id,q=heim(h);return{x:q.x,z:q.z,n:e?'Dein Zuhause: '+h.n:h.n,d:e?h.i:`${euro(h.p)}${alt?`, dein altes Haus wird mit ${euro(alt.p*ANTEIL)} angerechnet`:''}. ${h.i}`,eigen:e,preis:e?'':euro(h.p)}})};
 const sag=(a,b,s=3.5)=>G.hud.meldung(a,b,s);
-export function kaufe(h){const m=G.me,alt=akte(),autos=m.stat.autos||(m.stat.autos=['limousine']);const draussen=[...G.cars.values()].filter(c=>c.eigen).map(c=>c.kind);const g=[...(alt?.g||[]),...autos].filter((a,i,A)=>A.indexOf(a)==i&&CARS[a]&&!draussen.includes(a)&&geht(a)).slice(0,h.pl);m.stat.haus={id:h.id,g,kasse:alt?.kasse||0};besuch=null;G.ton?.jubel?.();G.hud.zu();sag(h.n+' gehört dir!',alt?'Deine Sachen sind schon umgezogen.':'Die Tür ist offen. Drinnen warten Bett, Schrank und Küche.',5)}
+export function kaufe(h){const m=G.me,alt=akte(),autos=m.stat.autos||(m.stat.autos=['limousine']);const draussen=[...G.cars.values()].filter(c=>c.eigen).map(c=>c.kind);const g=[...(alt?.g||[]),...autos].filter((a,i,A)=>A.indexOf(a)==i&&CARS[a]&&!draussen.includes(a)&&geht(a)).slice(0,h.pl);m.stat.haus={id:h.id,g,kasse:alt?.kasse||0,hat:alt?.hat||[]};besuch=null;G.ton?.jubel?.();G.hud.zu();sag(h.n+' gehört dir!',alt?'Deine Sachen sind schon umgezogen.':'Die Tür ist offen. Drinnen warten Bett, Schrank und Küche.',5)}
 function kaufMenue(h){G.hud.menue(h.n+' in '+h.ort,`${h.i}.${h.geld?` Bringt ${euro(h.geld)} je Spieltag.`:''} Bett, Küche und Versteck vor der Polizei inklusive.`,()=>{const alt=mein(),re=alt?alt.p*ANTEIL:0,p=h.p-re;return[
   {id:'h-kauf',kinder:true,n:alt?'Umziehen':'Kaufen',p:Math.max(0,p),gratis:p<=0?'Du bekommst '+euro(-p):'',i:alt?`${euro(h.p)}, ${alt.n} wird mit ${euro(re)} angerechnet`:`${h.pl} ${h.pl==1?'Stellplatz':'Stellplätze'}`,mal:cv=>male(cv,h),f:()=>{if(p<0)G.geld(-p);kaufe(h)}},
   {id:'h-schau',kinder:true,n:'Besichtigen',p:0,gratis:'Kostenlos',i:'Die Tür geht auf, schau dich um',mal:cv=>male(cv,h,1),f:()=>{besuch=h;G.hud.zu();sag('Besichtigung','Die Tür ist offen. Kaufen kannst du es draußen vor der Tür.')}}]})}
