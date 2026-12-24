@@ -76,10 +76,10 @@ G.nachlauf=(c,dt)=>{const Z=modell(c.kind).turret.p[2],px=c.x+Math.sin(c.h)*Z,pz
 // ---------- Kleinflugzeug ----------
 // W Gas, S Gas weg und Bremse, A/D Kurve, Leertaste ziehen, Umschalt drücken
 const VAB=21,STALL=15;
-G.gleite=(c,dt)=>{const d=CARS[c.kind],an=c.drv?.t=='me'&&c.hp>0,T=G.T,frei1=an&&!G.pause&&!G.menu,zieh=frei1?(T.has('Space')?1:0)-(T.has('ShiftLeft')||T.has('ShiftRight')?1:0):0,h0=hoehe(c.x,c.z,c.y+.4),am=c.y<=h0+.07;
+G.gleite=(c,dt)=>{const d=CARS[c.kind],an=c.drv?.t=='me'&&c.hp>0,T=G.T,frei1=an&&!G.pause&&!G.menu,zieh=frei1?(T.has('Space')?1:0)-(T.has('ShiftLeft')||T.has('ShiftRight')?1:0):0,ho=(x,z,y)=>{const h=hoehe(x,z,y),w=d.schwimmer?wasserH(x,z):null;return w!=null&&w-.1>h?w-.1:h},h0=ho(c.x,c.z,c.y+.4),am=c.y<=h0+.07;
   c.gas=cl((c.gas||0)+(an?c.th*.7:-.6)*dt,0,1);c.spin+=dt*(c.gas>0||an?14+c.gas*34:0);c.nei??=0;c.kipp??=0;let st=an?c.st:0;let f=c.vf??Math.max(0,vF(c));
   if(an&&!c.info){c.info=1;G.hud?.meldung(d.n,'W Gas, S bremsen, Leertaste hochziehen, Umschalt senken, A und D lenken. Ab 80 km/h abheben.',7)}
-  f+=(c.gas*d.a-d.a*(f/d.v)**2-(am?0:9*Math.sin(c.nei))-(am?(c.th<0?7:.5)*Math.min(1,f):0)-(am&&Math.abs(boden(c.x,c.z,c.y)-.15)<.01&&!glatt(c)?f*.12:0))*dt;f=Math.max(0,f);
+  f+=(c.gas*d.a-d.a*(f/d.v)**2-(am?0:9*Math.sin(c.nei))-(am?(c.th<0?7:.5)*Math.min(1,f):0)-(am&&Math.abs(boden(c.x,c.z,c.y)-.15)<.01&&!glatt(c)&&!(d.schwimmer&&wasserH(c.x,c.z)!=null)?f*.12:0))*dt;f=Math.max(0,f);
   if(am){const w=st*cl(f/4,0,1)*1.1/(1+f*.045);c.w=lerp(c.w,w,Math.min(1,dt*4));c.kipp=lerp(c.kipp,0,Math.min(1,dt*6));c.nei=lerp(c.nei,zieh>0&&f>VAB*.8?.2:0,Math.min(1,dt*3));c.vy=f>VAB&&c.nei>.07?f*Math.sin(c.nei)+.6:0}
   else{const lahm=cl((STALL+3-f)/6,0,1);// Rand der Karte: von selbst umdrehen
     if(aussen(c.x,c.z)>620&&an){const a=wd(c.h,Math.atan2(-2900-c.x,-430-c.z));if(Math.abs(a)>.5)st=Math.sign(a);if(G.t-(c.gT||-9)>8){c.gT=G.t;G.hud?.meldung('Luftraumgrenze','Das Flugzeug dreht um.',2)}}
@@ -88,8 +88,8 @@ G.gleite=(c,dt)=>{const d=CARS[c.kind],an=c.drv?.t=='me'&&c.hp>0,T=G.T,frei1=an&
   c.pitch=lerp(c.pitch,-c.nei,Math.min(1,dt*8));c.roll=lerp(c.roll,-c.kipp,Math.min(1,dt*8));
   const wumm=(v,x,z)=>{schaden(c,v);G.ton?.krach(x,z,1);if(c==G.me?.car){G.wackel=.5;G.ichSchaden(v*.35,'Bruchlandung')}};
   for(const[l,q]of[[0,2.6],[0,-3.8],[3.9,.4],[-3.9,.4]]){const X=c.x+S*q+K*l,Z=c.z+K*q-S*l;stoss(X,Z,l?.7:.9,c.y+(l?1.2:0),(nx,nz,t)=>{c.x+=nx*t;c.z+=nz*t;const v=-(c.vx*nx+c.vz*nz);if(v>0){c.vf*=l?.75:.35;c.w+=(l?Math.sign(l):0)*-.4;if(v>4&&G.t-(c.wuT||-9)>.3){c.wuT=G.t;wumm((v-3)*(l?3:6),X,Z)}}})}
-  if(grenze(c,900))c.vf*=.9;const h=hoehe(c.x,c.z,c.y+.4);if(c.y<=h){if(!am||c.vy<-1){const v=-c.vy+Math.max(0,Math.abs(c.kipp)-.35)*14+Math.max(0,(h-h0)*4);if(v>6.5)wumm((v-5)*13,c.x,c.z);else if(!am){G.ton?.krach(c.x,c.z,.15);if(c==G.me?.car&&f>8)G.hud?.meldung('Gelandet',v<2.5?'Butterweich aufgesetzt':'',1.6)}}c.y=h;if(c.vy<0)c.vy=0;c.nei=Math.max(0,c.nei)}else if(am&&!c.vy)c.y=Math.max(h,c.y-dt*4);
-  if(c.y<-.3){c.vf*=1-Math.min(1,dt*3);if(!c.versinkt){c.y=Math.min(c.y,-1.8)}G.nass(c,dt)}};
+  if(grenze(c,900))c.vf*=.9;const h=ho(c.x,c.z,c.y+.4);if(c.y<=h){if(!am||c.vy<-1){const v=-c.vy+Math.max(0,Math.abs(c.kipp)-.35)*14+Math.max(0,(h-h0)*4);if(v>6.5)wumm((v-5)*13,c.x,c.z);else if(!am){G.ton?.krach(c.x,c.z,.15);if(c==G.me?.car&&f>8)G.hud?.meldung('Gelandet',v<2.5?'Butterweich aufgesetzt':'',1.6)}}c.y=h;if(c.vy<0)c.vy=0;c.nei=Math.max(0,c.nei)}else if(am&&!c.vy)c.y=Math.max(h,c.y-dt*4);
+  if(c.y<-.3&&!d.schwimmer){c.vf*=1-Math.min(1,dt*3);if(!c.versinkt){c.y=Math.min(c.y,-1.8)}G.nass(c,dt)}};
 const glatt=c=>flugfeld(c.x,c.z)||c.x>-1730&&c.x<-1330&&c.z>352&&c.z<424||c.x>WPLATZ[0][0]&&c.x<WPLATZ[0][2]&&c.z>WPLATZ[0][1]&&c.z<WPLATZ[0][3];
 const dieb0=G.diebstahl;G.diebstahl=k=>CARS[k].starr?G.verbrechen(50,'Flugzeug gestohlen',3,{funk:25}):dieb0(k);
 // ---------- Schiffsverkehr und Wasserschutz ----------
@@ -138,6 +138,8 @@ EXTRA.push(E=>{const b=new MB(),HOLZ=['#8a6a48','#7d6040'];
   for(const[i,L]of[[0,['schnellboot','jetski']],[1,['jetski']],[3,['jetski','schnellboot']]]){const s=SEEN[i];S=steg(s.n,s.x,s.z+seeRand(s,0)+6,0,-1,{see:1,w:2.4});L.forEach((f,j)=>an(S,2.5,j?-1:1,f))}
   // Frachter und Leuchtturm vor der Stadt sind jetzt für Boote fest
   for(let i=-5;i<=5;i++){const x=RA+150+Math.sin(.2)*i*8,z=60+Math.cos(.2)*i*8;kol(x-7.4,z-5,x+7.4,z+5,-2,8.4)}kol(RA+61,-RA-55,RA+71,-RA-45,-2,24);
+  // Wasserflugzeuge an zwei Stegen
+  for(const i of[0,3]){const s=SEEN[i];W.park.push({x:s.x+10,z:s.z+seeRand(s,0)-24,y:SEE-.1,h:Math.PI,fest:'wasserflieger',zo:'boot'})}
   // Landfahrzeuge an passenden Orten
   const pk=(x,z,h,fest,y)=>{const q={x,z,h,fest,zo:'3'};if(y!=null)q.y=y;W.park.push(q)};pk(-1716,381,Math.PI/2,'flieger');pk(-1506,404,Math.PI,'flieger');pk(-205,-RA-154,Math.PI/2,'flieger');pk(WPLATZ[0][0]+24,(WPLATZ[0][1]+WPLATZ[0][3])/2,Math.PI/2,'flieger');
   {const q=W.orte.heide;if(q)pk(q.x+4,q.z+4,Math.PI/2,'quad')}for(const[x,z,f]of[[-2560,-2118,'buggy'],[-2570,-2126,'quad'],[-2536,-1918,'quad'],[-2530,-1878,'buggy'],[-2898,-1262,'buggy']])pk(x,z,1.2,f,boden(x,z,400));

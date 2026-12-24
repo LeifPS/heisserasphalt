@@ -4,6 +4,7 @@ import {decal,SCHILDER} from './models.js';
 import {W,Bau,BAU,EXTRA,kol,rng,aussen} from './world.js';
 import {KN,KA,OT,SEEN,seeRand,PLATZ,SPERR,bergH,strasse} from './land.js';
 import './umland.js';
+import {STUNT} from './neuboden.js';
 const H=.15,PI=Math.PI;
 // Liste für Karte und Minikarte: o = Name in W.orte
 export const FREIZEIT=[
@@ -15,12 +16,13 @@ export const FREIZEIT=[
 export const SCHANZEN=[{n:'Autobahnblick',x:-1130,z:701,w:0},{n:'Altenburger Satz',x:-2711,z:908,w:3},{n:'Talheimer Schanze',x:-1864,z:-1905,w:1},{n:'Nordsee-Flieger',x:-1045,z:-2291,w:2},{n:'Moorsprung',x:-2324,z:231,w:3}].map(s=>({...s,h:s.w*PI/2,l:10,b:6,H:2.7,y:H}));
 // Die sechste steht am Hang: geradeaus, wo die Passstraße abbiegt
 {const k=KA.filter(k=>k.berg&&(k.a==OT.PA||k.b==OT.PA)).find(k=>k.p.some(p=>Math.hypot(p[0]+2914,p[1]+1935)<8));if(k){let i=0,d=1e9;k.p.forEach((p,j)=>{const e=Math.hypot(p[0]+2914,p[1]+1935);if(e<d){d=e;i=j}});const a=k.p[i-6],b=k.p[i],h=Math.atan2(b[0]-a[0],b[1]-a[1]),x=b[0]+Math.sin(h)*31,z=b[1]+Math.cos(h)*31;SCHANZEN.push({n:'Hochkopf-Abgrund',x,z,h,l:10,b:6,H:2.4,y:bergH(x,z)+H,berg:1})}}
+for(const s of STUNT)SCHANZEN.push({...s,l:10,b:6,H:2.6,y:bergH(s.x,s.z)+H,berg:1});
 SCHANZEN.forEach((s,i)=>FREIZEIT.push({o:'sprung'+i,n:s.n,art:'sprung'}));
 const bahn=(s,a,r)=>[s.x+Math.sin(s.h)*a+Math.cos(s.h)*r,s.z+Math.cos(s.h)*a-Math.sin(s.h)*r];
 export const STAND={x:-540,z:-1586,b:13,l:26},HOF={x:-626,z:-514,b:12};
 for(const s of SCHANZEN){if(!s.berg){const[a,b]=bahn(s,-72,-5),[c,d]=bahn(s,3,5);PLATZ.push([Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d)].map(Math.round))}for(const a of[-35,30,80,125]){const[x,z]=bahn(s,a,0);SPERR.push([x,z,s.berg?4:26])}}
 PLATZ.push([STAND.x-STAND.b,STAND.z-STAND.l,STAND.x+STAND.b,STAND.z+STAND.l],[HOF.x-HOF.b,HOF.z-HOF.b,HOF.x+HOF.b,HOF.z+HOF.b]);
-SCHILDER.push(['fzAngel','ANGELSTEG','#2a5a6a','#fff1d6',300,60],['fzFisch','FISCH FRISCH','#e9e2c4','#2a4a5a',300,60],['fzStand','SCHIESSSTAND KIEFERNAU','#3a2a1c','#ffd98a',512,72],['fzHof','ABSCHLEPPDIENST','#f2c230','#15161a',420,72],['fzSprung','FALLSCHIRMSPRINGEN','#d8342a','#fff',420,72],['fzBase','ABSPRUNG AUF EIGENE GEFAHR','#15161a','#ffd21a',480,64],['fzBerg','BERGRENNEN','#b81f2d','#fff',420,80],['fz30','30 m','#1f7a34','#fff',90,60],['fz50','50 m','#d88a1c','#fff',90,60],['fz75','75 m','#c8242c','#fff',90,60],...SCHANZEN.map((s,i)=>['fzS'+i,s.n.toUpperCase(),'#15161a','#ffb52e',420,72]));
+SCHILDER.push(['fzStunt','STUNTSPRUNG','#15161a','#ffb52e',420,72],['fzAngel','ANGELSTEG','#2a5a6a','#fff1d6',300,60],['fzFisch','FISCH FRISCH','#e9e2c4','#2a4a5a',300,60],['fzStand','SCHIESSSTAND KIEFERNAU','#3a2a1c','#ffd98a',512,72],['fzHof','ABSCHLEPPDIENST','#f2c230','#15161a',420,72],['fzSprung','FALLSCHIRMSPRINGEN','#d8342a','#fff',420,72],['fzBase','ABSPRUNG AUF EIGENE GEFAHR','#15161a','#ffd21a',480,64],['fzBerg','BERGRENNEN','#b81f2d','#fff',420,80],['fz30','30 m','#1f7a34','#fff',90,60],['fz50','50 m','#d88a1c','#fff',90,60],['fz75','75 m','#c8242c','#fff',90,60],...SCHANZEN.slice(0,6).map((s,i)=>['fzS'+i,s.n.toUpperCase(),'#15161a','#ffb52e',420,72]));
 // Rennen am Berg: Tore entlang der Passstraße
 const zug=L=>{const P=[];for(const[k,r]of L)P.push(...(r>0?k.p.map((p,i)=>[...p,k.h[i]]):k.p.map((p,i)=>[...p,k.h[i]]).reverse()).slice(P.length?1:0));return P};
 const kb=(a,b)=>{const k=KA.find(k=>k.berg&&(k.a==a&&k.b==b||k.a==b&&k.b==a));return[k,k.a==a?1:-1]};
@@ -36,7 +38,7 @@ EXTRA.push(E=>{const b=new MB(),k=new Bau(b,0,0,rng(515)),O=W.orte;
   SCHANZEN.forEach((s,i)=>{const y=s.y-H;b.at(s.x,s.y,s.z,s.h,()=>{const w=s.b/2,n=8;for(let j=0;j<n;j++){const a=s.l*j/n,c=s.l*(j+1)/n,p=s.H*j/n+.03,q=s.H*(j+1)/n+.03;b.poly([[w,p,a],[w,q,c],[-w,q,c],[-w,p,a]].reverse(),j&1?'#a9763f':'#b98650')}
       b.poly([[w,-.1,0],[w,s.H,s.l],[w,-.1-(s.berg?2:0),s.l]],'#7a5638').poly([[-w,-.1,0],[-w,-.1-(s.berg?2:0),s.l],[-w,s.H,s.l]],'#7a5638').poly([[w,-2,s.l],[w,s.H,s.l],[-w,s.H,s.l],[-w,-2,s.l]],'#6a4a30');
       for(const e of[1,-1])for(let j=0;j<10;j++)b.box(e*(w-.12),s.H*(j+.5)/10+.1,s.l*(j+.5)/10,.24,.14,s.l/10,j&1?'#f4f1ea':'#d8241c',0,{rx:-Math.atan(s.H/s.l)});
-      for(const e of[1,-1]){b.box(e*(w+1.6),1.7,-1,.12,3.4,.12,'#4a4f55');b.box(e*(w+1.6),s.H+1.2,s.l,.1,3,.1,'#d8241c')}b.box(w+1.6,3.2,-1,.1,1.1,5.4,'#15161a');decal(b,'fzS'+i,w+1.53,3.2,-1,5,{ry:-PI/2,licht:1})
+      for(const e of[1,-1]){b.box(e*(w+1.6),1.7,-1,.12,3.4,.12,'#4a4f55');b.box(e*(w+1.6),s.H+1.2,s.l,.1,3,.1,'#d8241c')}b.box(w+1.6,3.2,-1,.1,1.1,5.4,'#15161a');decal(b,i<6?'fzS'+i:'fzStunt',w+1.53,3.2,-1,5,{ry:-PI/2,licht:1})
       if(!s.berg)for(let j=0;j<6;j++)b.poly([[1.3,.03,-60+j*10],[0,.03,-57+j*10],[0,.03,-55.6+j*10],[1.3,.03,-58.6+j*10]].reverse(),'#ffb52e').poly([[-1.3,.03,-60+j*10],[-1.3,.03,-58.6+j*10],[0,.03,-55.6+j*10],[0,.03,-57+j*10]].reverse(),'#ffb52e')});
     // Weitentafeln neben der Landung
     for(const[m,e]of[[30,9],[50,9.5],[75,10]]){const[x,z]=bahn(s,s.l+m,-e-(s.berg?2:0)),Y=bergH(x,z)+H;b.at(x,Y,z,s.h+PI,()=>{b.box(0,1,0,.1,2,.1,'#8d9398');b.box(0,2.1,0,1.7,1.1,.08,'#22262c');decal(b,'fz'+m,0,2.1,.06,1.5,{licht:1})})}

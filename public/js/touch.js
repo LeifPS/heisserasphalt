@@ -19,7 +19,7 @@ const auto=()=>!!G.me?.car,flug=()=>auto()&&!!CARS[G.me.car.kind].flug,fuss=()=>
 const KNOPF=[{n:'Gas',b:'gas',t:'KeyW',wo:auto,k:'gross gas'},{n:'Bremse, rückwärts',b:'bremse',t:'KeyS',wo:auto,k:'gross bremse'},
   {n:'Handbremse',b:'hand',t:'Space',wo:()=>auto()&&!flug(),k:'hand'},{n:'Steigen',b:'hoch',t:'Space',wo:flug,k:'hand'},{n:'Sinken',b:'runter',t:'ShiftLeft',wo:flug,k:'sinken'},
   {n:'Springen',b:'sprung',t:'Space',wo:fuss,k:'gross gas'},{n:'Angreifen',b:'faust',maus:1,wo:bewaffnet,k:'gross bremse'},{n:'Zielen',b:'ziel',um:1,wo:bewaffnet,k:'hand'},{n:'Nachladen',b:'laden',t:'KeyR',wo:bewaffnet,k:'sinken'},{n:'Deckung',b:'schild',t:'KeyG',wo:()=>fuss()&&bewaffnet()&&deckDa(),k:'tuer'},
-  {n:'Nitro',b:'hoch',t:'ShiftLeft',wo:()=>auto()&&!!G.me.car.tu?.n,k:'sinken'},{n:'Aussteigen',b:'tuer',t:'KeyF',wo:()=>auto()&&Math.hypot(G.me.car.vx,G.me.car.vz)<14,k:'tuer'}],
+  {n:'Nitro',b:'hoch',t:'ShiftLeft',wo:()=>auto()&&!!G.me.car.tu?.n,k:'sinken'},{n:'Aussteigen',b:'tuer',t:'KeyF',wo:()=>auto()&&(flug()&&G.me.car.y>12||Math.hypot(G.me.car.vx,G.me.car.vz)<14),k:'tuer'}],
   LEISTE=[{n:'Karte',b:'karte',t:'KeyM'},{n:'Handy',b:'handy',t:'KeyT'},{n:'Kamera',b:'kamera',t:'KeyC'},{n:'Hupe, Sirene',b:'hupe',t:'KeyH',wo:auto},{n:'Radio',b:'radio',t:'KeyN',wo:auto},{n:'Licht',b:'licht',t:'KeyL',wo:auto},{n:'Pause',b:'pause',t:'KeyP'}];
 const taste=(code,an)=>dispatchEvent(new KeyboardEvent(an?'keydown':'keyup',{code,cancelable:true}));
 let box=null,knopf=[],stab=null,blick=null;

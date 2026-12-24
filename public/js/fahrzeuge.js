@@ -164,6 +164,9 @@ Object.assign(CARS,{
   wohnmobil:{n:'Fernweh 680',v:35,a:4.4,g:.8,m:3.6,hp:170,w:700,f:['#c8743a','#3f7f8a','#7a8a3a']},
   sattelzug:{n:'Nordspur 1200',v:33,a:3.4,g:.8,m:15,hp:380,w:1100,f:['#1f4f8a','#b8302a','#2f7a4a','#e2a21a']},
   leichenwagen:{n:'Letzte Fahrt',v:45,a:6,g:.95,m:2.1,hp:120,w:650,f:['#0f1013','#1b1c22']},
-  flieger:{n:'Zaunkönig',v:56,a:7.5,g:1,m:.9,hp:80,w:2600,f:['#c8342c','#1f4f8a','#e8a02a'],flug:1,starr:1}});
+  flieger:{n:'Zaunkönig',v:56,a:7.5,g:1,m:.9,hp:80,w:2600,f:['#c8342c','#1f4f8a','#e8a02a'],flug:1,starr:1},
+  wasserflieger:{n:'Seeadler',v:52,a:7.8,g:1,m:1.1,hp:90,w:3400,f:['#e8a02a','#2a7ac0','#c8342c'],flug:1,starr:1,schwimmer:1}});
+// Wie der Zaunkönig, nur auf zwei Schwimmern
+const fl0=SPEC.flieger;SPEC.wasserflieger=()=>{const t=fl0(),b=t.body;for(const x of[-1.25,1.25]){b.box(x,.12,.35,.52,.5,4.3,'#f4f2ea',0,{ch:.16});b.box(x,.2,2.75,.4,.34,.8,'#f4f2ea',0,{ch:.14,topz:.6});b.box(x,.36,.3,.54,.07,4.2,...LK);for(const z of[1.2,-.6])rohr(b,[x,.35,z],[x*.35,1.0,z*.8],.05,SW)}return t};
 ZIVIL.push('wohnmobil','rennmaschine','leichenwagen','quad','motorrad','roller','stretchlimo','muellwagen','buggy','abschlepper','feuerwehr');
 PARK.push('motorrad','roller','buggy','cabrio');
