@@ -16,7 +16,7 @@ export const drawWaffe=(k,m)=>WM[k]&&E.add(WM[k],m);
 export const waffeAt=(k,x,y,z,ry,s=1.6)=>E.add(WM[k],M4.trs(A,x,y,z,ry,0,0,s));
 const X=M4.id();
 // Kennzeichen-Stellen der drei Blender-Autos und des Transporters
-const BLENDKZ={sport:[[0,.5,-2.244,Math.PI]],keil:[[0,.64,-2.219,Math.PI]],hyper:[[0,.47,-2.304,Math.PI]],transporter:[[0,.62,-2.615,Math.PI]],paket:[[0,.62,-2.615,Math.PI]]};
+const BLENDKZ={sport:[[0,.5,-2.244,Math.PI]],keil:[[0,.64,-2.219,Math.PI]],hyper:[[0,.47,-2.304,Math.PI]],obsidian:[[0,.60,-2.30,Math.PI]],transporter:[[0,.62,-2.615,Math.PI]],paket:[[0,.62,-2.615,Math.PI]]};
 // c: {kind,x,y,z,h,pitch,roll,steer,rot,doorL,doorR,color,flags,aim,pop,wing}
 export function drawCar(c,dist=0){const m=modell(c.kind),t=c.color?f3(c.color):[1,1,1],f=(c.lights?1:0)|(c.brake?2:0)|(c.siren?4:0)|(c.wreck?8:0);
   M4.trs(X,c.x,c.y||0,c.z,c.h,c.pitch||0,c.roll||0);const dn=c.dm?netzFuer(E,c,dist):null;E.add(dn?dn.body:m.body,X,...t,f);const gm=dn?dn.glass:m.glass;if(gm&&!c.wreck)E.add(gm,X,1,1,1,0);if(dn?.extra)E.add(dn.extra,X,1,1,1,f&8);if(m.inner&&dist<55)E.add(m.inner,X,1,1,1,c.wreck?8:0);

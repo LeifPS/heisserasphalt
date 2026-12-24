@@ -49,7 +49,7 @@ import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
-import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
+import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},ROH={},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,ROH[k]=JSON.stringify(v))}catch{}};
 // Alles speichern. Beim Verlassen nur, wenn niemand den Spielstand inzwischen ersetzt hat (Spielstand-Code, Hub), sonst wäre der neue gleich wieder weg

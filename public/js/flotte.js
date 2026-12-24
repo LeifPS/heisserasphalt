@@ -41,3 +41,5 @@ Object.assign(CARS,{
   nova:{fl:1,n:'Nova Eins',v:100,a:22,g:1.55,m:1.4,hp:140,w:4500,f:['#101216','#f4f1e8','#8a1420'],p:350000,alle:1,siege:15,kl:'S+'}});
 for(const[k,p]of[['muscle',4500],['coupe',5500],['cabrio',4800],['sport',14000],['keil',19000]])if(CARS[k])CARS[k].p=p;
 Object.assign(CARS.hyper,{p:65000,siege:4,kl:'S'});
+// Obsidian: in Blender modelliert (werkstatt/auto/obsidian.py), stärkster Wagen im Spiel
+CARS.obsidian={fl:1,n:'Obsidian W16',v:104,a:23.5,g:1.52,m:1.7,hp:150,w:6500,f:['#0d0f14','#14284a','#3a0f18','#c9ccd2','#1c3a30'],p:480000,alle:1,siege:18,kl:'S+'};

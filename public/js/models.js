@@ -1,6 +1,6 @@
 // Modell-Bibliothek: Schilder-Atlas, Fahrzeuge, Waffen, Figuren, Straßenobjekte. Alles entsteht aus Code, außer den drei Blender-Autos.
 import {MB,MAT as M,M4,rgb} from './engine.js';
-import {CAR_DATA} from './cars-data.js';
+import {CAR_DATA} from './cars-data.js';import './obsidian-data.js';
 
 // ---------- Schilder-Atlas ----------
 export const UV={};
@@ -177,7 +177,7 @@ function part(d){const u=b64(d.d),n=d.n,p=new Int16Array(u.buffer,0,n*3),nr=new 
 function blend(key,o){const D=CAR_DATA[key],P=D.parts,t=D.pts,W=n=>t[n];const door=(n,s)=>({m:part(P[n]),g:part(P[n+'_glas']),p:P[n].p[0],s});
   return{...o,body:part(P.body),glass:part(P.body_glas),inner:part(P.innen),doors:[door('Tuer_L',1),door('Tuer_R',-1)],wheel4:['Rad_VL','Rad_VR','Rad_HL','Rad_HR'].map(n=>part(P[n])),wheels:[[...W('Lenkung_VL'),1],[...W('Lenkung_VR'),1],[...W('Aufhaengung_HL'),0],[...W('Aufhaengung_HR'),0]],
     steerB:{m:part(P.Lenkrad),p:P.Lenkrad.p[0],r:P.Lenkrad.p[1]},pop:P.Klappscheinwerfer_L?['L','R'].map(k=>({m:part(P['Klappscheinwerfer_'+k]),p:P['Klappscheinwerfer_'+k].p[0]})):null,wing:P.Heckfluegel?{m:part(P.Heckfluegel),p:P.Heckfluegel.p[0]}:null,seat:[.38,.42,-.2],cam:W('Kamera_Fahrer')}}
-SPEC.sport=()=>blend('sport',{L:4.5,W:1.92,H:1.22,R:.33});SPEC.keil=()=>blend('keil',{L:4.5,W:1.92,H:1.16,R:.32});SPEC.hyper=()=>blend('hyper',{L:4.4,W:2.05,H:1.25,R:.35});
+SPEC.sport=()=>blend('sport',{L:4.5,W:1.92,H:1.22,R:.33});SPEC.keil=()=>blend('keil',{L:4.5,W:1.92,H:1.16,R:.32});SPEC.hyper=()=>blend('hyper',{L:4.4,W:2.05,H:1.25,R:.35});SPEC.obsidian=()=>blend('obsidian',{L:4.65,W:2.1,H:1.26,R:.365});
 
 // Fahrwerte: v = Spitze m/s, a = Beschleunigung, g = Haftung, m = Masse t, hp, preis = Wert beim Hehler, farben
 export const CARS={

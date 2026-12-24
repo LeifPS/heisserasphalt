@@ -6,5 +6,5 @@ const P=await e(()=>V.W.park.filter(q=>q.villa).map(q=>[q.villa,q.fest,q.x,q.z,q
 const bild=async(n,K,m)=>{await e(([K,m])=>{KAM=K;HA.me.x=m[0];HA.me.z=m[1];HA.me.y=V.boden(...m);lauf(1.2)},[K,m]);await e(()=>{document.getElementById('hud').style.visibility='hidden';zeig();zeig()});await p.screenshot({path:`/tmp/v_${n}.png`,timeout:60000})};
 await bild('luft',[[-640,95,1090],[-640,0,890]],[-640,930]);
 for(const[n,,x,z]of P){const s=z<900?1:-1;await bild('haus'+n,[[x-s*11,4.5,z+s*27],[x-s*2,3,z-s*8]],[x-s*7,z+s*30])}
-const q=await e(()=>{const t=VI.topHeute()[0],s=V.W.park.filter(q=>q.villa).find(q=>q.villa==t[0]+1&&q.fest==t[1]);const S=Math.sin(s.h),K=Math.cos(s.h);HA.me.x=s.x+K*2;HA.me.z=s.z-S*2;KAM=null;lauf(1);const a=J.angebot();const o={t:a?.t,halt:a?.halt};a?.f();lauf(3);return{...o,auto:HA.me.car?.kind,sterne:G.sterne,eigen:!!HA.me.car?.eigen}});console.log(JSON.stringify(q));
-await e(()=>{document.getElementById('hud').style.visibility='';zeig()});await p.screenshot({path:'/tmp/v_klau.png'});await A.ende();
+// Klauen und Einbruch prüft einbruch.mjs
+await A.ende();
