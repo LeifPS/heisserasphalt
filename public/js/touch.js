@@ -1,9 +1,9 @@
 // iPad und andere Geräte ohne Tastatur: Steuerkreuz links, Umsehen rechts, Knöpfe je nach Lage.
 // Die Knöpfe lösen dieselben Tasten aus wie eine Tastatur, neue Funktionen auf Tasten gehen also von selbst
 import {G} from './state.js';
-import {CARS} from './models.js';
+import {CARS} from './models.js';import {deckDa} from './kampf.js';
 const $=i=>document.getElementById(i),S=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const BILD={gas:S('<path d="M12 4l7 9h-4.4v7H9.4v-7H5z"/>'),bremse:S('<path d="M12 20l7-9h-4.4V4H9.4v7H5z"/>'),
+const BILD={schild:S('<path class="l" d="M12 3.5l7 2.6v5.4c0 4.4-3 7.6-7 9-4-1.400-7-4.600-7-9V6.100z"/>'),gas:S('<path d="M12 4l7 9h-4.4v7H9.4v-7H5z"/>'),bremse:S('<path d="M12 20l7-9h-4.4V4H9.4v7H5z"/>'),
   hand:S('<path class="l" d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5v5.2M12 16v.4"/>'),
   tuer:S('<path class="l" d="M5 20V8l4-4h9v16zM5 11.5h13M14 15h2"/>'),sprung:S('<path class="l" d="M5 19h14M12 15V5M7.6 9.2L12 4.8l4.4 4.4"/>'),
   faust:S('<path d="M6 10.2c0-1.5 2.4-1.5 2.4 0 0-1.9 2.6-1.9 2.6 0 0-1.9 2.6-1.9 2.6 0 0-1.6 2.4-1.6 2.4 0v1.1h1.2c1.6 0 1.6 2.2 0 2.6v2.2c0 2-1.6 3.4-3.6 3.4H9.6C7.4 19.5 6 18 6 16z"/>'),
@@ -18,7 +18,7 @@ const BILD={gas:S('<path d="M12 4l7 9h-4.4v7H9.4v-7H5z"/>'),bremse:S('<path d="M
 const auto=()=>!!G.me?.car,flug=()=>auto()&&!!CARS[G.me.car.kind].flug,fuss=()=>!auto(),bewaffnet=()=>fuss()&&!G.kind;
 const KNOPF=[{n:'Gas',b:'gas',t:'KeyW',wo:auto,k:'gross gas'},{n:'Bremse, rückwärts',b:'bremse',t:'KeyS',wo:auto,k:'gross bremse'},
   {n:'Handbremse',b:'hand',t:'Space',wo:()=>auto()&&!flug(),k:'hand'},{n:'Steigen',b:'hoch',t:'Space',wo:flug,k:'hand'},{n:'Sinken',b:'runter',t:'ShiftLeft',wo:flug,k:'sinken'},
-  {n:'Springen',b:'sprung',t:'Space',wo:fuss,k:'gross gas'},{n:'Angreifen',b:'faust',maus:1,wo:bewaffnet,k:'gross bremse'},{n:'Zielen',b:'ziel',um:1,wo:bewaffnet,k:'hand'},{n:'Nachladen',b:'laden',t:'KeyR',wo:bewaffnet,k:'sinken'},
+  {n:'Springen',b:'sprung',t:'Space',wo:fuss,k:'gross gas'},{n:'Angreifen',b:'faust',maus:1,wo:bewaffnet,k:'gross bremse'},{n:'Zielen',b:'ziel',um:1,wo:bewaffnet,k:'hand'},{n:'Nachladen',b:'laden',t:'KeyR',wo:bewaffnet,k:'sinken'},{n:'Deckung',b:'schild',t:'KeyG',wo:()=>fuss()&&bewaffnet()&&deckDa(),k:'tuer'},
   {n:'Nitro',b:'hoch',t:'ShiftLeft',wo:()=>auto()&&!!G.me.car.tu?.n,k:'sinken'},{n:'Aussteigen',b:'tuer',t:'KeyF',wo:()=>auto()&&Math.hypot(G.me.car.vx,G.me.car.vz)<14,k:'tuer'}],
   LEISTE=[{n:'Karte',b:'karte',t:'KeyM'},{n:'Kamera',b:'kamera',t:'KeyC'},{n:'Hupe, Sirene',b:'hupe',t:'KeyH',wo:auto},{n:'Radio',b:'radio',t:'KeyN',wo:auto},{n:'Licht',b:'licht',t:'KeyL',wo:auto},{n:'Pause',b:'pause',t:'KeyP'}];
 const taste=(code,an)=>dispatchEvent(new KeyboardEvent(an?'keydown':'keyup',{code,cancelable:true}));

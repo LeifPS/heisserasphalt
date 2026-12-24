@@ -1,0 +1,15 @@
+// Deckung, Kombo, Blocken, lautlos ausschalten, Umziehen, Fahrgefühl: kampf.mjs [bild]
+import {auf} from '../spiel.mjs';const A=await auf(8201,{w:1100,h:620}),p=await A.neu('Leif',false),e=(f,a)=>p.evaluate(f,a),ok=(n,w,x='')=>console.log(w?'ok  ':'FEHL',n,x);
+await e(async()=>{for(const[n,f]of Object.entries({K:'kampf',KI:'ki',W2:'world',P:'physik',J:'jobs',S:'state',M:'models'}))window[n]=await import(`/js/${f}.js`);window.G=S.G;lauf(1);G.gibWaffe('pistole',60);
+  const m=G.me;window.c0=P.neuesAuto({kind:'suv',x:m.x,z:m.z+8,h:Math.PI/2,extra:{meins:1}});m.x=c0.x;m.z=c0.z-c0.W/2-.5;G.peds.clear();lauf(.1);G.me.schutz=0});
+ok('Deckung am Auto',await e(()=>{K.deckung();lauf(.3);return!!G.me.deck}));
+ok('Deckung schützt',await e(()=>{const h=G.me.hp;G.ichSchaden(40,'Polizei');const d=h-G.me.hp;G.me.hp=100;return d<8}));
+if(process.argv.includes('bild')){await e(()=>{G.cam.yaw=1.2;lauf(.4);zeig();zeig()});await p.screenshot({path:'/tmp/deck.png',timeout:90000})}
+ok('Entlang gehen',await e(()=>{const x=G.me.x;G.cam.yaw=0;G.T.add('KeyD');lauf(.4);G.T.delete('KeyD');return Math.abs(G.me.x-x)>.3&&!!G.me.deck}),await e(()=>G.me.x-c0.x));
+ok('Wegrennen löst',await e(()=>{G.cam.yaw=Math.PI;G.T.add('KeyW');lauf(.7);G.T.delete('KeyW');return!G.me.deck}));
+ok('Kombo',await e(async()=>{const m=G.me;m.waffe='faust';const q=KI.neuerPed({x:m.x+1,z:m.z,seed:1,hp:500,extra:{fest:1}});G.cam.yaw=Math.PI/2;const H=[];for(let i=0;i<3;i++){const h=q.hp;q.liegt=0;q.x=m.x+1;q.z=m.z;q.st='steh';G.M.l=1;G.schritt(.03);G.M.l=0;dispatchEvent(new MouseEvent('mouseup',{button:0}));await new Promise(r=>setTimeout(r,170));lauf(.42);H.push(h-q.hp)}window.r=H;G.peds.delete(q.id);return H[2]>H[0]*1.8}),await e(()=>r.join()));
+ok('Blocken',await e(()=>{const m=G.me;G.M.r=1;lauf(.1);const h=m.hp;G.ichSchaden(20,'Prügelei');G.M.r=0;const d=h-m.hp;lauf(.1);return d<4&&!m.block}));
+ok('Lautlos ausschalten',await e(()=>{const m=G.me,q=KI.neuerPed({typ:'gang',x:m.x+1,z:m.z,h:Math.PI/2,waffe:'pistole',extra:{fest:1,lokal:1,st:'wache',px:m.x+1,pz:m.z,ph:Math.PI/2}});lauf(.05);const a=J.angebot();window.r=a?.t;a?.f();const w=q.liegt>G.t+100;G.peds.delete(q.id);return w}),await e(()=>r));
+ok('Reifen',await e(()=>{for(let i=0;i<30&&!c0.platt;i++)K.reifen(c0,c0.y+.3);return!!c0.platt}));
+console.log(await e(()=>{const o=[];const m=G.me;for(const k of['kleinwagen','limousine','suv','muscle','sport','obsidian','laster','motorrad']){G.cars.clear();const c=P.neuesAuto({kind:k,x:-2000,z:-3000,h:0});m.car=c;c.drv={t:'me'};const R=[];for(const[n,v0,hb,th]of[['Kurve',20,0,.4],['Vollgas',20,0,1],['Handbremse',20,1,0]]){Object.assign(c,{vx:0,vz:v0,h:0,w:0,steer:0,roll:0,pitch:0,pv:0,rv:0,y:0});let l=0,ro=0;for(let i=0;i<120;i++){c.x=-2000;c.z=-3000;c.th=th;c.st=1;c.hb=hb;P.fahre(c,.02);const a=Math.abs(c.vx*Math.cos(c.h)-c.vz*Math.sin(c.h));l=Math.max(l,a);ro=Math.max(ro,Math.abs(c.roll))}R.push(`${n}: quer ${l.toFixed(1)}, Drehung ${(c.h*57.3)|0}°, Rest ${(Math.hypot(c.vx,c.vz)).toFixed(0)} m/s, Rollen ${ro.toFixed(2)}`)}o.push(k.padEnd(11)+R.join(' | '));m.car=null}return o.join('\n')}));
+await A.ende();

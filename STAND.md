@@ -107,3 +107,6 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 - Kindermodus: keine Wachen, keine Beute; Garage nur ansehen.
 - Obsidian W16 (`obsidian`): `werkstatt/auto/obsidian.py` (Blender), danach `einbau.py` erzeugt `public/js/obsidian-data.js`.
 - Test: `test/skripte/einbruch.mjs` mit `lauf`, `kinder`, `bild` oder `auto`.
+
+## GTA-Ausbau (ab 24.12.), Schritte 2 bis 10 nacheinander, Figuren bleiben (Entwürfe D/E/F in `menschen2.js`, noch nicht eingeschaltet)
+- [x] **Schritt 2** `kampf.js`: Deckung (G, `m.deck`), Kombo, Blocken (rechte Maustaste ohne Schusswaffe), „Lautlos ausschalten“, Reifenschüsse, Umziehen am eigenen Kofferraum, Zielhilfe für Finger. Fahrgefühl `gefuehl(CARS[k])`: nur der Wagen des Spielers rutscht wirklich (in `fahre` bleibt die Geschwindigkeit beim Drehen erhalten), Federung und Heckausbruch je Wagen. Test `kampf.mjs [bild]`.

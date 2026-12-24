@@ -4,22 +4,22 @@ import {CARS} from './models.js';import './fahrzeuge.js'; // vor KIND, sonst feh
 import {modell} from './draw.js';
 import {beule,zerfetzt,heil,kraft,zug,delle,ZN,halt,bremse,stottert,defektMelden} from './schaeden.js';
 import {stoss,hoehe,boden,strahl,W,wiese,grenze} from './world.js';
-import {werte} from './tuning.js';
+import {werte} from './tuning.js';import {gefuehl} from './kampf.js';
 export const KIND=Object.keys(CARS);
 export function neuesAuto(o){const d=CARS[o.kind],c={id:o.id||neueId('c'),kind:o.kind,color:o.color||pick(d.f),x:o.x,y:o.y??boden(o.x,o.z),z:o.z,h:o.h||0,vx:0,vz:0,w:0,steer:0,rot:0,hp:o.hp??d.hp,max:d.hp,pitch:0,roll:0,doorL:0,doorR:0,lights:0,brake:0,siren:0,own:o.own??true,owner:o.owner??G.pid,drv:o.drv||null,ai:o.ai||null,th:0,st:0,hb:0,spot:o.spot,t0:G.t,slip:0,aim:o.h||0,spin:0,...o.extra};
   const m=modell(c.kind);c.L=m.L;c.W=m.W;c.r=Math.min(m.W*.52,1.25);const n=Math.max(2,Math.round((m.L-2*c.r)/(c.r*1.5))+1);c.off=[];for(let i=0;i<n;i++)c.off.push(-m.L/2+c.r+(m.L-2*c.r)*i/(n-1));G.cars.set(c.id,c);return c}
 export const vF=c=>c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);
 // Ein Zeitschritt für ein eigenes Auto; c.th -1..1, c.st -1..1 (links +), c.hb Handbremse
 export function fahre(c,dt){const d=c.tu?werte(c):CARS[c.kind],s=Math.sin(c.h),k=Math.cos(c.h);let f=c.vx*s+c.vz*k,l=c.vx*k-c.vz*s;const kaputt=c.hp<=0||c.emp>G.t||c.tank<=0;if(c.drv?.t=='me')defektMelden(c);const th=kaputt||c.th>0&&stottert(c,dt)?0:c.th,gras=(wiese(c.x,c.z)?(d.zwei?.7:d.gel||.8):1)*(c.platt?.46:1);if(c.platt&&Math.abs(f)>7&&Math.random()<dt*22)funken(c.x+rnd(-.8,.8),(c.y||0)+.08,c.z+rnd(-.8,.8),1);
-  const af=Math.abs(f),mx=lerp(c.L>7&&c.kind!='panzer'?.92:.62,.13,cl(af/(c.L>7?26:42),0,1));c.steer+=cl(c.st*mx+((c.dm||c.hp<c.max*.7)&&af>4?zug(c):0)-c.steer,-dt*(3.4-af*.03),dt*(3.4-af*.03));
+  const ich=c.drv?.t=='me'&&c.kind!='panzer'&&gefuehl(CARS[c.kind]),lr=ich?ich.lenk:1;const af=Math.abs(f),mx=lerp(c.L>7&&c.kind!='panzer'?.92:.62,.13,cl(af/(c.L>7?26:42),0,1));c.steer+=cl(c.st*mx+((c.dm||c.hp<c.max*.7)&&af>4?zug(c):0)-c.steer,-dt*(3.4-af*.03)*lr,dt*(3.4-af*.03)*lr);
   let a=0;c.brake=0;if(th>0){if(f<-.5){a=16;c.brake=1}else{const kr=c.hp<c.max?kraft(c):1;a=d.a*kr*th*Math.max(0,1-(f/(d.v*(c.boost>1?1.16:1)*gras*(.45+.55*kr)))**2)*(c.boost||1)}}else if(th<0){if(f>.6){a=-17*-th*bremse(c);c.brake=1}else a=-d.a*.6*-th*Math.max(0,1-(f/12)**2)}
   f+=a*dt;f-=f*(.035+(1-gras)*.4)*dt;if(!th)f-=Math.sign(f)*Math.min(Math.abs(f),(kaputt?5:1.6)*dt);if(c.hb){f-=Math.sign(f)*Math.min(Math.abs(f),9*dt);c.brake=1}
   const wb=c.L*.58,gr=d.g*11*gras*halt(c);let w=f*Math.tan(c.steer)/wb;const lim=gr/Math.max(3,Math.abs(f));let wt=cl(w,-lim*1.25,lim*1.25);if(c.hb&&af>5)wt=cl(w*1.7,-2.3,2.3);
-  c.w+=(wt-c.w)*Math.min(1,dt*(c.kind=='panzer'?4:7));if(c.kind=='panzer'&&!kaputt)c.w=c.st*.9;
-  const gl=c.hb?1.5:Math.max(2.4,8.5*d.g*halt(c)*(1-cl((Math.abs(l)-2)/16,0,.65)));const l0=l;l*=Math.exp(-gl*dt);f+=Math.sign(f)*Math.abs(l0-l)*.12*(af>2?1:0);c.slip=Math.abs(l0)+(c.hb&&af>4?3:0)+(th>0&&f<d.v*.12&&d.a>11?1.5:0);
-  c.h+=c.w*dt;const S=Math.sin(c.h),K=Math.cos(c.h);c.vx=S*f+K*l;c.vz=K*f-S*l;c.x+=c.vx*dt;c.z+=c.vz*dt;
+  c.w+=(wt-c.w)*Math.min(1,dt*(c.kind=='panzer'?4:ich?ich.traeg:7));if(c.kind=='panzer'&&!kaputt)c.w=c.st*.9;
+  const gl=c.hb?1.5:Math.max(2.4,8.5*d.g*halt(c)*(1-cl((Math.abs(l)-2)/16,0,.65))*(ich&&!G.kind&&th>0&&af>6?1-ich.heck*cl(Math.abs(c.steer)*5,0,1):1));const l0=l;l*=Math.exp(-gl*dt);f+=Math.sign(f)*Math.abs(l0-l)*.12*(af>2?1:0);c.slip=Math.abs(l0)+(c.hb&&af>4?3:0)+(th>0&&f<d.v*.12&&d.a>11?1.5:0);
+  c.h+=c.w*dt;const S=Math.sin(c.h),K=Math.cos(c.h);/* Spieler: die Masse will geradeaus weiter, die Reifen ziehen sie in die Kurve */if(ich){c.vx=s*f+k*l;c.vz=k*f-s*l}else{c.vx=S*f+K*l;c.vz=K*f-S*l}c.x+=c.vx*dt;c.z+=c.vz*dt;
   c.rot+=f/(modell(c.kind).R)*dt;const y=Math.max(boden(c.x,c.z,c.y),(boden(c.x+S*c.L*.3,c.z+K*c.L*.3,c.y)+boden(c.x-S*c.L*.3,c.z-K*c.L*.3,c.y))/2);if(c.y-y>1.2){c.fallV=(c.fallV||0)+16*dt;c.y=Math.max(y,c.y-c.fallV*dt);if(c.y<=y+.01){schaden(c,Math.max(0,c.fallV-5)*5);G.ton?.krach(c.x,c.z,.7);c.fallV=0}}else{c.fallV=0;c.y=lerp(c.y,y,Math.min(1,dt*13))}
-  const p0=(boden(c.x-S*c.L*.3,c.z-K*c.L*.3,c.y)-boden(c.x+S*c.L*.3,c.z+K*c.L*.3,c.y))/(c.L*.6),wei=c.kind=='panzer'?.2:1;c.pitch=lerp(c.pitch,p0-a*.0042*wei,Math.min(1,dt*7));c.roll=lerp(c.roll,d.zwei?cl(-c.w*f*.05,-.7,.7):cl(c.w*f*.006*wei,-.09,.09),Math.min(1,dt*6));
+  const p0=(boden(c.x-S*c.L*.3,c.z-K*c.L*.3,c.y)-boden(c.x+S*c.L*.3,c.z+K*c.L*.3,c.y))/(c.L*.6),wei=c.kind=='panzer'?.2:1;if(ich&&!d.zwei&&!c.sprung){const w=ich.weich,zp=p0-a*.0052*w,zr=cl(c.w*f*.0078*w,-.13,.13),D=9.5-2.2*w,h2=Math.min(dt,.033);c.pv=(c.pv||0)+((zp-c.pitch)*85-(c.pv||0)*D)*h2;c.rv=(c.rv||0)+((zr-c.roll)*70-(c.rv||0)*D)*h2;c.pitch+=c.pv*h2;c.roll+=c.rv*h2}else c.pitch=lerp(c.pitch,p0-a*.0042*wei,Math.min(1,dt*7)),c.roll=lerp(c.roll,d.zwei?cl(-c.w*f*.05,-.7,.7):cl(c.w*f*.006*wei,-.09,.09),Math.min(1,dt*6));
   // Wände
   for(const o of c.off)stoss(c.x+S*o,c.z+K*o,c.r,c.y,(nx,nz,t)=>{c.x+=nx*t;c.z+=nz*t;const rx=S*o,rz=K*o,vx=c.vx+c.w*rz,vz=c.vz-c.w*rx,v=vx*nx+vz*nz;if(v<0){c.vx-=nx*v*1.15;c.vz-=nz*v*1.15;c.w+=(rz*nx-rx*nz)*-v*.16;c.w=cl(c.w,-4,4);if(v<-4)aufprall(c,-v,c.x+rx-nx*c.r,c.z+rz-nz*c.r)}});
   const gz=grenze(c,c.drv?.t=='me'||c.versinkt?900:62);if(gz&1)c.vx*=-.3;if(gz&2)c.vz*=-.3;
