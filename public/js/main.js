@@ -4,7 +4,7 @@ import {aktiviere,kinderSchritt,erzwungen} from './kinder.js';import {rufeAuto,a
 import {Engine,MB,M4,MAT} from './engine.js';
 import {makeAtlas,CARS,WAFFEN} from './models.js';
 import {initDraw,drawCar,drawPed,drawProp,drawPropM,drawWaffe,waffeAt,modell,FARBE} from './draw.js';
-import {bauStadt,W,boden,frei,knoten,strahl,ortWahl} from './world.js';
+import {aussen,bauStadt,W,boden,frei,knoten,strahl,ortWahl} from './world.js';
 import {G,cl,lerp,rnd,hyp,look,dist,TAU} from './state.js';
 import {neuesAuto,autosSchritt,boom,vF} from './physik.js';
 import {kiFahrer,pedSchritt,nachschub,ampel} from './ki.js';
@@ -118,9 +118,9 @@ $('stand').onclick=()=>window.LGH?.oeffnen();if(self!==top)document.body.classLi
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
 $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').oninput=e=>{G.ton?.laut(+e.target.value);merke('laut',+e.target.value)};$('quali').oninput=e=>{E.scale=+e.target.value;G.festQ=1;merke('quali',E.scale)};
 // ---------- Himmel ----------
-const mi=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-function himmel(){const TAG=1500,h=G.stunde=((G.uhr/TAG*24)+15.5)%24,a=(h-6)/14*Math.PI,el=Math.sin(a),tag=cl((el+.06)/.3,0,1),nacht=1-tag,gold=cl(1-Math.abs(el-.13)/.32,0,1)*tag;const e=E.env;let s=el>-.05?[Math.cos(a)*.85,Math.max(.14,el),.42]:[-.4,.75,-.5];const l=Math.hypot(...s);e.sun=s.map(v=>v/l);
-  const sc=mi([2.55,2.22,1.76],[2.9,1.5,.66],gold);const st=cl((el+.02)/.14,0,1);e.sunCol=el>-.05?sc.map(v=>v*st*(.35+.65*tag)):[.13,.17,.30].map(v=>v*cl((-el-.05)/.12,0,1));e.zen=mi(mi([.013,.022,.06],[.075,.205,.58],tag),[.20,.25,.50],gold*.7);e.hor=mi(mi([.035,.045,.085],[.50,.67,.88],tag),[.98,.62,.40],gold*.85);e.night=cl(1-(el+.02)/.2,0,1);e.fog=.00088+.0003*nacht;const r=wetter();if(r>0){const g=mi([.42,.46,.50],[.03,.035,.05],nacht);e.hor=mi(e.hor,g,r*.9);e.zen=mi(e.zen,g.map(v=>v*.62),r*.9);e.sunCol=e.sunCol.map(v=>v*(1-r*.78));e.fog+=r*.0011;e.night=Math.max(e.night,r*.32)}nachtsicht(e)}
+let meerT=0;const mi=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function himmel(){const TAG=1500,h=G.stunde=((G.uhr/TAG*24)+15.5)%24,a=(h-6)/14*Math.PI,el=Math.sin(a),tag=cl((el+.06)/.3,0,1),nacht=1-tag,gold=cl(1-Math.abs(el-.13)/.32,0,1)*tag,blau=cl(1-Math.abs(el+.03)/.11,0,1);const e=E.env;let s=el>-.05?[Math.cos(a)*.85,Math.max(.14,el),.42]:[-.4,.75,-.5];const l=Math.hypot(...s);e.sun=s.map(v=>v/l);
+  const sc=mi([2.62,2.26,1.76],[3.3,1.32,.42],gold);const st=cl((el+.02)/.14,0,1);e.sunCol=el>-.05?sc.map(v=>v*st*(.35+.65*tag)):[.13,.17,.30].map(v=>v*cl((-el-.05)/.12,0,1));const g1=Math.min(1,gold*2.2),g2=Math.max(0,gold*1.8-.8);e.zen=mi(mi(mi([.013,.022,.06],[.075,.205,.58],tag),[.085,.17,.44],g1),[.15,.11,.34],g2*.9);e.hor=mi(mi(mi([.035,.045,.085],[.50,.67,.88],tag),[.80,.55,.33],g1*.95),[.95,.33,.12],g2*.95);if(blau>0){e.zen=mi(e.zen,[.055,.075,.26],blau*.75);e.hor=mi(e.hor,[.50,.27,.36],blau*.7)}e.night=cl(1-(el+.02)/.2,0,1);{const m=G.me,c=m?.car,v=c&&laeuft&&!CARS[c.kind].flug?hyp(c.vx,c.vz):0;E.tempo=lerp(E.tempo||0,G.wenigBew?0:cl((v-24)/42,0,1)*(c?.niAn>1?1.5:1),.08);if(G.t>meerT&&m){meerT=G.t+.6;E.eff.meer=laeuft&&aussen(G.cam.x,G.cam.z)>-70?1:0}}e.fog=.00088+.0003*nacht;const r=wetter();if(r>0){const g=mi([.42,.46,.50],[.03,.035,.05],nacht);e.hor=mi(e.hor,g,r*.9);e.zen=mi(e.zen,g.map(v=>v*.62),r*.9);e.sunCol=e.sunCol.map(v=>v*(1-r*.78));e.fog+=r*.0011;e.night=Math.max(e.night,r*.32)}nachtsicht(e)}
 // ---------- Zeichnen ----------
 const m1=M4.id(),m2=M4.id();
 function balken(a,b,d,r,g,bl){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1;M4.trs(m1,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(dx,dz),-Math.asin(dy/l),0,d,d,l);E.add(wuerfel,m1,r,g,bl)}
@@ -132,7 +132,7 @@ function zeichne(dt){const c=G.cam,m=G.me,ex=c.x,ez=c.z,n=E.env.night;
     if(p.k=='ampel'&&!p.um&&d<150)ampelZeichne(E,p,d,n);
     else if(p.k=='laterne'&&!p.um&&n>.15&&d<150){const S=Math.sin(p.ry),K=Math.cos(p.ry),x=p.x+1.4*K,z=p.z-1.4*S;E.part(x,p.y+5.6,z,1.5,1,.75,.42,.55*n,1);if(d<62)LICHT.push([d,x,p.y+5.2,z])}}
   for(const n of G.nagel)if(hyp(n.x-ex,n.z-ez)<150)drawProp('nagelband',n.x,n.y,n.z,n.h);for(const q of SPERREN)for(const h of q.huetchen)if(hyp(h.x-ex,h.z-ez)<150)drawProp('huetchen',h.x,boden(h.x,h.z),h.z,0);
-  LICHT.sort((a,b)=>a[0]-b[0]);for(const l of LICHT.slice(0,6))E.light(l[1],l[2],l[3],17,2.5*n,1.75*n,.95*n);LICHT.length=0;for(const l of W.lichter)if(hyp(l[0]-ex,l[2]-ez)<60)E.light(...l.slice(0,7));
+  LICHT.sort((a,b)=>a[0]-b[0]);for(const l of LICHT.slice(0,7))E.light(l[1],l[2],l[3],22,3.5*n,2.45*n,1.3*n);LICHT.length=0;for(const l of W.lichter)if(hyp(l[0]-ex,l[2]-ez)<60)E.light(...l.slice(0,7));
   for(const v of W.vitrinen)if(!v.weg&&hyp(v.x-ex,v.z-ez)<45){if(v.tisch)waffeLiegt(v);else waffeAt(v.w,v.x,v.y,v.z,v.h,1.25)}
   for(const k of G.cars.values()){const d=hyp(k.x-ex,k.z-ez);if(d>240||d>22&&!E.vis(k.x,(k.y||0)+1,k.z,k.kind=='sattelzug'?14:k.L*.8))continue;if(n>.35&&!k.frei&&k.drv)k.lights=1;k.wing=lerp(k.wing||0,vF(k)>24?1:0,dt*3);if(k.kz==null)kennzeichen(k);const eig=k==m.car,X=drawCar(k,eig?0:d);if(k.blink)blinkZeichne(E,k,X,d);const mo=modell(k.kind);
     if(k.drv&&k.kind!='panzer'&&d<60){const t=k.drv.t;let kk,kopf=false;if(t=='me'){kk=G.meinLook();kopf=c.mode==2}else if(t=='rp'||!k.own&&k.drv.t=='me'){const s=[...G.spieler.values()].find(s=>s.car==k.id);kk=s?s.k:look(k.drv.seed)}else kk=look(k.drv.seed,t=='cop'?k.kind=='swat'?'swat':'cop':'zivil');if(!(kopf&&eig))drawPed({x:mo.seat[0],y:sitzH(mo),z:mo.seat[2],h:0,k:kk,pose:'sitz',keinKopf:kopf},X);if(k.ai?.pol&&!k.ai.halt&&k.kind!='heli')drawPed({x:-mo.seat[0],y:sitzH(mo),z:mo.seat[2],h:0,k:look(k.drv.seed+5,k.kind=='swat'?'swat':'cop'),pose:'sitz'},X)}
