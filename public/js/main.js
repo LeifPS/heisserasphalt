@@ -49,7 +49,7 @@ import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
-import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import './trubel.js';import {szeneTasten} from './szene.js';import './story.js';import './firma.js';import {deckung} from './kampf.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
+import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import './trubel.js';import {szeneTasten} from './szene.js';import './story.js';import {handy} from './handy.js';import './banden.js';import './firma.js';import {deckung} from './kampf.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},ROH={},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,ROH[k]=JSON.stringify(v))}catch{}};
 // Alles speichern. Beim Verlassen nur, wenn niemand den Spielstand inzwischen ersetzt hat (Spielstand-Code, Hub), sonst wäre der neue gleich wieder weg
@@ -104,7 +104,7 @@ let lx=null,ly=0;addEventListener('mousemove',e=>{if(document.pointerLockElement
 addEventListener('wheel',e=>{if(laeuft&&!G.menu&&!G.pause&&!G.me.car)wechsel(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(!laeuft||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=e.code;if(G.menu=='szene'){e.preventDefault();if(!e.repeat)szeneTasten(k);return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(k))e.preventDefault();if(e.repeat)return;
   if(k=='Escape'||k=='KeyP'){if(G.menu){G.hud.zu();fang()}else if(G.ohneLock||G.pause||k=='KeyP'){if(!G.pause)document.exitPointerLock?.();pausiere(!G.pause)}return}
-  if(G.pause)return;if(k=='KeyM'){if(G.menu=='karte'){G.hud.zu();fang()}else if(!G.menu)G.hud.karteAuf();return}if(G.menu){if(k=='KeyE'){G.hud.zu();fang()}return}
+  if(G.pause)return;if(k=='KeyM'){if(G.menu=='karte'){G.hud.zu();fang()}else if(!G.menu)G.hud.karteAuf();return}if(G.menu){if(k=='KeyE'||k=='KeyT'&&G.menu=='handy'){G.hud.zu();fang()}return}if(k=='KeyT'){handy();return}
   T.add(k);const m=G.me;if(m.tot)return;
   if(k=='KeyE'||k=='KeyF'){const a=G.ang;if(a&&(!m.car||a.j||a.t.includes('verkaufen'))&&k=='KeyE'){if(a.halt){G.haltT=.001;a.start?.()}else a.f()}else if(m.car&&!m.steigt)aussteigen();else if(a&&a.f2)a.f2();else if(a&&!a.halt)a.f()}
   else if(k=='KeyR')nachladen();else if(k=='KeyG'&&!m.car)deckung();else if(k=='KeyC'){G.cam.mode=(G.cam.mode+1)%3;G.hud.meldung((G.me.fahrt?.zug?['Im Zug','Im Zug, von hinten','Zug von außen']:['Kamera nah','Kamera weit','Cockpit'])[G.cam.mode],'',1)}

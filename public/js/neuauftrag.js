@@ -57,7 +57,7 @@ const REN={};
 function rennen(o){const P=REN[o.o]??=(()=>{const L=o.weg(),T=[];let s=0,n=80;for(let i=1;i<L.length;i++){s+=hyp(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(s>=n||i==L.length-1){const a=L[i-1],b=L[Math.min(L.length-1,i+1)];T.push({x:L[i][0],z:L[i][1],y:L[i][2],h:Math.atan2(b[0]-a[0],b[1]-a[1])});n=s+(o.ab||130)}}T.l=s;return T})();if(P.length<2){sag(o.n,'Die Strecke ist gesperrt.');return}
   const Z=o.v.map(v=>P.l/v),darf=c=>!!c&&!CARS[c.kind].flug&&!CARS[c.kind].boot,r=o.r||12,j={k:'frei',n:o.n,tore:P,i:0,rz:0,wart:1,ohne:0,text:()=>j.wart?darf(G.me.car)?'Fahr durch das erste Tor':'Besorg dir ein Auto':`Tor ${j.i} von ${P.length}   ${uhr(j.rz)}   Gold ${uhr(Z[0])}`};
   j.schritt=dt=>{const m=G.me;if(m.tot){aus(o.n,'Rennen verloren.');return}if(!j.wart){j.rz+=dt;if(j.rz>Z[2]*1.6){aus(o.n,'Zu langsam.');return}j.ohne=darf(m.car)?0:j.ohne+dt;if(j.ohne>25){aus(o.n,'Du hast das Rennen verlassen.');return}}const t=P[j.i];ziel(t,r);if(!darf(m.car)||zu(t)>r)return;if(j.wart){j.wart=0;G.ton?.start();sag('Los!','',1)}else G.ton?.tor();
-    if(++j.i>=P.length){const s=st(),B=s.zeit||(s.zeit={}),me=j.rz<=Z[0]?3:j.rz<=Z[1]?2:j.rz<=Z[2]?1:0,neu=!B[o.o]||j.rz<B[o.o];if(neu)B[o.o]=+j.rz.toFixed(1);if(me==3)G.sieg();o.nach?.();fertig(o.n,Z[1]/60*80*[.4,1,1.5,2.2][me]+100*me,`${MED[me]} in ${uhr(j.rz)}${neu?', neue Bestzeit':''}.`)}};an(j,o.b)}
+    if(++j.i>=P.length){const s=st(),B=s.zeit||(s.zeit={}),me=j.rz<=Z[0]?3:j.rz<=Z[1]?2:j.rz<=Z[2]?1:0,neu=!B[o.o]||j.rz<B[o.o];if(neu)B[o.o]=+j.rz.toFixed(1);if(me==3)G.sieg();o.nach?.(me);fertig(o.n,Z[1]/60*80*[.4,1,1.5,2.2][me]+100*me,`${MED[me]} in ${uhr(j.rz)}${neu?', neue Bestzeit':''}.`)}};an(j,o.b)}
 // ---------- Aufträge ----------
 const FA='Falkenstadt',PA='Palmera';
 const LISTE=[

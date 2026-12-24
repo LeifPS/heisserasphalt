@@ -3,7 +3,7 @@
 import {G} from './state.js';
 import {CARS} from './models.js';import {deckDa} from './kampf.js';
 const $=i=>document.getElementById(i),S=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const BILD={schild:S('<path class="l" d="M12 3.5l7 2.6v5.4c0 4.4-3 7.6-7 9-4-1.400-7-4.600-7-9V6.100z"/>'),gas:S('<path d="M12 4l7 9h-4.4v7H9.4v-7H5z"/>'),bremse:S('<path d="M12 20l7-9h-4.4V4H9.4v7H5z"/>'),
+const BILD={handy:S('<path class="l" d="M8 2.800h8a1.800 1.800 0 0 1 1.800 1.800v14.800a1.800 1.800 0 0 1-1.800 1.800H8a1.800 1.800 0 0 1-1.800-1.800V4.600A1.800 1.800 0 0 1 8 2.800zM10.500 18h3"/>'),schild:S('<path class="l" d="M12 3.5l7 2.6v5.4c0 4.4-3 7.6-7 9-4-1.400-7-4.600-7-9V6.100z"/>'),gas:S('<path d="M12 4l7 9h-4.4v7H9.4v-7H5z"/>'),bremse:S('<path d="M12 20l7-9h-4.4V4H9.4v7H5z"/>'),
   hand:S('<path class="l" d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5v5.2M12 16v.4"/>'),
   tuer:S('<path class="l" d="M5 20V8l4-4h9v16zM5 11.5h13M14 15h2"/>'),sprung:S('<path class="l" d="M5 19h14M12 15V5M7.6 9.2L12 4.8l4.4 4.4"/>'),
   faust:S('<path d="M6 10.2c0-1.5 2.4-1.5 2.4 0 0-1.9 2.6-1.9 2.6 0 0-1.9 2.6-1.9 2.6 0 0-1.6 2.4-1.6 2.4 0v1.1h1.2c1.6 0 1.6 2.2 0 2.6v2.2c0 2-1.6 3.4-3.6 3.4H9.6C7.4 19.5 6 18 6 16z"/>'),
@@ -20,7 +20,7 @@ const KNOPF=[{n:'Gas',b:'gas',t:'KeyW',wo:auto,k:'gross gas'},{n:'Bremse, rückw
   {n:'Handbremse',b:'hand',t:'Space',wo:()=>auto()&&!flug(),k:'hand'},{n:'Steigen',b:'hoch',t:'Space',wo:flug,k:'hand'},{n:'Sinken',b:'runter',t:'ShiftLeft',wo:flug,k:'sinken'},
   {n:'Springen',b:'sprung',t:'Space',wo:fuss,k:'gross gas'},{n:'Angreifen',b:'faust',maus:1,wo:bewaffnet,k:'gross bremse'},{n:'Zielen',b:'ziel',um:1,wo:bewaffnet,k:'hand'},{n:'Nachladen',b:'laden',t:'KeyR',wo:bewaffnet,k:'sinken'},{n:'Deckung',b:'schild',t:'KeyG',wo:()=>fuss()&&bewaffnet()&&deckDa(),k:'tuer'},
   {n:'Nitro',b:'hoch',t:'ShiftLeft',wo:()=>auto()&&!!G.me.car.tu?.n,k:'sinken'},{n:'Aussteigen',b:'tuer',t:'KeyF',wo:()=>auto()&&Math.hypot(G.me.car.vx,G.me.car.vz)<14,k:'tuer'}],
-  LEISTE=[{n:'Karte',b:'karte',t:'KeyM'},{n:'Kamera',b:'kamera',t:'KeyC'},{n:'Hupe, Sirene',b:'hupe',t:'KeyH',wo:auto},{n:'Radio',b:'radio',t:'KeyN',wo:auto},{n:'Licht',b:'licht',t:'KeyL',wo:auto},{n:'Pause',b:'pause',t:'KeyP'}];
+  LEISTE=[{n:'Karte',b:'karte',t:'KeyM'},{n:'Handy',b:'handy',t:'KeyT'},{n:'Kamera',b:'kamera',t:'KeyC'},{n:'Hupe, Sirene',b:'hupe',t:'KeyH',wo:auto},{n:'Radio',b:'radio',t:'KeyN',wo:auto},{n:'Licht',b:'licht',t:'KeyL',wo:auto},{n:'Pause',b:'pause',t:'KeyP'}];
 const taste=(code,an)=>dispatchEvent(new KeyboardEvent(an?'keydown':'keyup',{code,cancelable:true}));
 let box=null,knopf=[],stab=null,blick=null;
 const CSS=`#touch{position:fixed;inset:0;z-index:4;touch-action:none;display:none}.touch #touch.an{display:block}#touch button{position:absolute;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#0b2a30b8;box-shadow:0 0 0 2px #fff1d63d,0 6px 16px #0006;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .15s,opacity .2s}#touch button.d{transform:scale(.9);background:#1c6470f2}#touch button.um{background:#ff5136d9}#touch button[hidden]{display:none}#touch svg{width:54%;height:54%;fill:var(--creme)}#touch svg .l{fill:none;stroke:var(--creme);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -61,5 +61,5 @@ export function touchBild(){if(!G.touch)return;const an=!G.pause&&!$('hud').hidd
   document.body.classList.toggle('imauto',auto());for(const k of knopf){const z=k.d.wo?k.d.wo():true;if(k.b.hidden==z){if(!z)k.aus();k.b.hidden=!z}}if(stab)tasten()}
 // Finger erkannt: Oberfläche an. Echte Taste gedrückt (Tastatur am iPad): wieder aus
 addEventListener('pointerdown',e=>{if(e.pointerType=='touch')touchAn()},true);addEventListener('keydown',e=>{if(e.isTrusted&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))touchAus()},true);
-for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});document.addEventListener('touchmove',e=>{if(G.touch&&!e.target.closest?.('#start,#pause,#laden,#kleg'))e.preventDefault()},{passive:false});
+for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});document.addEventListener('touchmove',e=>{if(G.touch&&!e.target.closest?.('#start,#pause,#laden,#kleg,#handy'))e.preventDefault()},{passive:false});
 if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||navigator.maxTouchPoints>1&&/iPad|iPhone|Macintosh/.test(navigator.userAgent))touchAn();
