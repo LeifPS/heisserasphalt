@@ -50,6 +50,7 @@ function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(!s||(m.to!=null||NU
   else if(m.k=='delle'){const c=G.cars.get(m.id),v=m.v;if(c&&!c.own&&Array.isArray(v)&&v.length==5&&v.every(Number.isFinite))delle(c,v[0],v[1],v[2],Math.min(.7,Math.max(0,v[3])),Math.min(1.7,Math.max(.2,v[4])),false)}
   else if(m.k=='coup')G.coupEv?.(m);
   else if(m.k=='tu')G.tuEv?.(m);
+  else if(m.k=='mp')G.mpEv?.(m,s);
   else if(m.k=='hupe'){if(s)G.ton?.hupe(s.x,s.z)}
 }
 let sT=0,tick=0,schl=0,spT=0;

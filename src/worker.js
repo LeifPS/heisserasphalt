@@ -2,13 +2,14 @@
 import {DurableObject} from 'cloudflare:workers';
 import {Raum,raumName} from './raum.js';
 import {freiAntwort} from './frei.js';
+import {rang} from './rang.js';
 
 export class Stadt extends DurableObject{
   constructor(ctx,env){super(ctx,env);this.raum=null;
     // Nach dem Schlaf (Hibernation) Verbindungen wieder einsortieren
     for(const ws of ctx.getWebSockets()){const a=ws.deserializeAttachment();if(!a)continue;this.raum??=new Raum(a.raum);this.raum.rein(ws,a.name,a.id)}
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"p"}','{"t":"p"}'))}
-  async fetch(req){const u=new URL(req.url),name=u.pathname.split('/').pop();this.raum??=new Raum(name);
+  async fetch(req){const u=new URL(req.url),name=u.pathname.split('/').pop();if(u.pathname=='/api/rang')return this.ctx.blockConcurrencyWhile(()=>rang(this.ctx.storage,req));this.raum??=new Raum(name);
     if(req.headers.get('Upgrade')!=='websocket')return Response.json({spieler:this.raum.anzahl});
     const[client,server]=Object.values(new WebSocketPair());this.ctx.acceptWebSocket(server);
     const id=this.raum.rein(server,u.searchParams.get('name'));if(id)server.serializeAttachment({id,raum:name,name:this.raum.leute.get(id).name});
@@ -23,6 +24,7 @@ export default{
     if(m){let r=null;try{r=raumName(decodeURIComponent(m[1]))}catch{}if(!r)return new Response('Ungültiger Raum',{status:400});
       const o=req.headers.get('Origin');let h=u.host;try{if(o)h=new URL(o).host}catch{h=''}if(h!==u.host)return new Response('Verboten',{status:403});
       return env.STADT.get(env.STADT.idFromName(r)).fetch(req)}
+    if(u.pathname=='/api/rang'){if(req.method=='POST'){let h='';try{h=new URL(req.headers.get('Origin')).host}catch{}if(h!==u.host)return new Response('Verboten',{status:403})}return env.STADT.get(env.STADT.idFromName('~rang')).fetch(req)}
     if(u.pathname=='/api/frei')return freiAntwort(req);
     return env.ASSETS.fetch(req)}
 };

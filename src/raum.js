@@ -1,7 +1,7 @@
 // Ein Raum = eine Stadt mit bis zu 8 Leuten. Diese Klasse kennt nur Verbindungen mit send()/close() und läuft
 // deshalb unverändert im Durable Object (src/worker.js) und im lokalen Testserver (test/server.mjs).
 export const MAX=8;
-const ERLAUBT=new Set(['schuss','boom','hit','vhit','phit','spot','tot','hupe','look','coup','delle','tu']);
+const ERLAUBT=new Set(['schuss','boom','hit','vhit','phit','spot','tot','hupe','look','coup','delle','tu','mp']);
 const ZIEL=new Set(['hit','vhit','phit']); // nur für genau einen Spieler gedacht
 export class Raum{
   constructor(name){this.name=name;this.leute=new Map();this.weg=new Map();this.sperre=new Map()}
