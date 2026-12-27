@@ -86,7 +86,7 @@ function grund(g,x0,z0,x1,z1,f,o){g.drawImage(GK.cv,GK.ox-GK.S,GK.oz-GK.S,2*GK.S
   const D='#22303a',klein=f>.17;if(klein)zug('ort',13,2.6,D);zug('land',13,3.4,D);if(klein)zug('rampe',11,2.6,D);zug('renn',17,3.4,D);zug('bahn',28,5.6,D);if(klein)zug('ort',8.5,1.5,'#dfe5e6');zug('land',8.5,1.9,'#ffe08a');if(klein)zug('rampe',7,1.5,'#ffb765');zug('renn',12,2,'#e2675c');zug('bahn',23,3.8,'#ff9d3c');if(f>.3)zug('bahn',2.6,1,'#8a4a12');if(f>1.3){g.lineCap='butt';g.setLineDash([3.2,4.2]);zug('ort',.35,.8,'#8d9298');zug('land',.35,.8,'#a8863a');g.setLineDash([]);g.lineCap='round'}
   if(o.bahn){GP??=gleis();g.lineCap='butt';const s=Math.max(13,7/f);for(const[c,w,px,da]of[['#15181c',8,5,[]],['#15181c',5.8,3.6,[]],['#ffffff',3.4,2,[s,s]]]){g.strokeStyle=c;g.lineWidth=Math.max(w,px/f);g.setLineDash(da);g.stroke(GP)}g.setLineDash([])}
   if(o.bus){BP??=LINIEN.map(l=>{const p=new Path2D();l.p.forEach(q=>p.lineTo(q.x,q.z));p.closePath();return p});g.lineCap='round';BP.forEach((p,i)=>{const v=(i-(BP.length-1)/2)*2.2/f;g.save();g.translate(v,v);g.strokeStyle='#0b2329';g.lineWidth=4.6/f;g.stroke(p);g.strokeStyle=LINIEN[i].f;g.lineWidth=2.8/f;g.stroke(p);g.restore()})}return fehlt}
-// ---------- Bewegliches: Route, Polizei, Mitspieler ----------
+// ---------- Bewegliches: Route, Polizei ----------
 const pfeil=(g,x,y,w,s)=>{g.save();g.translate(x,y);g.rotate(w);g.scale(s,s);g.fillStyle='#fff';g.strokeStyle='#08191e';g.lineWidth=3;g.lineJoin='round';g.beginPath();g.moveTo(0,-12);g.lineTo(8.5,9);g.lineTo(0,4.5);g.lineTo(-8.5,9);g.closePath();g.stroke();g.fill();g.restore()};
 const winkel=h=>Math.atan2(Math.sin(h),-Math.cos(h));
 function unten(g,X,u,f){const L=routeJetzt();if(G.sterne&&!G.gesehen&&G.unge>1.2&&G.letzte){const[x,y]=X(G.letzte.x,G.letzte.z);g.fillStyle='rgba(255,81,54,.1)';g.strokeStyle='#ff6a50';g.lineWidth=1.8*u;g.setLineDash([6*u,4*u]);g.beginPath();g.arc(x,y,SUCHKREIS[G.sterne]*f,0,7);g.fill();g.stroke();g.setLineDash([])}
@@ -98,7 +98,8 @@ function lebend(g,X,rot,u,R,c){const m=G.me,an=(G.t*3|0)&1,fern=[];
     g.save();g.translate(x,y);g.rotate(winkel(p.h)+rot);const s=p.kind=='panzer'?1.35:1;g.scale(u*s,u*s);g.fillStyle='#08191e';g.beginPath();g.roundRect(-5.4,-8.4,10.8,16.8,3.4);g.fill();g.fillStyle='#f4f8ff';g.beginPath();g.roundRect(-3.9,-6.9,7.8,13.8,2.2);g.fill();g.fillStyle=an?'#2f7bff':'#ff3030';g.fillRect(-3.9,-2,3.9,4.2);g.fillStyle=an?'#ff3030':'#2f7bff';g.fillRect(0,-2,3.9,4.2);g.restore()}
   // Polizei außerhalb der Minikarte: höchstens vier Pfeile am Rand
   if(R&&G.sterne){fern.sort((a,b)=>a[0]-b[0]);const W=[];for(const[,w]of fern){if(W.length>3)break;if(W.some(v=>Math.abs(Math.atan2(Math.sin(v-w),Math.cos(v-w)))<.3))continue;W.push(w);g.save();g.translate(c+Math.cos(w)*(R-4*u),c+Math.sin(w)*(R-4*u));g.rotate(w);g.fillStyle=an?'#4a8cff':'#ff4a4a';g.strokeStyle='#fff';g.lineWidth=1.6*u;g.lineJoin='round';g.beginPath();g.moveTo(6*u,0);g.lineTo(-4*u,6*u);g.lineTo(-4*u,-6*u);g.closePath();g.stroke();g.fill();g.restore()}}
-  for(const q of G.spieler.values()){let[x,y]=X(q.x,q.z);const d=hyp(x-c,y-c);if(R&&d>R){x=c+(x-c)/d*R;y=c+(y-c)/d*R}g.fillStyle='#fff';g.beginPath();g.arc(x,y,6*u,0,7);g.fill();g.fillStyle=q.farbe;g.beginPath();g.arc(x,y,4.4*u,0,7);g.fill()}}
+  // Mitspieler stehen bewusst nicht auf der Karte
+}
 // ---------- Eigenes Auto: merken, wo es steht. Entfernte Autos räumt das Spiel weg, beim Zurückkommen steht deins wieder da ----------
 let mein=null;
 function meinAuto(){const m=G.me,c=m.car;if(c){if(!CARS[c.kind].pol)mein={c,x:c.x,z:c.z};return null}if(!mein)for(const q of G.cars.values())if(q.meins&&q.own&&!q.drv){mein={c:q,x:q.x,z:q.z};break}if(!mein)return null;const q=mein.c,d=hyp(mein.x-m.x,mein.z-m.z);
