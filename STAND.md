@@ -104,7 +104,7 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 ## Villen-Einbruch und Obsidian (24.12.)
 - `public/js/einbruch.js`: Einbruch in die vier Villen der Goldküste. Wachen auf Streife, Kameras mit Sichtkegel, Lichtschranken, Alarmanlage (20 s), Stromkasten (75 s aus), vier Beutestücke, Garagencode. Beute zählt erst über 90 m entfernt und ohne Sterne. Je Villa einmal pro Spieltag, Zustand lokal je Spieler (nur das Tor geht bei allen auf).
 - `villen.js`: Erdgeschoss begehbar (Salon, Kunstzimmer, Büro), Garage hohl mit drei Wagen; der Spitzenwagen des Tages steht immer in der Mitte. `VILLEN` hält die Plätze. Solange das Tor zu ist, ist kein Garagenwagen erreichbar (`G.garageZu`).
-- Kindermodus: keine Wachen, keine Beute; Garage nur ansehen.
+- Kindermodus (seit 27.12.): Einbruch und Beute wie sonst, aber Wachen ohne Waffen; höchstens 3 Sterne, die Polizei nimmt nur fest. Test: `einbruch.mjs kinder`.
 - Obsidian W16 (`obsidian`): `werkstatt/auto/obsidian.py` (Blender), danach `einbau.py` erzeugt `public/js/obsidian-data.js`.
 - Test: `test/skripte/einbruch.mjs` mit `lauf`, `kinder`, `bild` oder `auto`.
 

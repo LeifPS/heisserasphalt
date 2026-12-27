@@ -4,7 +4,7 @@ import {MB,M4,MAT as M} from './engine.js';
 import {CARS} from './models.js';
 import {G,cl,hyp,wd,look} from './state.js';
 import {G0,GL,frei} from './world.js';
-import {neuerPed} from './ki.js';
+import {neuerPed,geheZu} from './ki.js';
 import {VILLEN,tag,topHeute} from './villen.js';
 import {LEBEN,ANGEBOTE,IMMER} from './neuleben.js';
 import {sagt} from './stadtleben.js';
@@ -26,7 +26,7 @@ G.garageZu=c=>{const v=VILLEN[c.garage-1];if(!v?.fertig||v.st.tor>.6)return fals
 // ---------- Alarm ----------
 export function alarm(v,warum){const s=v.st;if(s.alarm)return;s.alarm=G.t;s.uhr=0;G.ton?.alarm();G.verbrechen(130,'Einbruch an der Goldküste',3,{laut:1});for(const p of s.P||[])if(!p.tot){p.boese=G.t+70;p.pose=0}sag('Alarm!',warum||'Die Polizei ist unterwegs.',3.2)}
 function wachen(v){const s=v.st;s.P=WEGE(v).map((L,i)=>{const[x,z]=welt(v,...L[0]),p=neuerPed({typ:'gang',seed:610+v.n*7+i,x,z,y:G0,h:i*1.7,hp:105,waffe:i==1?'mp':'pistole',extra:{fest:1,lokal:1,st:'wache',wer:'Wachdienst',px:x,pz:z,ph:i*1.7,runde:L,ri:0}});p.k={...look(i%4,'wache'),oben:'#1c2230',unten:'#14161c'};return p})}
-function streife(v,dt){for(const p of v.st.P||[]){if(p.tot||p.boese>G.t||p.liegt>G.t)continue;if(p.pruef>G.t)continue;if(hyp(p.px-p.x,p.pz-p.z)<1.3||(p.haengt=(p.haengt||0)+dt)>22){p.haengt=0;p.pau=(p.pau??0)-dt;if(p.pau>0){p.ph+=Math.sin(G.t*.9+p.seed)*dt*.9;continue}p.pau=1.5+p.seed%3;p.ri=(p.ri+1)%p.runde.length;[p.px,p.pz]=welt(v,...p.runde[p.ri]);p.ph=Math.atan2(p.px-p.x,p.pz-p.z)}}}
+function streife(v,dt){for(const p of v.st.P||[]){if(p.tot||p.boese>G.t||p.liegt>G.t)continue;if(G.kind){if(hyp(p.px-p.x,p.pz-p.z)>1)geheZu(p,p.px,p.pz,1.6,dt);else{p.v=0;p.h+=wd(p.h,p.ph)*Math.min(1,dt*2)}}if(p.pruef>G.t)continue;if(hyp(p.px-p.x,p.pz-p.z)<1.3||(p.haengt=(p.haengt||0)+dt)>22){p.haengt=0;p.pau=(p.pau??0)-dt;if(p.pau>0){p.ph+=Math.sin(G.t*.9+p.seed)*dt*.9;continue}p.pau=1.5+p.seed%3;p.ri=(p.ri+1)%p.runde.length;[p.px,p.pz]=welt(v,...p.runde[p.ri]);p.ph=Math.atan2(p.px-p.x,p.pz-p.z)}}}
 // Wie stark sieht p (Ort, Blickrichtung) den Spieler? 0 = gar nicht
 function sieht(x,y,z,h,weit,halb){const m=G.me,dx=m.x-x,dz=m.z-z,d=hyp(dx,dz);if(d>weit||m.tot)return 0;if(Math.abs(wd(h,Math.atan2(dx,dz)))>halb)return 0;return frei(x,y,z,m.x,m.y+1.3,m.z)?1/(.45+d*.085):0}
 const kamH=c=>c.a+Math.sin(G.t*.55+c.x)*c.q;
@@ -39,7 +39,7 @@ let sT=0;
 IMMER.push(dt=>{const m=G.me;if(!m)return;const v=nahV(95);
   for(const q of VILLEN){const s=q.st;if(!q.fertig)continue;if(s.P&&q!=v&&hyp(q.x-m.x,q.z-m.z)>120){for(const p of s.P)G.peds.delete(p.id);s.P=null;if(!G.sterne){s.alarm=0;s.entd=0;s.auf=0;s.torZu=0;s.uhr=0;s.ent=0}}
     const offen=s.auf&&hyp(q.x-m.x,q.z-m.z)<60;s.ta=cl(s.ta+(offen?dt:-dt)*2,0,1);s.tor=cl(s.tor+(s.torZu>G.t?dt:-dt)*.9,0,1);setz(q.kh,!s.auf);for(const c of q.kt||[])setz(c,s.tor<.75,3)}
-  if(v&&!G.kind){const s=v.st,[x,z]=lokal(v,m),hof=imHof(x,z)&&m.y<6,haus=imHaus(v,x,z);if(s.tag!=tag()){s.tag=tag();s.leer=new Set();s.code=0}if(!s.P&&hyp(v.x-m.x,v.z-m.z)<85)wachen(v);streife(v,dt);
+  if(v){const s=v.st,[x,z]=lokal(v,m),hof=imHof(x,z)&&m.y<6,haus=imHaus(v,x,z);if(s.tag!=tag()){s.tag=tag();s.leer=new Set();s.code=0}if(!s.P&&hyp(v.x-m.x,v.z-m.z)<85)wachen(v);streife(v,dt);
     if(s.P?.some(p=>p.tot||p.boese>G.t))alarm(v,'Der Wachdienst hat dich bemerkt.');
     if(hof&&!s.alarm&&!m.tot){let e=0;const vw=nacht()?9.5:13.5;for(const p of s.P||[]){if(p.tot||p.liegt>G.t)continue;let q=sieht(p.x,p.y+1.6,p.z,p.h,vw,.62);if(!q&&!m.car&&(m.v||0)>5&&hyp(p.x-m.x,p.z-m.z)<4.5)q=.9;if(q){e=Math.max(e,q);if(!(p.rief>G.t)){p.rief=G.t+6;sagt(p,['Hey! Wer ist da?','Das ist Privatgelände!','Moment mal …'][p.seed%3],2.4)}p.ph=Math.atan2(m.x-p.x,m.z-p.z)}}
       if(mitStrom(v))for(const c of KAM(v)){if(!!c.innen!=haus)continue;const[a,b]=welt(v,c.x,c.z);e=Math.max(e,sieht(a,c.y,b,kamH(c)+v.h,c.r,.44)*1.15)}
@@ -52,8 +52,7 @@ IMMER.push(dt=>{const m=G.me;if(!m)return;const v=nahV(95);
 // ---------- Angebote ----------
 const torAuf=(v,laut)=>{const s=v.st;s.torZu=G.t+(laut?600:240);G.ton?.tor?.();G.netz?.ev({k:'coup',a:'villator',n:v.n});if(laut)alarm(v,'Das Garagentor hat Alarm ausgelöst.')};
 {const alt=G.coupEv;G.coupEv=m=>{if(m.a=='villator'){const v=VILLEN[m.n|0];if(v)v.st.torZu=G.t+240}else alt?.(m)}}
-ANGEBOTE.unshift(()=>{const m=G.me;if(m.car||m.tot||m.fahrt||m.y>3)return null;const v=nahV(26);if(!v)return null;const s=v.st,[x,z]=lokal(v,m),nah=(a,b,r=1.6)=>hyp(x-a,z-b)<r,A=(t,halt,f,o)=>({t,halt,f,rot,kinder:false,...o}),amTor=x>11.6&&x<23.2&&z>-7&&z<-4.9;
-  if(G.kind){if(amTor&&s.tor<.1)return{t:'Klingeln und Garage zeigen lassen',kinder:true,f(){torAuf(v);s.torZu=G.t+25;const t=topHeute().find(q=>q[0]==v.n);sag('Nur gucken, nicht anfassen!',t?`In der Mitte steht ein ${CARS[t[1]].n}.`:'Schicke Autos, oder?',4)}};return null}
+ANGEBOTE.unshift(()=>{const m=G.me;if(m.car||m.tot||m.fahrt||m.y>3)return null;const v=nahV(26);if(!v)return null;const s=v.st,[x,z]=lokal(v,m),nah=(a,b,r=1.6)=>hyp(x-a,z-b)<r,A=(t,halt,f,o)=>({t,halt,f,rot,kinder:true,...o}),amTor=x>11.6&&x<23.2&&z>-7&&z<-4.9;
   if(nah(-3,v.f+1.1,1.7)&&!s.auf)return A('Haustür knacken',4.5,()=>{s.auf=1;s.ent=mitStrom(v)?0:1;G.ton?.tuer(m.x,m.z)});
   if(amTor&&s.tor<.1)return s.code?A('Garagencode eingeben',1.2,()=>torAuf(v)):A('Garagentor aufbrechen (löst Alarm aus)',7,()=>torAuf(v,1),{start(){G.ton?.krach?.(m.x,m.z,.5)}});
   if(nah(-17.4,-12.5,1.7)&&mitStrom(v))return A('Strom abstellen',4,()=>{s.strom=G.t+STROM;s.uhr=0;const p=s.P?.[1];if(p&&!p.tot&&!(p.boese>G.t)){[p.px,p.pz]=welt(v,-18.6,-12.5);p.pruef=G.t+26;sagt(p,'Schon wieder der Strom?',3)}sag('Strom weg',`Kameras und Schranken sind ${STROM} Sekunden aus. Eine Wache sieht gleich nach.`,4)});
@@ -70,8 +69,7 @@ for(const v of VILLEN)Object.defineProperty(v,'l',{value:{get x(){return v.x},ge
   for(const o of LOOT(v)){if(s.leer.has(o.id))continue;const[x,z]=[o.x-3,o.z+v.mz];if(o.id=='bild')set(netz(E,'bild',b=>{b.box(0,0,0,2.4,1.7,.09,'#d8b04a',M.METALL).box(0,0,.05,2.1,1.4,.04,'#1f3a5a').cyl(.5,.3,.08,.26,.26,.02,'#ffd86a',0,16,'z').box(-.3,-.4,.08,1.5,.5,.02,'#d86a3a').box(.2,-.15,.085,.9,.2,.02,'#f0c8a0')}),x,2.1,z-.72);
     else if(o.id=='figur')set(netz(E,'figur',b=>b.cyl(0,.1,0,.2,.24,.2,'#d8b04a',M.METALL,14).ball(0,.55,0,.16,.36,.16,'#e8c050',M.METALL,12).ball(0,1.02,0,.13,.15,.13,'#e8c050',M.METALL,12).box(.2,.72,0,.4,.07,.07,'#e8c050',M.METALL,{rz:.7}).box(-.2,.72,0,.4,.07,.07,'#e8c050',M.METALL,{rz:-.7})),x,1.12,z,G.t*.3);
     else if(o.id=='schmuck')set(netz(E,'schmuck',b=>{for(let i=0;i<7;i++)b.ball(-.4+i*.13,.04+(i%2)*.03,(i%3-1)*.1,.05,.05,.05,['#e8f8ff','#ff4a7a','#5ae0a0','#ffd86a'][i%4],M.LEUCHT,7)}),x,1.12,z)}
-  const an=mitStrom(v)&&!G.kind;set(netz(E,'led'+(an?s.uhr?2:s.ent?1:0:3),b=>b.box(0,0,0,.2,.1,.03,an?s.uhr?'#ffb02a':s.ent?'#4ae07a':'#ff3a3a':'#30343a',an?M.LEUCHT:0)),-3+2.3,1.72,v.mz+v.Z-.38,Math.PI);
-  if(G.kind)return;
+  const an=mitStrom(v);set(netz(E,'led'+(an?s.uhr?2:s.ent?1:0:3),b=>b.box(0,0,0,.2,.1,.03,an?s.uhr?'#ffb02a':s.ent?'#4ae07a':'#ff3a3a':'#30343a',an?M.LEUCHT:0)),-3+2.3,1.72,v.mz+v.Z-.38,Math.PI);
   for(const c of KAM(v)){const h=kamH(c);set(netz(E,'kam',b=>b.box(0,0,.12,.16,.16,.42,'#e8e8e4',0,{ch:.03}).cyl(0,0,.36,.06,.06,.06,'#111418',M.LACK,10,'z').box(0,.14,-.02,.05,.2,.05,'#8a9096')),c.x,c.y,c.z,h);if(!an)continue;const[a,b]=welt(v,c.x,c.z);E.part(a+Math.sin(h+v.h)*.4,c.y+.05,b+Math.cos(h+v.h)*.4,.16,1,.15,.12,.9,1);
     if(imHaus(v,...lokal(v,G.me))!=!!c.innen)continue;const y=G0+.12;for(const q of[-.44,.44])for(let i=2;i<=8;i++){const w=h+v.h+q,r=c.r*i/8;E.part(a+Math.sin(w)*r,y,b+Math.cos(w)*r,.2,1,.22,.16,.5,1)}for(let i=-3;i<=3;i++){const w=h+v.h+i*.147;E.part(a+Math.sin(w)*c.r,y,b+Math.cos(w)*c.r,.2,1,.22,.16,.5,1)}}
   if(an)SCHR.forEach((q,i)=>{if(schrAn(i))set(netz(E,'schr',b=>{for(let j=0;j<5;j++)b.box(0,.35+j*.55,0,.025,.025,2.1,'#ff2a2a',M.LEUCHT)}),q.x-3,G0,(q.z||0)+v.mz)});
