@@ -98,7 +98,10 @@ function lebend(g,X,rot,u,R,c){const m=G.me,an=(G.t*3|0)&1,fern=[];
     g.save();g.translate(x,y);g.rotate(winkel(p.h)+rot);const s=p.kind=='panzer'?1.35:1;g.scale(u*s,u*s);g.fillStyle='#08191e';g.beginPath();g.roundRect(-5.4,-8.4,10.8,16.8,3.4);g.fill();g.fillStyle='#f4f8ff';g.beginPath();g.roundRect(-3.9,-6.9,7.8,13.8,2.2);g.fill();g.fillStyle=an?'#2f7bff':'#ff3030';g.fillRect(-3.9,-2,3.9,4.2);g.fillStyle=an?'#ff3030':'#2f7bff';g.fillRect(0,-2,3.9,4.2);g.restore()}
   // Polizei außerhalb der Minikarte: höchstens vier Pfeile am Rand
   if(R&&G.sterne){fern.sort((a,b)=>a[0]-b[0]);const W=[];for(const[,w]of fern){if(W.length>3)break;if(W.some(v=>Math.abs(Math.atan2(Math.sin(v-w),Math.cos(v-w)))<.3))continue;W.push(w);g.save();g.translate(c+Math.cos(w)*(R-4*u),c+Math.sin(w)*(R-4*u));g.rotate(w);g.fillStyle=an?'#4a8cff':'#ff4a4a';g.strokeStyle='#fff';g.lineWidth=1.6*u;g.lineJoin='round';g.beginPath();g.moveTo(6*u,0);g.lineTo(-4*u,6*u);g.lineTo(-4*u,-6*u);g.closePath();g.stroke();g.fill();g.restore()}}
-  // Mitspieler stehen bewusst nicht auf der Karte
+  // Mitspieler stehen nur mit Peilsender auf der Karte (peilsender.js). Minikarte: Pfeil am Rand, große Karte: Name
+  for(const s of G.peil?.()||[]){let[x,y]=X(s.x,s.z);const d=hyp(x-c,y-c),weg=R&&d>R-8*u,w=Math.atan2(y-c,x-c),q=ruhig.matches?.5:(G.t*.8+s.id*.3)%1;if(weg){x=c+Math.cos(w)*(R-9*u);y=c+Math.sin(w)*(R-9*u)}
+    g.save();g.globalAlpha=(1-q)*.8;g.strokeStyle=s.farbe;g.lineWidth=2*u;g.beginPath();g.arc(x,y,(6+q*9)*u,0,7);g.stroke();g.globalAlpha=1;g.translate(x,y);g.rotate(weg?w+Math.PI/2:winkel(s.h||0)+rot);g.scale(u*.72,u*.72);g.fillStyle=s.farbe;g.strokeStyle='#08191e';g.lineWidth=3;g.lineJoin='round';g.beginPath();if(weg){g.moveTo(0,-11);g.lineTo(9,7);g.lineTo(-9,7)}else{g.moveTo(0,-12);g.lineTo(8.5,9);g.lineTo(0,4.5);g.lineTo(-8.5,9)}g.closePath();g.stroke();g.fill();g.restore();
+    if(!R){g.font='700 14px "Barlow Semi Condensed",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#08191eee';g.strokeText(s.name,x,y+20);g.fillStyle=s.farbe;g.fillText(s.name,x,y+20)}}
 }
 // ---------- Eigenes Auto: merken, wo es steht. Entfernte Autos räumt das Spiel weg, beim Zurückkommen steht deins wieder da ----------
 let mein=null;
