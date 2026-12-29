@@ -106,7 +106,7 @@ Alle 33 neuen Aufträge, 6 Überfälle und 20 Käufe bis zur Auszahlung; alle Mi
 - Villa mit Spitzenwagen (`hart`): Panzertor, Code in zwei Hälften (Büro + Gemälde), 6 Wachen mit schärferem Blick, Anlage 12 s, Strom nur 45 s weg, Wagen knacken 12 s, Alarm verriegelt den Wagen.
 - `villen.js`: Erdgeschoss begehbar (Salon, Kunstzimmer, Büro), Garage hohl mit drei Wagen; der Spitzenwagen des Tages steht immer in der Mitte. `VILLEN` hält die Plätze. Solange das Tor zu ist, ist kein Garagenwagen erreichbar (`G.garageZu`).
 - Kindermodus (seit 27.12.): Einbruch und Beute wie sonst, aber Wachen ohne Waffen; höchstens 3 Sterne, die Polizei nimmt nur fest. Test: `einbruch.mjs kinder`.
-- Obsidian W16 (`obsidian`): `werkstatt/auto/obsidian.py` (Blender), danach `einbau.py` erzeugt `public/js/obsidian-data.js`.
+- Obsidian W16 (`obsidian`, straffes Fahrwerk über `feder` in `CARS`, messen mit `test/skripte/federung.mjs`): `werkstatt/auto/obsidian.py` (Blender), danach `einbau.py` erzeugt `public/js/obsidian-data.js`.
 - Test: `test/skripte/einbruch.mjs` mit `lauf`, `kinder`, `bild` oder `auto`.
 
 ## GTA-Ausbau (ab 24.12.), Schritte 2 bis 10 nacheinander, Figuren bleiben (Entwürfe D/E/F in `menschen2.js`, noch nicht eingeschaltet)
