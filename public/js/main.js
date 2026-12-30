@@ -96,7 +96,7 @@ function startAuto(){const x=knoten(3)-5.9,z=-14-((Math.max(1,G.pid)-1)%8)*6.6;f
 // ---------- Eingabe ----------
 const fang=()=>{if(!laeuft||G.menu||wartet)return;cv.focus();if(G.touch)return;try{const p=cv.requestPointerLock();p?.catch?.(()=>{G.ohneLock=true})}catch{G.ohneLock=true}};
 document.addEventListener('pointerlockerror',()=>{G.ohneLock=true});
-function pausiere(an){if(!laeuft)return;G.pause=an;G.ton?.pause(an&&!G.netz);$('pause').hidden=!an;T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Spielstand wird in diesem Browser gespeichert, auch wo du gerade bist.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
+function pausiere(an){if(!laeuft)return;G.pause=an;G.ton?.pause(an&&!G.netz);$('pause').hidden=!an;neuZu();T.clear();M.l=M.r=0;if(an){$('pt').textContent=G.netz?`Raum „${G.netz.raum}“, ${G.spieler.size+1} von 8 Leuten. Die Stadt läuft weiter.`:'Das Spiel ist angehalten. Dein Spielstand wird in diesem Browser gespeichert, auch wo du gerade bist.';$('teilen').hidden=!G.netz;$('abbr').hidden=!G.job}else fang()}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&laeuft&&!G.menu&&!G.ohneLock&&!G.pause)pausiere(true)});
 cv.addEventListener('mousedown',e=>{if(!laeuft)return;if(G.touch)return;if(!document.pointerLockElement&&!G.ohneLock){fang();return}if(e.button==0)M.l=1;if(e.button==2)M.r=1});
 addEventListener('mouseup',e=>{if(e.button==0){M.l=0;mausHoch()}if(e.button==2)M.r=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -115,6 +115,11 @@ addEventListener('keyup',e=>{T.delete(e.code);if(e.code=='KeyE')G.haltT=0});addE
 $('online').onclick=()=>starte(true);$('solo').onclick=()=>starte(false);$('navist').checked=naviStimme();$('navist').onchange=e=>naviStimme(e.target.checked);$('weiter').onclick=()=>pausiere(false);$('abbr').onclick=()=>{jobWeg();pausiere(false)};
 $('ruf').onclick=()=>{pausiere(false);rufeAuto()};
 $('stand').onclick=()=>window.LGH?.oeffnen();if(self!==top)document.body.classList.add('hub');
+// Zurücksetzen: nur der Modus, in dem man gerade spielt. Es werden Anfangswerte geschrieben statt gelöscht, damit der Hub den leeren Stand sicher übernimmt
+let neuT=0;const neuZu=()=>{clearInterval(neuT);$('neufrage').hidden=true;$('leeren').disabled=false};
+$('leeren').onclick=()=>{const b=$('neuja');let n=3;$('neut').textContent=G.kind?'Spielstand im Kindermodus wirklich löschen?':'Spielstand wirklich löschen?';$('neufrage').hidden=false;$('leeren').disabled=b.disabled=true;const t=()=>{b.disabled=n>0;b.textContent='Ja, alles löschen'+(n>0?` (${n})`:'');if(n--<=0)clearInterval(neuT)};clearInterval(neuT);t();neuT=setInterval(t,1000);$('neufrage').scrollIntoView({block:'nearest'});$('neunein').focus()};
+$('neunein').onclick=neuZu;
+$('neuja').onclick=()=>{const v=G.kind?'k-':'';laeuft=false;laufMerken(null);merke(v+'geld',G.kind?3000:150);if(!G.kind)merke('waffen',{faust:{mag:1,res:0}});merke(v+'stat',{jobs:0,rennen:0});merke(v+'weiter',null);location.reload()};
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
 $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').oninput=e=>{G.ton?.laut(+e.target.value);merke('laut',+e.target.value)};$('quali').oninput=e=>{E.scale=+e.target.value;G.festQ=1;merke('quali',E.scale)};
 // ---------- Himmel ----------
