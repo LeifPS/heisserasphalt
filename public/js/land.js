@@ -24,7 +24,7 @@ export const seeTiefe=(x,z)=>{let t=0;for(const s of SEEN){const d=Math.hypot(x-
 export const seeRand=(s,w)=>s.r*(1+.16*Math.sin(w*2+s.x)+.09*Math.sin(w*3+s.z)+.04*Math.sin(w*7));
 // ---------- Orte: eigene Raster, '.' = kein Block ----------
 export const VORORTE=[
-  {n:'Marienthal',x:-1800,z:-480,art:'stadt',plan:['hRUR.','RSMSt','aKZWH','JaSCL','.GeTh']},
+  {n:'Marienthal',x:-1800,z:-480,art:'stadt',plan:['h7U8.','6SMSt','aKZWH','JaSCL','.GeTh']},
   {n:'Lindenau',x:-820,z:-620,art:'dorf',plan:['RU','b6','T.']},
   {n:'Seebach',x:-640,z:900,art:'villen',plan:['rrr','.dr']},
   {n:'Fischbach',x:-3170,z:-420,art:'hafen',plan:['fR.','RtU','.Tf']},
@@ -33,13 +33,13 @@ export const VORORTE=[
   {n:'Sonnenstrand',x:-1500,z:1070,art:'strand',plan:['oY0','.Po']},
   {n:'Altenburg',x:-2780,z:620,art:'altstadt',plan:['tM','Ut','R.','Th']},
   {n:'Möwitz',x:-430,z:-900,art:'dorf',plan:['b','R']},
-  {n:'Neustadt',x:-900,z:-1900,art:'stadt',plan:['RhSVR','aeDKh','RSMDa','ZPSOh','hRTaR']},
+  {n:'Neustadt',x:-900,z:-1900,art:'stadt',plan:['RhSV7','aeDKh','8SMDa','ZPSOh','hRTa6']},
   {n:'Kiefernau',x:-470,z:-1450,art:'dorf',plan:['Rb','hU']},
   {n:'Nordholm',x:-1500,z:-2640,art:'hafen',plan:['fRo','RUT']},
   {n:'Talheim',x:-1950,z:-1700,art:'berg',plan:['cR','tM','Rt']},
   {n:'Möwenholm',x:-2230,z:1860,art:'strand',plan:['Yf','RV']},
   {n:'Kronhafen',x:-4456,z:250,art:'stadt',west:1,plan:['.ak..k.','..kSDaH','kPDzDSW','.kDZDNk','.aSyDkk','.JCEPkI','..TOSFI','....a..']},
-  {n:'Sandbucht',x:-4680,z:900,art:'strand',west:1,plan:['VhNR','oYPo']},
+  {n:'Sandbucht',x:-4680,z:900,art:'strand',west:1,plan:['VhN0','oYPo']},
   {n:'Dürrbach',x:-5560,z:-235,art:'wueste',west:1,plan:['mwl','lTw']},
   {n:'Silberstein',x:-6000,z:-180,art:'geist',west:1,plan:['vx','.v']},
   {n:'Rebental',x:-4480,z:-1000,art:'wein',west:1,plan:['uR','Mt','qu']},

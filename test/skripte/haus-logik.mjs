@@ -20,5 +20,5 @@ for(const h of H.HAEUSER){const b=new EN.MB(),r=V.rng(5),k=new V.Bau(b,h.x,h.z,r
  m.stat.autos=['limousine','coupe','sport','hyper','suv','kombi','muscle'];hin(h.gx,6.8);o.push(ang()?.t);
  ang().f();for(const q of m.stat.autos)if(!m.stat.haus.g.includes(q)&&m.stat.haus.g.length<h.pl)klick('g-'+q);o.push('Garage '+m.stat.haus.g);klick('g-'+m.stat.haus.g[0]);const c=[...G.cars.values()].find(c=>c.eigen);o.push('geholt '+c?.kind);c.hp=c.max*.4;m.car=c;c.drv={t:'me'};o.push(ang()?.t);ang()?.f();o.push('Menü '+L2().map(a=>a.id));klick('g-heil');o.push('heil '+(c.hp==c.max));klick('g-ab');o.push('weg '+!G.cars.has(c.id)+' '+m.stat.haus.g.length+' '+lok());for(const l of L.LEBEN)if(l.x==h.x&&l.z==h.z&&l.zeichne){h.tor=1;l.zeichne({mesh:()=>({}),add:nix},.01)}
  o.push(b.i?.length+' Ecken');console.log(o.join(' | '))}
-G.sterne=2;G.unge=9;G.gesehen=false;G.abT=0;const v=H.HAEUSER[5];G.me.x=v.x+10.5;G.me.z=v.z-2;imm(2);console.log('Versteck 2 s: +'+G.abT.toFixed(1),msg);G.gesehen=true;G.abT=0;imm(2);console.log('gesehen: +'+G.abT);
+G.sterne=2;G.unge=9;G.gesehen=false;G.abT=0;const v=H.HAEUSER.at(-1);G.me.x=v.x-10.5;G.me.z=v.z+2;imm(2);console.log('Versteck 2 s: +'+G.abT.toFixed(1),msg);G.gesehen=true;G.abT=0;imm(2);console.log('gesehen: +'+G.abT);
 G.me.stat.haus=undefined;imm(1);console.log('ohne Haus ok',H.heim());process.exit(0)

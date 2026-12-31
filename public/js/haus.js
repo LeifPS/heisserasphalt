@@ -1,7 +1,8 @@
-// Eigenes Haus: sechs Häuser vom Wohnwagen bis zur Villa. Es gehört einem immer nur eines (stat.haus={id,g:[Autos in der Garage],kasse}).
+// Eigenes Haus: sechs Arten vom Wohnwagen bis zur Villa, jede steht an drei Orten (nr 0..2). Es gehört einem immer nur eines (stat.haus={id,nr,g:[Autos in der Garage],kasse}).
+// Im Mehrspieler hat jeder Haushalt sein eigenes: Wohnt im selben Haus schon jemand, steht das eigene für diese Runde an einem der anderen Orte (ausw).
 // Gebäude stehen für alle gleich; ob Tür und Tor aufgehen, entscheidet jeder für sich. Lage kommt aus den Ortsplänen, gilt also auch vor dem Laden der Kachel.
 import {MB,M4,MAT as M} from './engine.js';
-import {SCHILDER,CARS,decal} from './models.js';
+import {SCHILDER,CARS,decal,worte} from './models.js';
 import {W,BLOCK,PLAN,mitte,G0,GL} from './world.js';
 import {VORORTE,vmx,vmz} from './land.js';
 import {innen} from './orte.js';
@@ -15,15 +16,17 @@ SCHILDER.push(['zuverk','ZU VERKAUFEN','#b8302a','#fff',200,40]);
 export const F=6,ANTEIL=.7,TAG=1500,SP=3.8,RT=6.2,T=1.1;                 // Hausfront, Anrechnung beim Umzug, Sekunden je Spieltag, Stellplatz, halbe Türbreite
 const euro=n=>Math.round(n).toLocaleString('de-DE')+' $';
 // c = Buchstabe im Ortsplan, w/d/h = Raum, hx/gx = Mitte Haus/Garage, s = Spalten, r = Reihen, geld = Einnahme je Spieltag, tune 1 = Lack und Aussehen, 2 = alles
-export const HAEUSER=[
+const ARTEN_H=[
   {id:'wagen',c:'6',n:'Wohnwagen',p:2500,w:9,d:4.8,h:3.3,hx:-6,gx:9,s:1,r:1,geld:0,wand:'#e9e2cf',innen:'#d9c7a2',boden:'#9a7a52',i:'Bett, Kochplatte, Kleiderschrank und ein Stellplatz unterm Dach'},
   {id:'wohnung',c:'7',n:'Kleine Wohnung',p:12000,w:12,d:9,h:3.6,hx:-4,gx:9,s:1,r:1,geld:500,wand:'#c98f6a',innen:'#e6dcc6',boden:'#8a6844',i:'Einzelgarage, Fernseher und Sofa'},
   {id:'reihe',c:'8',n:'Reihenhaus',p:35000,w:13,d:10,h:3.6,hx:-2,gx:10.5,s:2,r:1,geld:1500,wand:'#b5654a',innen:'#ece4d4',boden:'#a07a50',i:'Doppelgarage und Garten'},
   {id:'loft',c:'9',n:'Loft',p:80000,w:17,d:13,h:4.8,hx:-7,gx:10.5,s:3,r:1,geld:4000,tune:1,klavier:1,wand:'#8a4a3a',innen:'#c8b8a4',boden:'#6a5a4c',i:'Garage für 3 Autos mit Lackierplatz, Klavier'},
   {id:'strand',c:'0',n:'Strandhaus',p:160000,w:18,d:12,h:4.2,hx:-9,gx:9.4,s:2,r:2,geld:8000,tune:1,pool:1,wand:'#f2efe6',innen:'#f4eee0',boden:'#c9a878',i:'Garage für 4 Autos mit Lackierplatz, eigener Pool'},
   {id:'villa',c:'d',n:'Villa Goldküste',p:400000,w:24,d:14,h:4.6,hx:-10.5,gx:12,s:3,r:2,geld:20000,tune:2,pool:1,klavier:1,wand:'#f4f2ec',innen:'#f2ead8',boden:'#d9d2c4',i:'Garage für 6 Autos mit voller Werkstatt, Pool und Klavier'}];
-const DREH={wagen:0,wohnung:0,reihe:0,loft:0,strand:0,villa:2};
-for(const h of HAEUSER){h.rot=DREH[h.id];h.pl=h.s*h.r;h.gw=h.s*SP+.6;h.gd=h.r*RT+.6;h.auf=0;h.tor=0;PLAN.forEach((z,j)=>{const i=z.indexOf(h.c);if(i>=0)Object.assign(h,{x:mitte(i),z:mitte(j),ort:'Asterburg'})});for(const v of VORORTE)v.plan.forEach((z,j)=>{const i=z.indexOf(h.c);if(i>=0)Object.assign(h,{x:vmx(v,i),z:vmz(v,j),ort:v.n})})}
+const ZUERST={wagen:'Lindenau',wohnung:'Asterburg',reihe:'Weidental',loft:'Dorado',strand:'Sonnenstrand',villa:'Seebach'},ORTE_H={};
+for(const h of ARTEN_H){const L=ORTE_H[h.c]=[];PLAN.forEach((z,j)=>[...z].forEach((t,i)=>t==h.c&&L.push({x:mitte(i),z:mitte(j),ort:'Asterburg'})));for(const v of VORORTE)v.plan.forEach((z,j)=>[...z].forEach((t,i)=>t==h.c&&L.push({x:vmx(v,i),z:vmz(v,j),ort:v.n})));L.sort((a,b)=>(b.ort==ZUERST[h.id])-(a.ort==ZUERST[h.id]))}
+export const HAEUSER=ARTEN_H.flatMap(h=>ORTE_H[h.c].map((o,nr)=>({...h,...o,nr,n:h.id=='villa'&&nr?'Villa '+o.ort:h.n,rot:h.id=='villa'&&!nr?2:0})));
+for(const h of HAEUSER){h.pl=h.s*h.r;h.gw=h.s*SP+.6;h.gd=h.r*RT+.6;h.auf=0;h.tor=0}
 export const welt=(h,x,z)=>h.rot?[h.x-x,h.z-z]:[h.x+x,h.z+z],lokal=(h,o)=>h.rot?[h.x-o.x,h.z-o.z]:[o.x-h.x,o.z-h.z];
 const stell=(h,n)=>[h.gx+((n%h.s)-(h.s-1)/2)*SP,F-.3-RT*((n/h.s|0)+.5)];       // Mitte des n-ten Stellplatzes
 // Möbelpunkte im Raum (Mitte 0,0, Tür bei +Z): dort steht man zum Benutzen
@@ -72,17 +75,33 @@ function baue(k,h){k.at(0,0,h.rot,()=>{const{b}=k,flach=(x0,z0,x1,z1,y,c,m=M.ASP
   // Briefkasten, Hecken, Bäume
   b.box(h.hx+2.2,.7,F+3.4,.08,1.1,.08,'#555').box(h.hx+2.2,1.35,F+3.4,.4,.34,.5,'#2f6a94',M.LACK,{ch:.06});k.hecke(-24.4,0,.8,48,1.4);k.hecke(24.4,0,.8,48,1.4);k.hecke(0,-24.4,48,.8,1.4);
   const palme=h.id=='strand'||h.id=='loft'||h.id=='villa'?3:0;for(const[x,z]of[[-21,-20],[-8,-20],[6,-21],[20,-19],[21,8],[21,20],[-22,22]])k.baum(x,z,palme)})}
-for(const h of HAEUSER)BLOCK[h.c]=k=>baue(k,h);
+for(const a of ARTEN_H)BLOCK[a.c]=k=>baue(k,HAEUSER.find(h=>h.c==a.c&&hyp(h.x-k.t[0],h.z-k.t[1])<20));
 // ---------- Besitz ----------
-let besuch=null,drinT=0;
-const akte=()=>G.me?.stat.haus,mein=()=>{const s=akte();return s&&HAEUSER.find(h=>h.id==s.id)||null},darfRein=h=>akte()?.id==h.id||besuch==h;
+let besuch=null,drinT=0,ausw=null;
+const akte=()=>G.me?.stat.haus,mein=()=>{const s=akte();if(!s)return null;const nr=ausw?.id==s.id?ausw.nr:s.nr||0;return HAEUSER.find(h=>h.id==s.id&&h.nr==nr)||HAEUSER.find(h=>h.id==s.id)||null},ist=h=>mein()==h,darfRein=h=>ist(h)||besuch==h;
+// ---------- Nachbarn: wer wohnt in dieser Stadt wo? ----------
+// Ereignis k:'haus': jeder meldet Haus, Garage und Möbel. s.haus={h,s:seit wann in der Stadt,f:Familie,g,d}. Wer länger da ist, behält sein Haus
+let seit=null,meldT=0,alteM='';const fam=()=>G.famId?.()||'',leute=h=>[...G.spieler.values()].filter(s=>s.haus?.h==h&&!(fam()&&s.haus.f==fam())),frueher=(a,ai,b,bi)=>{const d=((a-b+43200)%86400+86400)%86400-43200;return Math.abs(d)>.01?d<0:ai<bi};
+export const bewohner=h=>leute(h)[0]||null;const nameVon=s=>s.haus.f&&G.famName?.(s.haus.f,s)||s.name;
+function melde(zwang){if(!G.netz||!G.spieler.size)return;seit??=performance.now()/1000+G.uhrD;const h=mein(),s=akte(),t=G.me.stat.tuning||{},o={id:h?.id||'',nr:h?.nr||0,s:+seit.toFixed(2),f:fam(),fn:G.famName?.()||'',g:h?drinnen(s).slice(0,6).map(k=>[k,t[k]?.co||CARS[k].f[0],t[k]?.s||0,t[k]?.fe||0,t[k]?.u||0]):[],d:h&&s.deko||{}},q=JSON.stringify(o);if(!zwang&&q==alteM)return;alteM=q;meldT=20;G.netz.ev({k:'haus',...o})}
+function pruefe(){const s=akte(),h=mein();if(!h||!G.spieler.size||seit==null)return;let S=seit,I=G.pid,chef=null;if(fam())for(const o of G.spieler.values())if(o.haus?.f==fam()&&o.haus.h&&frueher(o.haus.s,o.id,S,I)){S=o.haus.s;I=o.id;chef=o}
+  const wohin=q=>{if(q==h)return;const war=imHaus(h,G.me);ausw={id:s.id,nr:q.nr};if(war&&!G.me.car){const p=heim(h);G.me.x=p.x;G.me.z=p.z}besuch=null;melde(1);if(!chef){const w=nameVon(leute(h)[0]);setTimeout(()=>sag(`Dein Zuhause steht hier in ${q.ort}`,`In ${h.ort} wohnt schon ${w}. Es ist alles da, nur an einem anderen Ort.`,7),performance.now()/1000+G.uhrD-seit<6?6000:0)}} // nicht über die Begrüßung;
+  if(chef&&chef.haus.h.id==h.id)return wohin(chef.haus.h);
+  if(!leute(h).some(o=>frueher(o.haus.s,o.id,S,I)))return;const frei=HAEUSER.filter(q=>q.id==h.id&&!leute(q).length);if(frei.length)wohin(frei[0])}
+G.hausEv=(m,s)=>{if(m.a=='ding'){const h=mein();if(!h)return;G.ton?.tor?.();G.hud.nachricht(`${s.name} klingelt bei dir`);if(m.to===G.pid&&hyp(h.x-G.me.x,h.z-G.me.z)<32)G.netz.ev({k:'haus',a:'rein',to:s.id});return}
+  if(m.a=='rein'){if(s.haus?.h&&hyp(s.haus.h.x-G.me.x,s.haus.h.z-G.me.z)<40){besuch=s.haus.h;sag(s.name+' macht auf','Komm rein!',2.5)}return}
+  const neu=!s.haus,h=HAEUSER.find(h=>h.id==m.id&&h.nr==m.nr)||null,n=(v,b)=>Math.min(b,Math.max(0,v|0));if(!Number.isFinite(m.s))return;
+  s.haus={h,s:m.s,f:typeof m.f=='string'&&/^[A-Z0-9]{4,12}$/.test(m.f)?m.f:'',fn:String(m.fn||'').slice(0,20),g:(Array.isArray(m.g)?m.g:[]).filter(q=>Array.isArray(q)&&Object.hasOwn(CARS,q[0])&&/^#[0-9a-f]{6}$/i.test(q[1])).slice(0,6).map(q=>({k:q[0],co:q[1],s:n(q[2],3),fe:n(q[3],5),u:n(q[4],6)})),d:m.d&&typeof m.d=='object'&&!Array.isArray(m.d)?Object.fromEntries(Object.entries(m.d).slice(0,8).filter(([k,v])=>/^\d$/.test(k)&&typeof v=='string')):{}};if(neu)melde(1);pruefe()};
+{const alt=G.zeigLook;G.zeigLook=()=>{alt?.();melde(1)}}
+// Bewohnte Häuser mit Möbeln, für leben.js
+export const wohnungen=()=>{const h=mein(),L=h?[{h,d:akte().deko}]:[];for(const s of G.spieler.values())if(s.haus?.h&&s.haus.h!=h&&!L.some(q=>q.h==s.haus.h))L.push({h:s.haus.h,d:s.haus.d});return L};
 export const eigenesHaus=mein;
 // Punkt vor der eigenen Haustür (oder null), Blick zur Straße
 export function heim(h=mein()){if(!h)return null;const[x,z]=welt(h,h.hx,F+2.2);return{x,z,y:G0,h:h.rot?Math.PI:0}}
 const imHaus=(h,o)=>{const[x,z]=lokal(h,o);return Math.abs(x-h.hx)<h.w/2-.2&&z<F-.2&&z>F-h.d+.2&&(o.y||0)<3};
-G.heim=heim;G.haeuser=()=>{const s=akte(),alt=mein();return HAEUSER.map(h=>{const e=s?.id==h.id,q=heim(h);return{x:q.x,z:q.z,n:e?'Dein Zuhause: '+h.n:h.n,d:e?h.i:`${euro(h.p)}${alt?`, dein altes Haus wird mit ${euro(alt.p*ANTEIL)} angerechnet`:''}. ${h.i}`,eigen:e,preis:e?'':euro(h.p)}})};
+G.heim=heim;G.haeuser=()=>{const s=akte(),alt=mein();return HAEUSER.map(h=>{const e=alt==h,q=heim(h),w=!e&&bewohner(h);if(w)return{x:q.x,z:q.z,n:'Zuhause von '+nameVon(w),d:'Klingel doch mal',eigen:false,preis:''};return{x:q.x,z:q.z,n:e?'Dein Zuhause: '+h.n:h.n,d:e?h.i:`${euro(h.p)}${alt?`, dein altes Haus wird mit ${euro(alt.p*ANTEIL)} angerechnet`:''}. ${h.i}`,eigen:e,preis:e?'':euro(h.p)}})};
 const sag=(a,b,s=3.5)=>G.hud.meldung(a,b,s);
-export function kaufe(h){const m=G.me,alt=akte(),autos=m.stat.autos||(m.stat.autos=['limousine']);const draussen=[...G.cars.values()].filter(c=>c.eigen).map(c=>c.kind);const g=[...(alt?.g||[]),...autos].filter((a,i,A)=>A.indexOf(a)==i&&CARS[a]&&!draussen.includes(a)&&geht(a)&&!schrott(a)).slice(0,h.pl);m.stat.haus={id:h.id,g,kasse:alt?.kasse||0,hat:alt?.hat||[]};besuch=null;G.ton?.jubel?.();G.hud.zu();sag(h.n+' gehört dir!',alt?'Deine Sachen sind schon umgezogen.':'Die Tür ist offen. Drinnen warten Bett, Schrank und Küche.',5)}
+export function kaufe(h){const m=G.me,alt=akte(),autos=m.stat.autos||(m.stat.autos=['limousine']);const draussen=[...G.cars.values()].filter(c=>c.eigen).map(c=>c.kind);const g=[...(alt?.g||[]),...autos].filter((a,i,A)=>A.indexOf(a)==i&&CARS[a]&&!draussen.includes(a)&&geht(a)&&!schrott(a)).slice(0,h.pl);ausw=null;m.stat.haus={id:h.id,nr:h.nr,g,kasse:alt?.kasse||0,hat:alt?.hat||[]};besuch=null;melde(1);G.ton?.jubel?.();G.hud.zu();sag(h.n+' gehört dir!',alt?'Deine Sachen sind schon umgezogen.':'Die Tür ist offen. Drinnen warten Bett, Schrank und Küche.',5)}
 function kaufMenue(h){G.hud.menue(h.n+' in '+h.ort,`${h.i}.${h.geld?` Bringt ${euro(h.geld)} je Spieltag.`:''} Bett, Küche und Versteck vor der Polizei inklusive.`,()=>{const alt=mein(),re=alt?alt.p*ANTEIL:0,p=h.p-re;return[
   {id:'h-kauf',kinder:true,n:alt?'Umziehen':'Kaufen',p:Math.max(0,p),gratis:p<=0?'Du bekommst '+euro(-p):'',i:alt?`${euro(h.p)}, ${alt.n} wird mit ${euro(re)} angerechnet`:`${h.pl} ${h.pl==1?'Stellplatz':'Stellplätze'}`,mal:cv=>male(cv,h),f:()=>{if(p<0)G.geld(-p);kaufe(h)}},
   {id:'h-schau',kinder:true,n:'Besichtigen',p:0,gratis:'Kostenlos',i:'Die Tür geht auf, schau dich um',mal:cv=>male(cv,h,1),f:()=>{besuch=h;G.hud.zu();sag('Besichtigung','Die Tür ist offen. Kaufen kannst du es draußen vor der Tür.')}}]})}
@@ -108,8 +127,9 @@ function garageFuss(h){G.hud.menue('Deine Garage',`Platz für ${h.pl} ${h.pl==1?
   ...in_.map(k=>({id:'g-'+k,kinder:true,n:CARS[k].n,car:k,farbe:farbe(k),p:0,gratis:'Rausfahren',i:'Steht in der Garage',f:()=>{const[x,z]=welt(h,h.gx,F+5);bringe(k,x,z,h.rot?Math.PI:0);s.g=s.g.filter(q=>q!=k);G.hud.zu();sag(CARS[k].n,'steht vor der Garage.')}})),
   ...my.map(k=>({id:'g-'+k,kinder:true,n:CARS[k].n,car:k,farbe:farbe(k),p:schrott(k)?kosten(k):0,gratis:schrott(k)?'':'Herbringen',aus:G.me.car?.kind==k,i:schrott(k)?'Schrott, wird erst repariert':in_.length>=h.pl?'Tauscht mit dem ältesten Platz':'Stellt ihn in die Garage',f:()=>{for(const c of[...G.cars.values()])if(c.own&&c.eigen&&c.kind==k)G.cars.delete(c.id);parke(s,h,k)}}))]})}
 // ---------- Angebote (Taste E) ----------
-ANGEBOTE.push(()=>{const m=G.me,s=akte();for(const h of HAEUSER){if(Math.abs(h.x-m.x)>30||Math.abs(h.z-m.z)>30)continue;const[x,z]=lokal(h,m),e=s?.id==h.id,A=(t,f,o)=>({t,f,kinder:true,...o});
+ANGEBOTE.push(()=>{const m=G.me,s=akte();for(const h of HAEUSER){if(Math.abs(h.x-m.x)>30||Math.abs(h.z-m.z)>30)continue;const[x,z]=lokal(h,m),e=ist(h),A=(t,f,o)=>({t,f,kinder:true,...o});
   if(m.car){const v=hyp(m.car.vx,m.car.vz);return e&&v<2.5&&Math.abs(x-h.gx)<h.gw/2+.5&&z<F+7&&z>F-h.gd&&!CARS[m.car.kind].flug&&m.car.kind!='panzer'?A(`${CARS[m.car.kind].n}: in die Garage`,()=>garageAuto(h),{j:1}):null}
+  if(!e&&leute(h).length){const w=leute(h)[0];if(h.auf<.3&&Math.abs(x-h.hx)<2.2&&z>F-.1&&z<F+3)return A(`Bei ${nameVon(w)} klingeln`,()=>{G.ton?.klick?.();for(const o of leute(h))G.netz?.ev({k:'haus',a:'ding',to:o.id});sag('Ding, dong!',leute(h).some(o=>o.da&&hyp(o.x-h.x,o.z-h.z)<32)?'':'Es ist gerade niemand zu Hause.',2.5)});return null}
   if(!e){if(Math.abs(x-h.hx)<2.2&&z>F-.1&&z<F+3)return A(`${h.n} ansehen (${euro(h.p)})`,()=>kaufMenue(h));return null}
   if(Math.abs(x-h.gx)<h.gw/2&&z<F+1.3&&z>F-h.gd)return A('Garage öffnen',()=>garageFuss(h));
   if(s.kasse>=1&&hyp(x-h.hx-2.2,z-F-3.4)<1.6)return A(`Einnahmen abholen (${euro(Math.floor(s.kasse))})`,()=>{const g=Math.floor(s.kasse);s.kasse=0;G.geld(g);G.ton?.kasse?.();sag('Einnahmen',`+${euro(g)} aus der Vermietung.`)});
@@ -118,19 +138,24 @@ ANGEBOTE.push(()=>{const m=G.me,s=akte();for(const h of HAEUSER){if(Math.abs(h.x
   return{bett:()=>A('Schlafen',bett),schrank:()=>A('Kleiderschrank öffnen',schrank),kueche:()=>A('Etwas kochen',()=>{m.hp=100;sag('Guten Appetit','Selbst gekocht schmeckt es am besten.',2.5)},{halt:2}),tv:()=>A('Fernsehen',fernsehen),klavier:()=>A('Klavier spielen',klavier)}[nah[1]]()}return null});
 // ---------- Türen, Einnahmen, Versteck ----------
 const setz=(c,zu,y=3.1)=>{if(c){c.y0=zu?0:-50;c.y1=zu?y:-50}};
-IMMER.push(dt=>{const m=G.me,s=akte(),e=mein();if(besuch&&hyp(besuch.x-m.x,besuch.z-m.z)>45)besuch=null;
+IMMER.push(dt=>{const m=G.me,s=akte(),e=mein();if(G.netz)seit??=performance.now()/1000+G.uhrD;if(G.netz&&G.spieler.size){if((meldT-=dt)<0){melde(1);pruefe()}else if((G.t*2|0)!=((G.t-dt)*2|0))melde()}if(besuch&&hyp(besuch.x-m.x,besuch.z-m.z)>45)besuch=null;
   if(s&&e?.geld)s.kasse=Math.min(e.geld*2,(s.kasse||0)+e.geld*dt/TAG);
-  for(const h of HAEUSER){if(Math.abs(h.x-m.x)>90||Math.abs(h.z-m.z)>90)continue;const auf=darfRein(h),[x,z]=lokal(h,m);setz(h.kh,!auf);setz(h.kt,s?.id!=h.id,2.9);const g=s?.id==h.id?drinnen(s):[];(h.ks||[]).forEach((c,i)=>setz(c,!!g[i],1.4));const zu=(a,z1,r)=>hyp(x-a,z-z1)<r;h.auf=cl(h.auf+(auf&&zu(h.hx,F,3.6)?dt:-dt)*2.4,0,1);h.tor=cl(h.tor+(s?.id==h.id&&Math.abs(x-h.gx)<h.gw/2+3&&z<F+13&&z>F-h.gd-1?dt:-dt)*1.4,0,1)}
+  for(const h of HAEUSER){if(Math.abs(h.x-m.x)>90||Math.abs(h.z-m.z)>90)continue;const L=leute(h).filter(o=>o.da&&!o.car).map(o=>lokal(h,o)),LA=leute(h).filter(o=>o.da).map(o=>lokal(h,o)),offen=L.some(q=>hyp(q[0]-h.hx,q[1]-F)<3.6),auf=darfRein(h)||offen,[x,z]=lokal(h,m);setz(h.kh,!auf);setz(h.kt,!ist(h)&&h.tor<.6,2.9);const g=ist(h)?drinnen(s):bewohner(h)?.haus.g||[];(h.ks||[]).forEach((c,i)=>setz(c,!!g[i],1.4));const zu=(a,z1,r)=>hyp(x-a,z-z1)<r;h.auf=cl(h.auf+(offen||auf&&zu(h.hx,F,3.6)?dt:-dt)*2.4,0,1);const ga=(x,z)=>Math.abs(x-h.gx)<h.gw/2+3&&z<F+13&&z>F-h.gd-1;h.tor=cl(h.tor+(ist(h)&&ga(x,z)||LA.some(q=>ga(...q))?dt:-dt)*1.4,0,1)}
   // Versteck: nur drinnen, ohne Sichtkontakt und erst, wenn die Polizei einen kurz aus den Augen verloren hat
   if(e&&G.sterne&&!m.car&&!m.tot&&imHaus(e,m)&&!G.gesehen&&G.unge>4){G.abT+=dt*2;if(!drinT){drinT=1;sag('Untergetaucht','Zu Hause vergisst dich die Polizei dreimal so schnell.')}}else if(!G.sterne||!e||!imHaus(e,m))drinT=0});
 // ---------- Bewegliche Teile zeichnen ----------
-const N=M4.id(),ME={};
+const N=M4.id(),ME={},NS=new Map();
+// Namensschild vor bewohnten Häusern
+function namen(E,t){let m=NS.get(t);if(!m){const b=new MB();b.box(0,.8,0,.1,1.6,.1,'#efe8da').box(0,1.55,0,2,.5,.07,'#24506a',0,{ch:.03});for(const s of[1,-1])worte(b,t,0,1.55,s*.045,.26,'#fff6e4',{max:1.75,ry:s>0?0:Math.PI});m=E.mesh(b);NS.set(t,m)}return m}
 function teile(E,h){if(ME[h.id])return ME[h.id];const q=ME[h.id]={},edel=h.p>5e4,f=edel?'#3a2418':'#7a4a2c';for(const s of[1,-1]){const b=new MB();b.box(-s*T/2,1.45,0,T-.04,2.9,.09,f,0,{ch:.02}).box(-s*T/2,1.9,0,T*.5,1.3,.11,GL,M.METALL).box(-s*(T-.16),1.25,0,.05,.5,.24,'#d8b04a',M.METALL);q['t'+s]=E.mesh(b)}
   {const b=new MB();b.box(0,-1.32,0,SP-.36,2.64,.08,edel?'#33373d':'#ece8de');for(let i=0;i<5;i++)b.box(0,-.3-i*.5,.05,SP-.5,.03,.03,edel?'#666c74':'#a8a49a');q.tor=E.mesh(b)}
   {const b=new MB();b.box(0,.8,0,.1,1.6,.1,'#efe8da').box(0,1.55,0,2,.5,.07,'#b8302a');decal(b,'zuverk',0,1.55,.045,1.9);decal(b,'zuverk',0,1.55,-.045,1.9,{ry:Math.PI});q.schild=E.mesh(b)}
+  
   {const g=edel?2.6:h.id=='wagen'?.9:1.6,b=new MB();b.box(0,0,0,.02,g*.52,g*.94,'#8ac8f0',M.LEUCHT);q.tv=E.mesh(b,{noShadow:1})}return q}
 for(const h of HAEUSER)LEBEN.push({x:h.x,z:h.z,r:130,zeichne(E){const q=teile(E,h),r=h.rot*Math.PI/2,s=akte(),setze=(m,x,y,z,ry=0,rx=0,...c)=>{const[a,b]=welt(h,x,z);M4.trs(N,a,y,b,r+ry,rx);E.add(m,N,...c)};
   for(const k of[1,-1])setze(q['t'+k],h.hx+k*T,G0,F-.15,k*h.auf*1.45);if(h.id!='wagen')for(let i=0;i<h.s;i++)setze(q.tor,h.gx+(i-(h.s-1)/2)*SP,2.84,F-.15,0,h.tor*1.5);
-  if(s?.id!=h.id)setze(q.schild,h.hx-3,G0,F+6.5);else{if(tvAn>G.t&&hyp(h.x-G.me.x,h.z-G.me.z)<40){const g=h.p>5e4?2.6:h.id=='wagen'?.9:1.6,l=.75+.25*Math.sin(G.t*7)*Math.sin(G.t*3.1);setze(q.tv,h.hx+h.w/2-.65,G0+.55+g*.3,F-h.d/2+h.tz,0,0,l,l,l)}
+  const w=!ist(h)&&bewohner(h),fremd=w?w.haus.g:null;if(w)setze(namen(E,nameVon(w)),h.hx-3,G0,F+6.5);else if(!ist(h))setze(q.schild,h.hx-3,G0,F+6.5);else if(fam()&&G.netz)setze(namen(E,G.famName()),h.hx-3,G0,F+6.5);
+  if(fremd&&(h.tor>.01||h.id=='wagen'))fremd.slice(0,h.pl).forEach((t,n)=>{const[x,z]=welt(h,...stell(h,n));drawCar({kind:t.k,x,y:G0,z,h:r,color:t.co,tu:t,W:modell(t.k).W,L:modell(t.k).L},hyp(x-G.cam.x,z-G.cam.z))});
+  if(ist(h)){if(tvAn>G.t&&hyp(h.x-G.me.x,h.z-G.me.z)<40){const g=h.p>5e4?2.6:h.id=='wagen'?.9:1.6,l=.75+.25*Math.sin(G.t*7)*Math.sin(G.t*3.1);setze(q.tv,h.hx+h.w/2-.65,G0+.55+g*.3,F-h.d/2+h.tz,0,0,l,l,l)}
     // Autos in der eigenen Garage
     if(h.tor>.01||h.id=='wagen')drinnen(s).slice(0,h.pl).forEach((k,n)=>{const[x,z]=welt(h,...stell(h,n)),t=G.me.stat.tuning?.[k];drawCar({kind:k,x,y:G0,z,h:r,color:t?.co||CARS[k].f[0],tu:t,W:modell(k).W,L:modell(k).L},hyp(x-G.cam.x,z-G.cam.z))})}}});
