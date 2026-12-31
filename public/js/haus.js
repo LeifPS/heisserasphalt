@@ -7,7 +7,7 @@ import {VORORTE,vmx,vmz} from './land.js';
 import {innen} from './orte.js';
 import {G,cl,hyp,pick} from './state.js';
 import {drawCar,modell} from './draw.js';
-import {bringe,werkstatt,frisch} from './tuning.js';
+import {bringe,werkstatt,frisch,schrott,kosten,flicken} from './tuning.js';
 import {KLEIDER} from './inhalt.js';
 import {topHeute} from './villen.js';
 import {ANGEBOTE,LEBEN,IMMER} from './neuleben.js';
@@ -82,7 +82,7 @@ export function heim(h=mein()){if(!h)return null;const[x,z]=welt(h,h.hx,F+2.2);r
 const imHaus=(h,o)=>{const[x,z]=lokal(h,o);return Math.abs(x-h.hx)<h.w/2-.2&&z<F-.2&&z>F-h.d+.2&&(o.y||0)<3};
 G.heim=heim;G.haeuser=()=>{const s=akte(),alt=mein();return HAEUSER.map(h=>{const e=s?.id==h.id,q=heim(h);return{x:q.x,z:q.z,n:e?'Dein Zuhause: '+h.n:h.n,d:e?h.i:`${euro(h.p)}${alt?`, dein altes Haus wird mit ${euro(alt.p*ANTEIL)} angerechnet`:''}. ${h.i}`,eigen:e,preis:e?'':euro(h.p)}})};
 const sag=(a,b,s=3.5)=>G.hud.meldung(a,b,s);
-export function kaufe(h){const m=G.me,alt=akte(),autos=m.stat.autos||(m.stat.autos=['limousine']);const draussen=[...G.cars.values()].filter(c=>c.eigen).map(c=>c.kind);const g=[...(alt?.g||[]),...autos].filter((a,i,A)=>A.indexOf(a)==i&&CARS[a]&&!draussen.includes(a)&&geht(a)).slice(0,h.pl);m.stat.haus={id:h.id,g,kasse:alt?.kasse||0,hat:alt?.hat||[]};besuch=null;G.ton?.jubel?.();G.hud.zu();sag(h.n+' gehört dir!',alt?'Deine Sachen sind schon umgezogen.':'Die Tür ist offen. Drinnen warten Bett, Schrank und Küche.',5)}
+export function kaufe(h){const m=G.me,alt=akte(),autos=m.stat.autos||(m.stat.autos=['limousine']);const draussen=[...G.cars.values()].filter(c=>c.eigen).map(c=>c.kind);const g=[...(alt?.g||[]),...autos].filter((a,i,A)=>A.indexOf(a)==i&&CARS[a]&&!draussen.includes(a)&&geht(a)&&!schrott(a)).slice(0,h.pl);m.stat.haus={id:h.id,g,kasse:alt?.kasse||0,hat:alt?.hat||[]};besuch=null;G.ton?.jubel?.();G.hud.zu();sag(h.n+' gehört dir!',alt?'Deine Sachen sind schon umgezogen.':'Die Tür ist offen. Drinnen warten Bett, Schrank und Küche.',5)}
 function kaufMenue(h){G.hud.menue(h.n+' in '+h.ort,`${h.i}.${h.geld?` Bringt ${euro(h.geld)} je Spieltag.`:''} Bett, Küche und Versteck vor der Polizei inklusive.`,()=>{const alt=mein(),re=alt?alt.p*ANTEIL:0,p=h.p-re;return[
   {id:'h-kauf',kinder:true,n:alt?'Umziehen':'Kaufen',p:Math.max(0,p),gratis:p<=0?'Du bekommst '+euro(-p):'',i:alt?`${euro(h.p)}, ${alt.n} wird mit ${euro(re)} angerechnet`:`${h.pl} ${h.pl==1?'Stellplatz':'Stellplätze'}`,mal:cv=>male(cv,h),f:()=>{if(p<0)G.geld(-p);kaufe(h)}},
   {id:'h-schau',kinder:true,n:'Besichtigen',p:0,gratis:'Kostenlos',i:'Die Tür geht auf, schau dich um',mal:cv=>male(cv,h,1),f:()=>{besuch=h;G.hud.zu();sag('Besichtigung','Die Tür ist offen. Kaufen kannst du es draußen vor der Tür.')}}]})}
@@ -98,7 +98,7 @@ function klavier(){const c=G.ton?.ctx;if(c){const L=pick([[60,62,64,65,67,67,69,
 // ---------- Garage ----------
 function geht(k){const d=CARS[k];return!!d&&!d.flug&&!d.boot&&k!='panzer'&&modell(k).L<6.3}
 const draussen=k=>[...G.cars.values()].some(c=>c.own&&c.eigen&&c.kind==k),drinnen=s=>(s.g||=[]).filter(k=>CARS[k]&&!draussen(k));
-function parke(s,h,k){s.g=drinnen(s).filter(q=>q!=k);while(s.g.length>=h.pl)s.g.shift();s.g.push(k)}
+function parke(s,h,k){s.g=drinnen(s).filter(q=>q!=k);while(s.g.length>=h.pl)s.g.shift();s.g.push(k);flicken(k)}
 function abstellen(h){const m=G.me,c=m.car,s=akte();if(!c)return;const k=c.kind;c.drv=null;m.car=null;G.cars.delete(c.id);parke(s,h,k);const[x,z]=welt(h,h.gx-h.gw/2-1,F+1.4);m.x=x;m.z=z;m.y=G0;G.ton?.tuer(x,z);G.hud.zu();sag(CARS[k].n,'steht in der Garage und ist wieder heil.')}
 function garageAuto(h){const c=G.me.car;c.vx=c.vz=0;G.hud.menue('Deine Garage',h.tune==2?'Volle Werkstatt: abstellen, reparieren, umbauen.':h.tune?'Abstellen, reparieren, lackieren.':'Abstellen und kostenlos reparieren.',()=>{const c=G.me.car,L=[];if(!c)return L;const da=c.hp<c.max*.98||c.dm;
   if(c.eigen)L.push({id:'g-ab',kinder:true,n:'Abstellen',p:0,gratis:'Einparken',aus:!geht(c.kind),i:geht(c.kind)?`${drinnen(akte()).length} von ${h.pl} Plätzen belegt`:'Der Wagen ist zu lang für die Garage',car:c.kind,farbe:c.color,f:()=>abstellen(h)});
@@ -106,7 +106,7 @@ function garageAuto(h){const c=G.me.car;c.vx=c.vz=0;G.hud.menue('Deine Garage',h
   if(h.tune&&c.eigen)L.push({id:'g-tun',kinder:true,n:h.tune==2?'Umbauen':'Lack und Aussehen',p:0,gratis:'Ansehen',i:h.tune==2?'Motor, Reifen, Rahmen, Nitro und Aussehen':'Farbe, Spoiler, Felgen, Unterlicht',car:c.kind,farbe:c.color,f:()=>werkstatt(h.tune==2)});return L})}
 function garageFuss(h){G.hud.menue('Deine Garage',`Platz für ${h.pl} ${h.pl==1?'Auto':'Autos'}. Alle anderen eigenen Autos kannst du herbringen lassen.`,()=>{const s=akte(),in_=drinnen(s),my=(G.me.stat.autos||['limousine']).filter(k=>CARS[k]&&!in_.includes(k)&&geht(k)),farbe=k=>G.me.stat.tuning?.[k]?.co;return[
   ...in_.map(k=>({id:'g-'+k,kinder:true,n:CARS[k].n,car:k,farbe:farbe(k),p:0,gratis:'Rausfahren',i:'Steht in der Garage',f:()=>{const[x,z]=welt(h,h.gx,F+5);bringe(k,x,z,h.rot?Math.PI:0);s.g=s.g.filter(q=>q!=k);G.hud.zu();sag(CARS[k].n,'steht vor der Garage.')}})),
-  ...my.map(k=>({id:'g-'+k,kinder:true,n:CARS[k].n,car:k,farbe:farbe(k),p:0,gratis:'Herbringen',aus:G.me.car?.kind==k,i:in_.length>=h.pl?'Tauscht mit dem ältesten Platz':'Stellt ihn in die Garage',f:()=>{for(const c of[...G.cars.values()])if(c.own&&c.eigen&&c.kind==k)G.cars.delete(c.id);parke(s,h,k)}}))]})}
+  ...my.map(k=>({id:'g-'+k,kinder:true,n:CARS[k].n,car:k,farbe:farbe(k),p:schrott(k)?kosten(k):0,gratis:schrott(k)?'':'Herbringen',aus:G.me.car?.kind==k,i:schrott(k)?'Schrott, wird erst repariert':in_.length>=h.pl?'Tauscht mit dem ältesten Platz':'Stellt ihn in die Garage',f:()=>{for(const c of[...G.cars.values()])if(c.own&&c.eigen&&c.kind==k)G.cars.delete(c.id);parke(s,h,k)}}))]})}
 // ---------- Angebote (Taste E) ----------
 ANGEBOTE.push(()=>{const m=G.me,s=akte();for(const h of HAEUSER){if(Math.abs(h.x-m.x)>30||Math.abs(h.z-m.z)>30)continue;const[x,z]=lokal(h,m),e=s?.id==h.id,A=(t,f,o)=>({t,f,kinder:true,...o});
   if(m.car){const v=hyp(m.car.vx,m.car.vz);return e&&v<2.5&&Math.abs(x-h.gx)<h.gw/2+.5&&z<F+7&&z>F-h.gd&&!CARS[m.car.kind].flug&&m.car.kind!='panzer'?A(`${CARS[m.car.kind].n}: in die Garage`,()=>garageAuto(h),{j:1}):null}

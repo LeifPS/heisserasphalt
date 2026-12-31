@@ -7,7 +7,7 @@ import {vF} from './physik.js';
 import {fahndungWeg} from './polizei.js';
 import {tiefe} from './boote.js';
 import {neuSofort} from './neuland.js';
-import {rufeAuto,frisch} from './tuning.js';
+import {rufeAuto,frisch,schrott,kosten} from './tuning.js';
 import {IMMER,LEBEN} from './neuleben.js';
 import {NEU_AUFTRAEGE,platz} from './neuauftrag.js';
 import {FREIZEIT} from './freizeitorte.js';
@@ -54,9 +54,9 @@ const WITZE=['Was macht ein Auto im Wald? Es fährt auf dem Holzweg.','Warum kö
 let sch=null;const blende=f=>{if(!sch){sch=document.createElement('div');sch.style.cssText='position:fixed;inset:0;background:#05090b;opacity:0;transition:opacity .35s;pointer-events:none;z-index:40';document.body.append(sch)}sch.style.opacity=1;setTimeout(()=>{f();setTimeout(()=>sch.style.opacity=0,250)},380)};
 const faehrt=()=>{const z=G.marke;if(!z)return 0;return Math.max(20,Math.round(zu(z)*.06/10)*10)};
 export function taxi(){const m=G.me,z=G.marke,p=faehrt();if(!z||m.geld<p)return;if(tiefe(z.x,z.z)>0||aussen(z.x,z.z)>30)return sag('Da fährt kein Taxi hin','Das Ziel liegt im Wasser.');G.hud.zu();G.geld(-p);blende(()=>{neuSofort(z.x,z.z);const q=platz(z.x,z.z,.8);m.car=null;m.x=q.x;m.z=q.z;m.y=hoehe(q.x,q.z,boden(q.x,q.z,400)+1.200);m.vy=0;m.v=m.mx=m.mz=0;G.marke=null;sag('Angekommen',`Das macht ${eur(p)}. Trinkgeld war inklusive.`,3)})}
-const DIENST=()=>{const m=G.me,c=m.car||[...G.cars.values()].filter(c=>c.eigen&&zu(c)<40).sort((a,b)=>zu(a)-zu(b))[0],frei=!m.car&&!G.sterne&&!G.job&&!m.fahrt&&!m.schw&&!G.haft,p=faehrt();return[
-  {v:'mira',t:'Bring mir mein Auto',s:'Kostenlos, steht gleich neben dir',f(){G.hud.zu();rufeAuto()}},
-  {v:'theo',t:'Repariere meinen Wagen',s:c?CARS[c.kind].n+(c.hp<c.max*.98||c.dm?' hat ein paar Beulen':' ist heil'):'Kein eigener Wagen in der Nähe',k:'300 $',aus:!c||m.geld<300||!!G.sterne||!(c.hp<c.max*.98||c.dm),f(){G.hud.zu();G.geld(-300);frisch(c);G.ton?.tor?.();anruf(LEUTE.theo,'So. Wie neu. Und jetzt fahr vorsichtig.')}},
+const DIENST=()=>{const m=G.me,c=m.car||[...G.cars.values()].filter(c=>c.eigen&&zu(c)<40).sort((a,b)=>zu(a)-zu(b))[0],frei=!m.car&&!G.sterne&&!G.job&&!m.fahrt&&!m.schw&&!G.haft,p=faehrt(),rp=c&&(c.wreck||c.hp<=0)?Math.max(300,kosten(c.kind)):300;return[
+  {v:'mira',t:'Bring mir mein Auto',s:schrott(m.stat.letztes)?'Ist Schrott, muss erst repariert werden':'Kostenlos, steht gleich neben dir',f(){G.hud.zu();rufeAuto()}},
+  {v:'theo',t:'Repariere meinen Wagen',s:c?CARS[c.kind].n+(c.wreck||c.hp<=0?' ist Schrott':c.hp<c.max*.98||c.dm?' hat ein paar Beulen':' ist heil'):'Kein eigener Wagen in der Nähe',k:eur(rp),aus:!c||!!c.versinkt||m.geld<rp||!!G.sterne||!(c.hp<c.max*.98||c.dm),f(){G.hud.zu();G.geld(-rp);frisch(c);G.ton?.tor?.();anruf(LEUTE.theo,'So. Wie neu. Und jetzt fahr vorsichtig.')}},
   {v:'ada',t:'Taxi zu meiner Markierung',s:G.marke?frei?km(zu(G.marke))+' entfernt':'Nur zu Fuß, ohne Auftrag und ohne Polizei':'Setz erst eine Markierung auf der Karte',k:G.marke?eur(p):'',aus:!G.marke||!frei||m.geld<p,f:taxi},
   G.kind?{v:'jojo',t:'Erzähl mir einen Witz',s:'Er kennt genau fünf',f(){G.hud.zu();anruf(LEUTE.jojo,pick(WITZE))}}:{v:'jojo',t:'Lass die Fahndung verschwinden',s:!G.sterne?'Niemand sucht dich':G.gesehen?'Erst aus der Sicht der Polizei':'Akte löschen, fertig',k:G.sterne?eur(G.sterne*1500):'',aus:!G.sterne||!!G.gesehen||m.geld<G.sterne*1500,f(){const p=G.sterne*1500;G.hud.zu();G.geld(-p);fahndungWeg();anruf(LEUTE.jojo,'Akte? Welche Akte?')}},
   ...(G.kind?[]:[{v:'falk',por:{n:'Falken',kopf:3,rumpf:3,haut:'#5f3a26',oben:'#2a4a7a',unten:'#1c2436'},t:'Zwei Leute zur Verstärkung',s:crew().length?'Sind schon bei dir':'Bleiben sieben Minuten',k:'1.000 $',aus:crew().length>0||m.geld<1000||!!m.car,f(){G.hud.zu();G.geld(-1000);rufe(2,'falk')}}])]};
