@@ -39,6 +39,7 @@ function empfange(m,N){const me=G.me;
 }
 const NUR_ICH=new Set(['hit','vhit','phit']);
 function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(!s||(m.to!=null||NUR_ICH.has(m.k))&&m.to!==G.pid)return;if(document.hidden&&(m.k=='schuss'||m.k=='boom'))return;
+  if(m.k=='hit'&&G.famMit?.(m.von))return; // in der Familie tut man sich nichts
   if(m.k=='schuss'){const a=m.a;if(!Array.isArray(a))return;G.spurSchuss(...a);if(m.v)G.wurfNetz?.(m);if(m.w)G.ton?.schuss(m.w,a[0],a[2]);if(s)s.schussT=G.t}
   else if(m.k=='boom'){boomFX(+m.x,+m.y,+m.z,Math.min(12,+m.r||6));G.wurfBoom?.(+m.x,+m.z)}
   else if(m.k=='hit'){if(me.tot)return;const d=Math.min(160,+m.d||0);G.schlaeger=m.von;G.ichSchaden(d*(me.car?.5:1),s?.name||'Mitspieler',m.von);if(!me.tot&&m.w=='boom')me.liegt=G.t+1;if(!me.tot&&m.w=='taeuber'&&!me.car)me.liegt=G.t+2.5}

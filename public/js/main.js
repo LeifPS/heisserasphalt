@@ -49,12 +49,12 @@ import {macheRadio,SENDER,TITEL} from './radio.js';
 import {fliege,leuteSchritt,gangWut,geschSchritt,paketSchritt,blitzSchritt,wetter,dekoStart,dekoZeichne,GESCH} from './inhalt.js';
 import {naturZeichne} from './natur.js';
 import {verbinde,sende,mitspielerSchritt} from './netz.js';
-import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import './trubel.js';import {szeneTasten} from './szene.js';import './story.js';import {handy} from './handy.js';import './banden.js';import './planung.js';import './luftwasser.js';import './leben.js';import './online.js';import './peilsender.js';import './firma.js';import {deckung} from './kampf.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
+import './erlebnis.js';import './wahrzeichen.js';import './tiere.js';import './ladenspiel.js';import './einsatz.js';import './stadtleben.js';import './jobs2.js';import './einbruch.js';import './trubel.js';import {szeneTasten} from './szene.js';import './story.js';import {handy} from './handy.js';import './banden.js';import './planung.js';import './luftwasser.js';import './leben.js';import './online.js';import './familie.js';import './peilsender.js';import './firma.js';import {deckung} from './kampf.js';import {stand as weiterStand,lade as weiterLade,laufMerken,laufDa} from './weiter.js';
 const $=i=>document.getElementById(i),cv=$('welt');G.boom=boom;G.fliege=fliege;G.gangWut=gangWut;
 const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('ha-'+k))??d}catch{return d}},ROH={},merke=(k,v)=>{try{localStorage.setItem('ha-'+k,ROH[k]=JSON.stringify(v))}catch{}};
 // Alles speichern. Beim Verlassen nur, wenn niemand den Spielstand inzwischen ersetzt hat (Spielstand-Code, Hub), sonst wäre der neue gleich wieder weg
 function sichere(ende){if(!laeuft)return;const v=G.kind?'k-':'';if(ende)try{for(const k of['geld','stat','weiter'])if(ROH[v+k]!=null&&localStorage.getItem('ha-'+v+k)!==ROH[v+k])return}catch{return}
-  merke(v+'geld',G.me.geld);if(!G.kind)merke('waffen',G.me.waffen);merke(v+'stat',G.me.stat);try{merke(v+'weiter',weiterStand())}catch(e){console.warn(e)}}
+  if(ende)G.famEnde?.();merke(v+'geld',G.me.geld);if(!G.kind)merke('waffen',G.me.waffen);merke(v+'stat',G.me.stat);try{merke(v+'weiter',weiterStand())}catch(e){console.warn(e)}}
 addEventListener('pagehide',()=>sichere(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)sichere(1)});
 let E,wuerfel,ring,schein,ampelM,bereit=false,laeuft=false,letzte=0,tz=0;
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),lade=(p,t)=>{const v=$('vor');if(!v)return;v.style.setProperty('--p',p/100);$('vorz').textContent=p+' %';if(t)$('vort').textContent=t};
@@ -119,7 +119,7 @@ $('stand').onclick=()=>window.LGH?.oeffnen();if(self!==top)document.body.classLi
 let neuT=0;const neuZu=()=>{clearInterval(neuT);$('neufrage').hidden=true;$('leeren').disabled=false};
 $('leeren').onclick=()=>{const b=$('neuja');let n=3;$('neut').textContent=G.kind?'Spielstand im Kindermodus wirklich löschen?':'Spielstand wirklich löschen?';$('neufrage').hidden=false;$('leeren').disabled=b.disabled=true;const t=()=>{b.disabled=n>0;b.textContent='Ja, alles löschen'+(n>0?` (${n})`:'');if(n--<=0)clearInterval(neuT)};clearInterval(neuT);t();neuT=setInterval(t,1000);$('neufrage').scrollIntoView({block:'nearest'});$('neunein').focus()};
 $('neunein').onclick=neuZu;
-$('neuja').onclick=()=>{const v=G.kind?'k-':'';laeuft=false;laufMerken(null);merke(v+'geld',G.kind?3000:150);if(!G.kind)merke('waffen',{faust:{mag:1,res:0}});merke(v+'stat',{jobs:0,rennen:0});merke(v+'weiter',null);location.reload()};
+$('neuja').onclick=()=>{G.famWeg?.();const v=G.kind?'k-':'';laeuft=false;laufMerken(null);merke(v+'geld',G.kind?3000:150);if(!G.kind)merke('waffen',{faust:{mag:1,res:0}});merke(v+'stat',{jobs:0,rennen:0});merke(v+'weiter',null);location.reload()};
 $('teilen').onclick=async e=>{const l=location.origin+location.pathname+'#'+G.netz.raum;try{await navigator.clipboard.writeText(l);e.target.textContent='Kopiert'}catch{e.target.textContent=l}setTimeout(()=>e.target.textContent='Raum-Link kopieren',2500)};
 $('empf').oninput=e=>{G.empf=+e.target.value;merke('empf',G.empf)};$('lautst').oninput=e=>{G.ton?.laut(+e.target.value);merke('laut',+e.target.value)};$('quali').oninput=e=>{E.scale=+e.target.value;G.festQ=1;merke('quali',E.scale)};
 // ---------- Himmel ----------

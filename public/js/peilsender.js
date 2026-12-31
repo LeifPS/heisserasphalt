@@ -30,7 +30,8 @@ ANGEBOTE.push(()=>{const m=G.me;if(!ST||m.car||m.tot||m.fahrt||zu(ST)>2.6)return
 // ---------- Peilen ----------
 const aus=new Set();let folgt=null,fT=0,ma=null;const da=s=>s&&s.da&&!s.tot;
 // Alle gepeilten Mitspieler. Ohne Gerät leer, dann zeigt die Karte wie bisher niemanden
-G.peil=()=>hat()?[...G.spieler.values()].filter(s=>da(s)&&!aus.has(s.id)):[];
+// Die eigene Familie sieht man auch ohne Gerät
+G.peil=()=>[...G.spieler.values()].filter(s=>(hat()||G.famMit?.(s.id))&&da(s)&&!aus.has(s.id));
 IMMER.push(dt=>{for(const id of aus)if(!G.spieler.has(id))aus.delete(id);if(folgt==null)return;const s=G.spieler.get(folgt);
   if(!s){folgt=null;if(G.marke==ma)G.marke=null;return sag('Signal verloren','Die Person ist nicht mehr in der Stadt.')}
   if(ma&&G.marke!=ma){folgt=ma=null;if(zu(s)<30)sag(`${s.name} gefunden`,'Du bist ganz in der Nähe.');return}   // angekommen oder anderes Ziel gewählt
