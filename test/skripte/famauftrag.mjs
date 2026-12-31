@@ -1,0 +1,25 @@
+// Aufträge als Familie: der eine startet, der andere erledigt Schritte für beide: famauftrag.mjs [kinder] [bild]
+import {mehr,warte} from '../mehr.mjs';const kind=process.argv.includes('kinder'),bild=process.argv.includes('bild'),M=await mehr(kind?8236:8235,{kind,raum:'fam-2'}),{pr,alle}=M;
+const a=await M.neu('Leif',{geld:1000,stat:{jobs:0,rennen:0}}),b=await M.neu('Mia',{geld:500,stat:{jobs:0,rennen:0}},bild);await warte(2000);
+for(const p of[a,b])await p.evaluate(async()=>{window.N=await import('/js/neuauftrag.js');window.FA=await import('/js/familie.js');window.NL=await import('/js/neuland.js');window.J=await import('/js/jobs.js');window.hin=(x,z)=>{NL.neuSofort(x,z);steh(x,z)}});
+await a.evaluate(()=>FA.gruende('Test'));await warte(1200);await b.evaluate(c=>FA.tritBei(c),await a.evaluate(()=>G.me.stat.fam.c));await warte(3500);pr('Familie steht',(await alle(()=>G.me.geld)).join()=='1500,1500');
+const job=()=>alle(()=>G.job?`${G.job.n} | ${G.job.text()}`:'-'),start=o=>a.evaluate(o=>{const q=N.NEU_AUFTRAEGE.find(q=>q.o==o);N.starte(q,V.W.orte[o]);return G.job.S.length},o),mia=()=>b.evaluate(async()=>{const z=G.ziel;if(!z)return'kein Ziel';hin(z.x,z.z);await new Promise(r=>setTimeout(r,900));if(G.ziel)hin(G.ziel.x,G.ziel.z);await new Promise(r=>setTimeout(r,500));const t=G.ang?.t;G.ang?.f();return t});
+// 1. Aufgaben zu Fuß, alle von Mia erledigt
+await start('nEis');await warte(1500);let j=await job();pr('Mia hat denselben Auftrag',j[0].split(' | ')[0]==j[1].split(' | ')[0]&&/Mit Leif/.test(j[1]),j.join(' // '));
+for(let i=0;i<3;i++){const t=await mia();await warte(1300);console.log('   ',t,'→',(await job())[0])}pr('Leif ist beim letzten Schritt',await a.evaluate(()=>G.job?.i)==3);await mia();await warte(3500);
+pr('zusammen fertig, einmal bezahlt',(await job()).join()=='-,-'&&await a.evaluate(()=>G.me.geld)>1500,(await alle(()=>MELD.at(-1))).join(' // '));await warte(3000);pr('Kasse gleich, beide zählen den Auftrag',new Set(await alle(()=>G.me.geld)).size==1&&(await alle(()=>G.me.stat.jobs)).join()=='1,1',(await alle(()=>G.me.geld+'/'+G.me.stat.jobs)).join());
+// 2. Mit Auftragswagen: Mia fährt
+await start('nHolz');await warte(1500);console.log('   ',(await job()).join(' // '));await b.evaluate(()=>hin(G.ziel.x+9,G.ziel.z));await warte(1800);await b.evaluate(()=>{const w=G.job.wg;hin(w.x+Math.cos(w.h)*2,w.z-Math.sin(w.h)*2)});await warte(700);const e=await b.evaluate(()=>{const t=G.ang?.t;G.ang?.f();return t});await warte(2500);pr('Mia steigt in den Auftragswagen',await b.evaluate(()=>G.me.car?.kind=='laster'&&!G.sterne),e);console.log('   ',(await job())[0]);
+for(let i=0;i<3;i++){await b.evaluate(()=>{const z=G.ziel,c=G.me.car;NL.neuSofort(z.x,z.z);c.x=z.x;c.z=z.z;c.y=V.boden(z.x,z.z);c.vx=c.vz=0;G.me.x=z.x;G.me.z=z.z});await warte(2600);console.log('   ',(await job())[0])}pr('Fahrt geschafft',(await job()).join()=='-,-',await a.evaluate(()=>MELD.at(-1)));await b.evaluate(()=>{if(G.me.car)G.aussteigen()});
+// 3. Kurier und Abbruch
+await a.evaluate(()=>{steh(0,20);J.jobStart('kurier')});await warte(1500);const n0=await a.evaluate(()=>G.job.n);await b.evaluate(()=>hin(G.ziel.x,G.ziel.z));await warte(1500);pr('Paket von Mia zählt',await a.evaluate(()=>G.job.n)>n0);await b.evaluate(()=>G.jobWeg());await warte(1500);pr('Mia steigt aus, Leif macht weiter',(await job())[0]!='-'&&(await job())[1]=='-');await a.evaluate(()=>G.jobWeg());await warte(1200);
+if(!kind){// 4. Kampf: Mia sieht die Gegner und trifft sie
+  await start('nKopf');await warte(1200);await a.evaluate(()=>hin(G.ziel.x+20,G.ziel.z));await b.evaluate(()=>hin(G.ziel.x+16,G.ziel.z+4));await warte(3000);const g=await b.evaluate(()=>[...G.peds.values()].filter(p=>p.typ=='gang'&&!p.own).length);pr('Mia sieht die Bande',g==6,g);
+  await b.evaluate(()=>{for(const p of G.peds.values())if(p.typ=='gang'&&!p.own)G.netz.ev({k:'phit',to:p.owner,id:p.id,d:400})});await warte(2500);pr('und schaltet sie für beide aus',await a.evaluate(()=>G.job?.i)==1,(await job())[0]);await a.evaluate(()=>G.jobWeg());await warte(1000)}
+// 5. Sternenjagd: Mia sammelt mit
+await a.evaluate(async()=>{const E=(await import('/js/einsatz.js')).EINSATZ.find(o=>o.typ=='stern'&&o.ort[0]=='Marienthal');steh(V.W.orte[E.o].x,V.W.orte[E.o].z);N.starte(E,V.W.orte[E.o])});await warte(1800);pr('Mia sieht die Sterne',await b.evaluate(()=>G.job?.S[0]?.sterne?.length)==12);
+if(bild){await b.evaluate(()=>{const q=G.job.S[0].sterne[0];hin(q.x+7,q.z+7);G.cam.yaw=Math.atan2(-1,-1);G.cam.pitch=-.05;G.uhrV=(G.uhrV||0)+((13-(G.stunde||13)+24)%24)/24*1500});await warte(1500);await b.evaluate(()=>{HALT=1;for(let i=0;i<4;i++)G.bild(.03)});await b.screenshot({path:'/tmp/fa.png',timeout:90000});await b.evaluate(()=>{HALT=0})}
+for(let i=0;i<14&&(await job())[0]!='-';i++){await b.evaluate(()=>{const z=G.ziel;if(z)steh(z.x,z.z)});await warte(1100)}pr('alle Sterne',(await job()).join()=='-,-',await b.evaluate(()=>MELD.at(-1)));
+// 6. Schalter in der App
+await b.evaluate(()=>{HY.handy('familie');klick('fam-mit');G.hud.zu()});await start('nEis');await warte(1800);pr('Schalter aus: Mia bleibt frei',(await job())[1]=='-');await a.evaluate(()=>G.jobWeg());
+await M.ende();

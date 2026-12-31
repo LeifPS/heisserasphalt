@@ -15,9 +15,9 @@ export class Raum{
     return id}
   raus(id,v){if(v&&this.leute.get(id)?.v!==v)return;if(!this.leute.delete(id))return;for(const[k,s]of this.sperre)if(s.id==id)this.sperre.delete(k);this.alle({t:'raus',id},id);if(!this.leute.size){this.weg.clear();this.sperre.clear()}}
   alle(o,ausser){const s=typeof o=='string'?o:JSON.stringify(o);for(const p of this.leute.values())if(p.id!=ausser)try{p.v.send(s)}catch{}}
-  // Wer weit weg ist, bekommt nur jeden dritten Stand und darin nur den Spieler mit seinem Auto
-  stand(s,m){s.x=m.m[0];s.y=m.m[2];s.nr=(s.nr||0)+1;let voll,kurz;for(const p of this.leute.values()){if(p==s)continue;const fern=p.x!=null&&Math.hypot(p.x-s.x,p.y-s.y)>520;if(fern&&s.nr%3)continue;
-      const t=fern?kurz??=JSON.stringify({...m,c:m.c.filter(c=>c[0]===m.m[8]),p:[]}):voll??=JSON.stringify(m);try{p.v.send(t)}catch{}}}
+  // Wer weit weg ist, bekommt nur jeden dritten Stand und darin nur den Spieler mit seinem Auto und Autos, die gerade beim Empfänger stehen (Auftragswagen einer Familie)
+  stand(s,m){s.x=m.m[0];s.y=m.m[2];s.nr=(s.nr||0)+1;let voll,kurz;for(const p of this.leute.values()){if(p==s)continue;const fern=p.x!=null&&Math.hypot(p.x-s.x,p.y-s.y)>520;const bei=fern&&m.c.some(c=>c[0]!==m.m[8]&&Math.hypot(c[3]-p.x,c[4]-p.y)<230);if(fern&&!bei&&s.nr%3)continue;
+      const t=bei?JSON.stringify({...m,c:m.c.filter(c=>c[0]===m.m[8]||Math.hypot(c[3]-p.x,c[4]-p.y)<230),p:[]}):fern?kurz??=JSON.stringify({...m,c:m.c.filter(c=>c[0]===m.m[8]),p:[]}):voll??=JSON.stringify(m);try{p.v.send(t)}catch{}}}
   nachricht(id,roh){const s=this.leute.get(id);if(!s||typeof roh!='string'||roh.length>24000)return;const jetzt=Date.now();if(jetzt-s.t>1000){s.t=jetzt;s.n=0}if(++s.n>120)return;
     let m;try{m=JSON.parse(roh)}catch{return}if(!m||typeof m!='object')return;
     if(m.t=='s'){m=sauberS(m);if(!m)return;m.von=id;this.stand(s,m)}

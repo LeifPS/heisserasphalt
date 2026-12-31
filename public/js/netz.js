@@ -14,7 +14,7 @@ export const rein1=(q,o)=>{const l=q[q.length-1];if(l&&o.t<=l.t)return;if(l&&o.t
 export function lage(q,rt){let i=q.length-1;const l=q[i];if(rt>=l.t){const e=Math.min(rt-l.t,.3);return{...l,x:l.x+(l.vx||0)*e,z:l.z+(l.vz||0)*e,h:l.h+(l.w||0)*e}}if(rt<=q[0].t)return q[0];while(i&&q[i].t>rt)i--;const a=q[i],b=q[i+1],T=b.t-a.t,u=(rt-a.t)/T,L=k=>a[k]+(b[k]-a[k])*u,u2=u*u,u3=u2*u,H=(p,v)=>T>.6?L(p):(2*u3-3*u2+1)*a[p]+(u3-2*u2+u)*T*(a[v]||0)+(3*u2-2*u3)*b[p]+(u3-u2)*T*(b[v]||0);
   return{x:H('x','vx'),z:H('z','vz'),y:L('y'),h:a.h+wd(a.h,b.h)*u,vx:L('vx'),vz:L('vz'),w:b.w||0,st:b.st||0,v:L('v')}}
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
-const TYP=['zivil','cop','swat','verk'],ST=['geh','flucht','hoch','kampf','cop','warten','tot','laden'],POSE=[0,'ziel','hand'];
+const TYP=['zivil','cop','swat','verk','gang'],ST=['geh','flucht','hoch','kampf','cop','warten','tot','laden'],POSE=[0,'ziel','hand'];
 export function verbinde(raum,name){return new Promise((ok,nein)=>{let ws,fertig=false;try{ws=new WebSocket(`${location.protocol=='https:'?'wss':'ws'}://${location.host}/ws/${encodeURIComponent(raum)}?name=${encodeURIComponent(name)}`)}catch(e){return nein(e)}
   const to=setTimeout(()=>{if(!fertig){try{ws.close()}catch{}nein(new Error('Zeit abgelaufen'))}},6000);
   const N={ws,ping:0,ev(o){if('to'in o&&o.to==null)return;if(ws.readyState==1&&(G.spieler.size||o.k=='spot')&&(o.to===undefined||o.to!=G.pid))ws.send(JSON.stringify({t:'e',...o}))},nimm(id){ws.send(JSON.stringify({t:'nimm',id}))},zu(){N.aus=true;ws.close()},raum};
