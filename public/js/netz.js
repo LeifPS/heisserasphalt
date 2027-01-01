@@ -52,6 +52,7 @@ function ereignis(m){const s=G.spieler.get(m.von),me=G.me;if(!s||(m.to!=null||NU
   else if(m.k=='coup')G.coupEv?.(m);
   else if(m.k=='tu')G.tuEv?.(m);
   else if(m.k=='mp')G.mpEv?.(m,s);
+  else if(m.k=='mit')G.mitEv?.(m,s);
   else if(m.k=='haus')G.hausEv?.(m,s);
   else if(m.k=='fam')G.famEv?.(m,s);
   else if(m.k=='hupe'){if(s)G.ton?.hupe(s.x,s.z)}
